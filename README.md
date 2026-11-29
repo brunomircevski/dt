@@ -6,10 +6,10 @@ interchangeable backends, the paper's five implementations, that produce the
 
 | Backend (paper) | Flag | How |
 |-----------------|------|-----|
-| Serial Simple | `--simple` | One thread, the textbook algorithm with no optimizations: the reference to compare the others against. |
+| Serial Baseline | `--simple` | One thread, the textbook algorithm with no optimizations: the reference to compare the others against. |
 | Serial Optimized | `--serial` | One thread, the optimized algorithm (presorted columns). |
-| Multicore CPU | `--multicore` | Thread pool: features of a big node in parallel, subtrees as tasks. The default. |
-| GPU-Based | `--gpu` | The GPU grows every node level by level; the CPU threads feed it and prune. |
+| Parallel CPU | `--multicore` | Thread pool: features of a big node in parallel, subtrees as tasks. The default. |
+| GPU-Only | `--gpu` | The GPU grows every node level by level; the CPU threads feed it and prune. |
 | Hybrid | `--hybrid` | The GPU grows the large nodes level by level; small subtrees go to the CPU pool. |
 
 * [docs/ALGORITHMS.md](docs/ALGORITHMS.md) — what exactly CART and C4.5 do

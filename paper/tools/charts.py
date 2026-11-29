@@ -66,11 +66,11 @@ TEXT_ON = {MNIST_C: "#2F7FB5"}  # 6 pt text in a light series colour: a darker s
 # Implementation colours (reference palette slots, as in bench/tools/chart.py), and a
 # marker each so the charts survive grayscale printing.
 STYLE = {
-    "simple":  ("Serial Simple", CPU_LL, "v"),
+    "simple":  ("Serial Baseline", CPU_LL, "v"),
     "serial":  ("Serial Optimized", CPU_L, "s"),
-    "socket":  ("Multicore CPU 24T", CPU_L, "D"),
-    "cpu":     ("Multicore CPU", CPU_C, "D"),
-    "gpuonly": ("GPU-Based", GPU_C, "^"),
+    "socket":  ("Parallel CPU 24T", CPU_L, "D"),
+    "cpu":     ("Parallel CPU", CPU_C, "D"),
+    "gpuonly": ("GPU-Only", GPU_C, "^"),
     "cuda":    ("Hybrid", HYB_C, "o"),
     "sklearn": ("scikit-learn", "#eb6834", "o"),
     "j48":     ("Weka J48", "#eda100", "s"),
@@ -458,7 +458,7 @@ def gpulibs():
     import gpu_steps_chart as G
     from matplotlib.patches import Patch
 
-    tool_order = [("tree_gpu_only", "GPU-Based"), ("tree_cuda", "Hybrid"),
+    tool_order = [("tree_gpu_only", "GPU-Only"), ("tree_cuda", "Hybrid"),
                   ("cuml", "cuML"), ("xgboost", "XGBoost")]
     order = {k: i for i, (k, _) in enumerate(tool_order)}
     sec_color = {
@@ -603,7 +603,7 @@ def libs():
     """Every implementation, depth <= 10, CART (top) and C4.5 (bottom), four aligned horizontal
     panels: HIGGS time (log) and peak RAM/VRAM (GiB), MNIST8M time (log) and peak RAM/VRAM (GiB).
     Sources: cluster-cpu-vs-others/vs-epyc-<ds>, cluster-gpu-vs-others/one-tree (H100),
-    cluster-<ds> for C4.5 GPU runs and Serial Simple."""
+    cluster-<ds> for C4.5 GPU runs and Serial Baseline."""
     C, Q = "cart_depth10", "c45_depth10_unpruned"
 
     def runs(path):
@@ -625,10 +625,10 @@ def libs():
         return f"{v:.1f}" if ds == "higgs" else f"{v:.0f}"
 
     cart_groups = [
-        ("Serial Simple", "simple", "tree_simple", C, None),
+        ("Serial Baseline", "simple", "tree_simple", C, None),
         ("Serial Opt.", "cpu", "tree", C, 1),
-        ("Multicore", "cpu", "tree", C, 48),
-        ("GPU-Based", "gpu", "tree_gpu_only", C, None),
+        ("Parallel CPU", "cpu", "tree", C, 48),
+        ("GPU-Only", "gpu", "tree_gpu_only", C, None),
         ("Hybrid", "gpu", "tree_cuda", C, None),
         ("scikit-learn", "cpu", "sklearn", C, None),
         ("rpart", "cpu", "rpart", C, None),
@@ -636,10 +636,10 @@ def libs():
         ("XGBoost", "gpu", "xgboost", C, None),
     ]
     c45_groups = [
-        ("Serial Simple", "simple", "tree_simple", Q, None),
+        ("Serial Baseline", "simple", "tree_simple", Q, None),
         ("Serial Opt.", "cpu", "tree", Q, 1),
-        ("Multicore", "cpu", "tree", Q, 48),
-        ("GPU-Based", "gpuonly", "tree_gpu_only", Q, None),
+        ("Parallel CPU", "cpu", "tree", Q, 48),
+        ("GPU-Only", "gpuonly", "tree_gpu_only", Q, None),
         ("Hybrid", "cuda", "tree_cuda", Q, None),
         ("Weka J48", "cpu", "j48", Q, None),
         ("YaDT", "cpu", "yadt", Q, 1),
@@ -757,7 +757,7 @@ def libs():
 
 
 def depth_ratio():
-    """Hybrid against GPU-Based by depth limit: GPU-Based time / Hybrid time (above 1: Hybrid
+    """Hybrid against GPU-Only by depth limit: GPU-Only time / Hybrid time (above 1: Hybrid
     faster), HIGGS, MNIST8M, SOREL 4M, H100 (filled) and A100 (hollow), CART solid, C4.5 dashed."""
     root = RES / "hybrid-vs-gpu-only"
     depths = ["5", "10", "15", "20", "25", "30", "none"]
@@ -795,13 +795,13 @@ def depth_ratio():
 
 
 def chess():
-    """Chess 10^7 to 2*10^9 samples, CART, depth <= 10: three panels (Multicore CPU on epyc,
-    GPU-Based on the H100, Hybrid on the H100), a 100 % bar per sample count split by step,
+    """Chess 10^7 to 2*10^9 samples, CART, depth <= 10: three panels (Parallel CPU on epyc,
+    GPU-Only on the H100, Hybrid on the H100), a 100 % bar per sample count split by step,
     the total time above. Source cluster-profiling."""
     import profile_share_chart as P
     datasets = ["chess_10m", "chess_100m", "chess_1b", "chess_2b"]
     labels = [r"$10^7$", r"$10^8$", r"$10^9$", r"$2 \cdot 10^9$"]
-    modes = [("cpu-epyc", r"\textbf{Multicore CPU} (epyc)"), ("gpuonly-hopper", r"\textbf{GPU-Based} (H100)"),
+    modes = [("cpu-epyc", r"\textbf{Parallel CPU} (epyc)"), ("gpuonly-hopper", r"\textbf{GPU-Only} (H100)"),
              ("cuda-hopper", r"\textbf{Hybrid} (H100)")]
     steps = [("presort", "presort", PHASE_C["presort"]),
              ("search", "split search", PHASE_C["search"]),

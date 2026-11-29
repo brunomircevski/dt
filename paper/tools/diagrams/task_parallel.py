@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Schematic diagram: task parallelism in Multicore CPU over time.
+"""Schematic diagram: task parallelism in Parallel CPU over time.
 
 (a) a small tree drawn node-link style, coloured by the thread that grows each node,
 dark = split by attribute on all threads; (b) the same nodes on four threads over

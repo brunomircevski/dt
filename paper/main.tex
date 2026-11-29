@@ -22,10 +22,10 @@
 \setcounter{totalnumber}{4}
 \newcommand{\plan}[1]{{\color{blue}\itshape[#1]}}
 % Names of this work's implementations in the paper (one place to rename).
-\newcommand{\ImplSerialBase}{Serial Simple}
+\newcommand{\ImplSerialBase}{Serial Baseline}
 \newcommand{\ImplSerialOpt}{Serial Optimized}
-\newcommand{\ImplParallel}{Multicore CPU}
-\newcommand{\ImplGpu}{GPU-Based}
+\newcommand{\ImplParallel}{Parallel CPU}
+\newcommand{\ImplGpu}{GPU-Only}
 \newcommand{\ImplHybrid}{Hybrid}
 %
 \begin{document}
@@ -42,9 +42,9 @@ Bialystok, Poland}
 %
 
 \begin{abstract}
-Top-down decision tree induction is generally considered inexpensive. On millions of samples, however, even one run is costly, and tuning, cross-validation, and random forests repeat it many times. Because the work per node shrinks with depth, no single device suits every level of a tree. We propose a hybrid CPU--GPU implementation of CART and C4.5 in which both devices grow the same tree together. The GPU processes the large nodes near the root, while CPU threads grow the many small subtrees below. We reach it by iteratively improving a simple textbook implementation, keeping each step as a baseline. We evaluate all versions on five real-world datasets with 4.5--32 million samples and one artificial dataset with up to 2 billion. On a single core, algorithmic improvements give up to a 35$\times$ speedup over the textbook implementation, and 48 CPU cores add up to another 40$\times$. An H100 GPU provides a further up to 1.7$\times$ on real-world data. On trees without a depth limit, the hybrid approach is up to 1.8$\times$ faster than the GPU alone. We measure training time and whole-server energy. The GPU-based implementations are the most energy-efficient, using up to 430$\times$ less energy per tree than the initial textbook implementation.
+ Top-down decision tree induction is generally considered computationally inexpensive. For datasets with millions of samples, however, even a single run can be costly, and multiple runs required for hyperparameter tuning, cross-validation, and ensemble learning can lead to substantial overall computation times. Because the workload per tree node strongly depends on its depth, no single device is equally well suited to all levels of a tree. To address this challenge, we propose a hybrid CPU--GPU approach to classical exact top-down decision tree induction, in which both the CPU and GPU cooperatively process the same tree, and demonstrate its effectiveness using two well-established algorithms: CART and C4.5. The GPU processes the large nodes near the root, while CPU threads grow the many small subtrees below. We build this design incrementally from a textbook baseline, keeping each step for comparison, and evaluate all implementations on five real-world datasets (4.5--32 million samples) and an artificial dataset of up to 2 billion. On a single core, algorithmic improvements yield up to a 35$\times$ speedup over the textbook baseline, 48 CPU cores add up to 40$\times$, and an H100 GPU adds up to 1.7$\times$ on real-world data. On trees without a depth limit, the hybrid approach is up to 1.8$\times$ faster than the GPU alone. In whole-server measurements, the GPU-based implementations are the most energy-efficient, using up to 430$\times$ less energy per tree than the textbook baseline.
 
-\keywords{Decision trees \and CART \and C4.5 \and Parallel computing}
+\keywords{Decision trees \and Top-down induction \and Hybrid CPU--GPU \and Parallel computing \and CART \and C4.5}
 \end{abstract}
 %
 \input{sections/introduction}
