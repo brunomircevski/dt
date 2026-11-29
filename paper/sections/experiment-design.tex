@@ -8,7 +8,7 @@ SUSY and HIGGS~\cite{baldi2014higgs} contain simulated particle collisions label
 
 Our GPU implementations need about twice the size of the training set in GPU memory, so the full training sets of ECBDL'14 and SOREL-20M do not fit into the 80\,GiB of our GPUs. To include them in the GPU experiments, we train on their first 15 million and 4 million samples, respectively.
 
-CHESS is an artificial $3 \times 3$ checkerboard: two attributes drawn uniformly from $[0, 3]$ and two classes alternating between the unit squares, without noise. A tree that separates its classes needs only nine leaves, so the training time reflects the cost per sample rather than tree growth. We generate sizes ranging from 1M ($10^6$) to 2B ($2 \times 10^9$) samples and use them for timing measurements only. The 1B set is the 100M set repeated ten times.
+CHESS~\cite{kretowski2019edt} is an artificial $3 \times 3$ checkerboard: two attributes drawn uniformly from $[0, 3]$ and two classes alternating between the unit squares, without noise. A tree that separates its classes needs only nine leaves, so the training time reflects the cost per sample rather than tree growth. We generate sizes ranging from 1M ($10^6$) to 2B ($2 \times 10^9$) samples and use them for timing measurements only. The 1B set is the 100M set repeated ten times.
 
 \begin{table}
 \caption{Datasets. Size reports the training set stored as 32-bit floats (1\,GiB $= 2^{30}$ bytes).}
@@ -26,7 +26,7 @@ ECBDL'14~\cite{triguero2015ecbdl}   & 631  & 2  & 31,992,921 & 2,897,917 & 75.2\
 MNIST8M~\cite{loosli2007mnist8m}    & 784  & 10 & 8,100,000  & 10,000    & 23.7\,GiB \\
 SOREL-20M~\cite{harang2020sorel}    & 2,381 & 2  & 12,699,013 & 4,195,042 & 112.6\,GiB \\
 \quad GPU subsample                 & 2,381 & 2  & 4,000,000  & 4,195,042 & 35.5\,GiB \\
-CHESS                               & 2    & 2  & 1M--2B & \multicolumn{1}{c}{--} & 7.6\,MiB--14.9\,GiB \\
+CHESS~\cite{kretowski2019edt}       & 2    & 2  & 1M--2B & \multicolumn{1}{c}{--} & 7.6\,MiB--14.9\,GiB \\
 \bottomrule
 \end{tabular}
 \end{table}
