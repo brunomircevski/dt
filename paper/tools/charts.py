@@ -838,7 +838,7 @@ def chess():
         ax.tick_params(axis="x", length=0)
         ax.set_title(title, pad=10)
     axes[0].set_ylabel(r"share of runtime (\%)")
-    fig.supxlabel("samples", fontsize=FS_TEXT, y=-0.04)
+    fig.supxlabel("number of samples", fontsize=FS_TEXT, y=-0.04)
     h = [plt.Rectangle((0, 0), 1, 1, color=c, label=n) for _, n, c in steps]
     legend_below(fig, h, handlelength=1.0, gap=0.03)
     save(fig, "results-chess", final=True)
