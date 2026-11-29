@@ -91,7 +91,7 @@ Training time covers all data-dependent work from the training set in host memor
 
 We measure whole-server power at the power supply on \texttt{epyc} and \texttt{hopper} to capture the actual cost of training. Because the meters update at most once per second, each implementation trains trees back-to-back in fresh processes for several minutes, and we report the mean energy per tree. To exclude inter-tree gaps, we sample CPU (RAPL, including DRAM on \texttt{hopper}) and GPU (NVML) power every 0.1\,s and fit one linear model per server to the meter readings. On \texttt{hopper}, we subtract the NVML power of three idle GPUs (154\,W), giving:
 \begin{align*}
-  \texttt{epyc:}   &\quad 35\,\mathrm{W} + 1.36\,P_{\mathrm{CPU}}, \\
+  \texttt{epyc:}   &\quad 36\,\mathrm{W} + 1.36\,P_{\mathrm{CPU}}, \\
   \texttt{hopper:} &\quad 54\,\mathrm{W} + 1.03\,P_{\mathrm{CPU}} + P_{\mathrm{GPU}}.
 \end{align*}
-We integrate this model over each tree's training interval. Validation against the power supply meter agrees within 1.1\,\%. Finally, we keep CPU threads busy for 2\,s before each tree build to mimic dataset loading in the timing benchmark. Training times then match within 3\,\%.
+We integrate this model over each tree's training interval. Validation against the power supply meter agrees within 1.1\,\%, and training times match the timing benchmark within 3\,\%.

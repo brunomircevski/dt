@@ -2,9 +2,9 @@
 
 | Implementation | Node | runs × trees | t per tree | mean P | P above idle | peak P | E per tree | E above idle | E without the unused GPUs | split of E |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Serial-Simple | epyc | 10 × 1 | 2,298 s ± 0.4% | 263 W | 130 W | 293 W | 605 kJ ± 0.4% | 298 kJ | – | CPU socket 0 213 kJ, CPU socket 1 172 kJ, Rest of the server 220 kJ |
-| Serial-Opt | epyc | 10 × 1 | 147 s ± 0.3% | 267 W | 134 W | 299 W | 39.2 kJ ± 0.7% | 19.6 kJ | – | CPU socket 0 14.1 kJ, CPU socket 1 11 kJ, Rest of the server 14.2 kJ |
-| Multicore | epyc | 3 × 28 | 4.56 s ± 0.3% | 598 W | 463 W | 695 W | 2.73 kJ ± 0.3% | 2.11 kJ | – | CPU socket 0 973 J, CPU socket 1 914 J, Rest of the server 842 J |
+| Serial-Simple | epyc | 10 × 1 | 2,298 s ± 0.4% | 263 W | 129 W | 293 W | 605 kJ ± 0.4% | 297 kJ | – | CPU socket 0 213 kJ, CPU socket 1 172 kJ, Rest of the server 220 kJ |
+| Serial-Opt | epyc | 10 × 1 | 147 s ± 0.3% | 268 W | 133 W | 299 W | 39.2 kJ ± 0.7% | 19.5 kJ | – | CPU socket 0 14.1 kJ, CPU socket 1 11 kJ, Rest of the server 14.2 kJ |
+| Multicore | epyc | 3 × 28 | 4.56 s ± 0.3% | 597 W | 462 W | 693 W | 2.72 kJ ± 0.3% | 2.11 kJ | – | CPU socket 0 973 J, CPU socket 1 914 J, Rest of the server 838 J |
 | Serial-Simple | hopper | 10 × 1 | 2,550 s ± 0.1% | 541 W | 137 W | 554 W | 1.38 MJ ± 0.1% | 350 kJ | 862 kJ (-37.4%) | CPU socket 0 344 kJ, CPU socket 1 264 kJ, Memory 98.3 kJ, Unused GPUs 516 kJ, Rest of the server 156 kJ |
 | Serial-Opt | hopper | 10 × 1 | 251 s ± 0.7% | 540 W | 136 W | 556 W | 136 kJ ± 0.7% | 34.2 kJ | 84.8 kJ (-37.5%) | CPU socket 0 33.4 kJ, CPU socket 1 25.8 kJ, Memory 10.2 kJ, Unused GPUs 50.9 kJ, Rest of the server 15.4 kJ |
 | Multicore | hopper | 3 × 15 | 9.13 s ± 0.3% | 909 W | 505 W | 959 W | 8.3 kJ ± 0.2% | 4.61 kJ | 6.45 kJ (-22.3%) | CPU socket 0 2.45 kJ, CPU socket 1 2.36 kJ, Memory 1 kJ, Unused GPUs 1.85 kJ, Rest of the server 643 J |
@@ -15,9 +15,9 @@
 
 | Implementation | Node | runs × trees | t per tree | mean P | P above idle | peak P | E per tree | E above idle | E without the unused GPUs | split of E |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Serial-Simple | epyc | 10 × 1 | 2,599 s ± 0.2% | 263 W | 129 W | 291 W | 684 kJ ± 0.2% | 336 kJ | – | CPU socket 0 241 kJ, CPU socket 1 194 kJ, Rest of the server 249 kJ |
-| Serial-Opt | epyc | 10 × 1 | 150 s ± 0.5% | 267 W | 133 W | 297 W | 40.1 kJ ± 0.8% | 20.1 kJ | – | CPU socket 0 14.4 kJ, CPU socket 1 11.2 kJ, Rest of the server 14.5 kJ |
-| Multicore | epyc | 3 × 26 | 4.79 s ± 0.2% | 597 W | 463 W | 691 W | 2.86 kJ ± 0.6% | 2.22 kJ | – | CPU socket 0 1.01 kJ, CPU socket 1 972 J, Rest of the server 884 J |
+| Serial-Simple | epyc | 10 × 1 | 2,599 s ± 0.2% | 263 W | 129 W | 291 W | 684 kJ ± 0.2% | 335 kJ | – | CPU socket 0 241 kJ, CPU socket 1 194 kJ, Rest of the server 249 kJ |
+| Serial-Opt | epyc | 10 × 1 | 150 s ± 0.5% | 267 W | 133 W | 297 W | 40.2 kJ ± 0.8% | 20 kJ | – | CPU socket 0 14.4 kJ, CPU socket 1 11.2 kJ, Rest of the server 14.6 kJ |
+| Multicore | epyc | 3 × 26 | 4.79 s ± 0.2% | 596 W | 461 W | 690 W | 2.86 kJ ± 0.6% | 2.21 kJ | – | CPU socket 0 1.01 kJ, CPU socket 1 972 J, Rest of the server 879 J |
 | Serial-Simple | hopper | 10 × 1 | 2,785 s ± 0.1% | 541 W | 137 W | 555 W | 1.51 MJ ± 0.1% | 382 kJ | 941 kJ (-37.5%) | CPU socket 0 376 kJ, CPU socket 1 288 kJ, Memory 107 kJ, Unused GPUs 564 kJ, Rest of the server 170 kJ |
 | Serial-Opt | hopper | 10 × 1 | 259 s ± 0.9% | 540 W | 136 W | 552 W | 140 kJ ± 0.9% | 35.3 kJ | 87.5 kJ (-37.5%) | CPU socket 0 34.5 kJ, CPU socket 1 26.6 kJ, Memory 10.5 kJ, Unused GPUs 52.5 kJ, Rest of the server 15.8 kJ |
 | Multicore | hopper | 3 × 13 | 10.1 s ± 0.3% | 901 W | 496 W | 952 W | 9.13 kJ ± 0.2% | 5.03 kJ | 7.07 kJ (-22.5%) | CPU socket 0 2.69 kJ, CPU socket 1 2.57 kJ, Memory 1.11 kJ, Unused GPUs 2.05 kJ, Rest of the server 712 J |
@@ -30,9 +30,9 @@ One linear model per server, fitted across every reading of that node's jobs: re
 
 | Node | job | meter | refresh | readings | D | W | model | first half | second half | rms | idle: model / meter |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| epyc1 | 528 | sys_W | 6.3 s | 893 | 1.5 s | 2 s | 35 W + 1.36·CPU | 32 W + 1.36·CPU | 36 W + 1.37·CPU | 14.0 W | 134 / 119 W |
-| epyc1 | 560 | sys_W | 6.3 s | 1248 | 1.4 s | 2.5 s | 35 W + 1.36·CPU | 32 W + 1.36·CPU | 36 W + 1.37·CPU | 8.0 W | 133 / 132 W |
-| epyc1 | 657 | sys_W | 6.3 s | 2755 | 1.5 s | 2 s | 35 W + 1.36·CPU | 32 W + 1.36·CPU | 36 W + 1.37·CPU | 4.9 W | 134 / 137 W |
+| epyc1 | 528 | sys_W | 6.3 s | 893 | 1.5 s | 2 s | 36 W + 1.36·CPU | 33 W + 1.36·CPU | 40 W + 1.35·CPU | 14.1 W | 135 / 119 W |
+| epyc1 | 560 | sys_W | 6.3 s | 1248 | 1.4 s | 2.5 s | 36 W + 1.36·CPU | 33 W + 1.36·CPU | 40 W + 1.35·CPU | 8.0 W | 134 / 132 W |
+| epyc1 | 657 | sys_W | 6.3 s | 2755 | 1.5 s | 2 s | 36 W + 1.36·CPU | 33 W + 1.36·CPU | 40 W + 1.35·CPU | 4.8 W | 134 / 137 W |
 | hopper | 559 | sys_W | 1.0 s | 9782 | 0.5 s | 1 s | 54 W + 154 W + 1.03·CPU + GPU | 56 W + 154 W + 1.02·CPU + GPU | 53 W + 154 W + 1.03·CPU + GPU | 14.1 W | 405 / 404 W |
 | hopper | 562 | sys_W | 1.0 s | 9540 | 0.5 s | 1 s | 54 W + 154 W + 1.03·CPU + GPU | 56 W + 154 W + 1.02·CPU + GPU | 53 W + 154 W + 1.03·CPU + GPU | 2.8 W | 403 / 404 W |
 | hopper | 616 | sys_W | 1.0 s | 21160 | 0.5 s | 1 s | 54 W + 154 W + 1.03·CPU + GPU | 56 W + 154 W + 1.02·CPU + GPU | 53 W + 154 W + 1.03·CPU + GPU | 2.2 W | 403 / 403 W |
@@ -45,12 +45,12 @@ E per tree from the model (used everywhere above) against: the model with each h
 
 | Implementation | Node | Algorithm | E per tree (model) | halves | held out | held-out readings: mean residual | meter | readings inside | mean residual inside |
 |---|---|---|---|---|---|---|---|---|---|
-| Serial-Simple | epyc | CART | 605 kJ | -1.0% / +1.0% | -0.3% | 1697: +2.6 ± 0.1 W | 609 kJ (+0.7%) | 1633 | +1.8 ± 0.1 W (+0.7%) |
-| Serial-Simple | epyc | C4.5 | 684 kJ | -1.0% / +1.0% | -0.4% | 1907: +2.8 ± 0.1 W | 688 kJ (+0.7%) | 1856 | +1.7 ± 0.1 W (+0.7%) |
-| Serial-Opt | epyc | CART | 39.2 kJ | -0.9% / +1.0% | +0.0% | 250: -2.5 ± 0.5 W | 39 kJ (-0.6%) | 184 | -1.5 ± 0.3 W (-0.5%) |
-| Serial-Opt | epyc | C4.5 | 40.1 kJ | -0.9% / +1.0% | +0.0% | 217: -2.5 ± 0.6 W | 39.9 kJ (-0.6%) | 162 | -1.8 ± 0.3 W (-0.7%) |
-| Multicore | epyc | CART | 2.73 kJ | -0.4% / +0.8% | -0.3% | 84: +4.6 ± 2.6 W | 2.68 kJ (-1.7%) | 34 | -3.8 ± 1.8 W (-0.6%) |
-| Multicore | epyc | C4.5 | 2.86 kJ | -0.4% / +0.8% | +0.0% | 81: +0.3 ± 1.3 W | 2.79 kJ (-2.6%) | 35 | -4.4 ± 2.0 W (-0.7%) |
+| Serial-Simple | epyc | CART | 605 kJ | -0.8% / +0.9% | -0.3% | 1697: +2.2 ± 0.1 W | 609 kJ (+0.6%) | 1633 | +1.6 ± 0.1 W (+0.6%) |
+| Serial-Simple | epyc | C4.5 | 684 kJ | -0.8% / +0.9% | -0.3% | 1907: +2.4 ± 0.1 W | 688 kJ (+0.6%) | 1856 | +1.5 ± 0.1 W (+0.6%) |
+| Serial-Opt | epyc | CART | 39.2 kJ | -0.8% / +0.9% | +0.0% | 250: -2.6 ± 0.5 W | 39 kJ (-0.7%) | 184 | -1.6 ± 0.3 W (-0.6%) |
+| Serial-Opt | epyc | C4.5 | 40.2 kJ | -0.8% / +0.9% | +0.0% | 217: -2.6 ± 0.6 W | 39.9 kJ (-0.7%) | 162 | -2.0 ± 0.3 W (-0.7%) |
+| Multicore | epyc | CART | 2.72 kJ | -0.1% / +0.0% | -0.3% | 84: +5.2 ± 2.6 W | 2.68 kJ (-1.5%) | 34 | -2.8 ± 1.8 W (-0.5%) |
+| Multicore | epyc | C4.5 | 2.86 kJ | -0.1% / +0.0% | -0.1% | 81: +1.7 ± 1.3 W | 2.79 kJ (-2.4%) | 35 | -3.3 ± 2.0 W (-0.6%) |
 | Serial-Simple | hopper | CART | 1.38 MJ | -0.1% / +0.0% | +0.1% | 13782: -1.4 ± 0.0 W | 1.38 MJ (-0.2%) | 13342 | -1.2 ± 0.0 W (-0.2%) |
 | Serial-Simple | hopper | C4.5 | 1.51 MJ | -0.1% / +0.0% | +0.1% | 14678: -1.1 ± 0.0 W | 1.5 MJ (-0.2%) | 14240 | -1.0 ± 0.0 W (-0.2%) |
 | Serial-Opt | hopper | CART | 136 kJ | -0.1% / +0.0% | +0.0% | 1748: -0.4 ± 0.1 W | 135 kJ (-0.4%) | 1303 | -1.8 ± 0.1 W (-0.3%) |

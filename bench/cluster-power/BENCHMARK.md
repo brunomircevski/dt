@@ -11,17 +11,14 @@ The GPU set-up is timed in both.
 | Measurement | Folder | What | Servers | Jobs |
 |---|---|---|---|---|
 | [ECBDL'14 15M, depth ≤ 10](#ecbdl14-15m-depth--10-all-five-backends) | [`ecbdl_15m-depth10/`](ecbdl_15m-depth10/summary.md) | all five backends, CART and C4.5 | epyc1, hopper | 528 + 560 + 657 (epyc1), 559 + 562 + 616 + 793 + 954 (hopper), 549 (warm-up check) |
-| [MNIST8M, no depth limit](#mnist8m-no-depth-limit-where---hybrid-gains) | [`mnist8m-nodepth/`](mnist8m-nodepth/summary.md) | Multicore, GPU and Hybrid, CART and C4.5 | hopper | 792 |
+| [MNIST8M, no depth limit](#mnist8m-no-depth-limit-where---hybrid-gains) | [`mnist8m-nodepth/`](mnist8m-nodepth/summary.md) | Multicore (epyc1 and hopper), GPU and Hybrid, CART and C4.5 | epyc1, hopper | 226 (epyc1), 792 (hopper) |
 
-**The paper's figures**, the same files as `paper/figs/` (drawn by
-`paper/tools/charts.py energy energy_deep`, which writes both copies):
-
-- Fig. `energy` (ECBDL'14 15M, C4.5):
-  [paper-fig-energy-ecbdl_15m.pdf](paper-fig-energy-ecbdl_15m.pdf) (as in the paper),
-  [.png](paper-fig-energy-ecbdl_15m.png) (shown below).
-- Fig. `energy-deep` (MNIST8M without a depth limit):
-  [paper-fig-energy-mnist8m.pdf](paper-fig-energy-mnist8m.pdf),
-  [.png](paper-fig-energy-mnist8m.png).
+**The paper's figure**, Fig. `energy` (`paper/figs/results-energy.pdf`, C4.5):
+(a) ECBDL'14 15M at depth ≤ 10 and (b) MNIST8M without a depth limit, the CPU
+backends on epyc1 and GPU and Hybrid on hopper, without hopper's three unused
+GPUs. `paper/tools/charts.py energy` draws it and writes a copy here:
+[paper-fig-energy.pdf](paper-fig-energy.pdf), [.png](paper-fig-energy.png)
+(shown below).
 
 **Two servers: epyc1 and hopper.** The power benchmark needs one CPU server
 and one GPU server, and uses our best of each: epyc1 (2× EPYC 9255) and
@@ -67,20 +64,20 @@ The first hopper job on this build (519, 15 s warm-up) and the 2026-11-16 check
 - every process: [runs.csv](ecbdl_15m-depth10/runs.csv);
 - the meter models: [meter.csv](ecbdl_15m-depth10/meter.csv).
 
-![the paper's figure: time, power and energy of one C4.5 tree](paper-fig-energy-ecbdl_15m.png)
+![the paper's figure: time, power and energy of one C4.5 tree](paper-fig-energy.png)
 
 Energy per tree (± one standard deviation over the processes):
 
 | Backend | Node | CART: t | E | above idle | C4.5: t | E | above idle |
 |---|---|---|---|---|---|---|---|
-| Serial-Simple | epyc1 | 2,298 s | 606 kJ ± 1.2% | 289 kJ | 2,599 s | 685 kJ ± 1.1% | 326 kJ |
-| Serial-Simple | hopper | 2,550 s | 1.38 MJ ± 0.1% | 345 kJ | 2,785 s | 1.50 MJ ± 0.1% | 377 kJ |
-| Serial-Opt | epyc1 | 147 s | 38.9 kJ ± 0.8% | 19.6 kJ | 150 s | 39.8 kJ ± 1.0% | 20.1 kJ |
-| Serial-Opt | hopper | 251 s | 136 kJ ± 0.8% | 33.7 kJ | 259 s | 140 kJ ± 0.9% | 34.8 kJ |
-| Multicore | epyc1 | 4.56 s | 2.73 kJ ± 0.3% | 2.16 kJ | 4.79 s | 2.87 kJ ± 0.6% | 2.27 kJ |
-| Multicore | hopper | 9.13 s | 8.27 kJ ± 0.2% | 4.57 kJ | 10.1 s | 9.10 kJ ± 0.2% | 4.98 kJ |
-| GPU | hopper (H100) | 2.80 s | **1.98 kJ** ± 0.9% | 856 J | 2.84 s | **2.03 kJ** ± 0.9% | 885 J |
-| Hybrid | hopper (H100) | 2.92 s | 2.09 kJ ± 0.3% | 899 J | 2.93 s | 2.10 kJ ± 0.3% | 906 J |
+| Serial-Simple | epyc1 | 2,298 s | 605 kJ ± 0.4% | 297 kJ | 2,599 s | 684 kJ ± 0.2% | 335 kJ |
+| Serial-Simple | hopper | 2,550 s | 1.38 MJ ± 0.1% | 350 kJ | 2,785 s | 1.51 MJ ± 0.1% | 382 kJ |
+| Serial-Opt | epyc1 | 147 s | 39.2 kJ ± 0.7% | 19.5 kJ | 150 s | 40.2 kJ ± 0.8% | 20.0 kJ |
+| Serial-Opt | hopper | 251 s | 136 kJ ± 0.7% | 34.2 kJ | 259 s | 140 kJ ± 0.9% | 35.3 kJ |
+| Multicore | epyc1 | 4.56 s | 2.72 kJ ± 0.3% | 2.11 kJ | 4.79 s | 2.86 kJ ± 0.6% | 2.21 kJ |
+| Multicore | hopper | 9.13 s | 8.30 kJ ± 0.2% | 4.61 kJ | 10.1 s | 9.13 kJ ± 0.2% | 5.03 kJ |
+| GPU | hopper (H100) | 2.80 s | **1.98 kJ** ± 0.9% | 855 J | 2.84 s | **2.03 kJ** ± 0.9% | 884 J |
+| Hybrid | hopper (H100) | 2.92 s | 2.09 kJ ± 0.3% | 904 J | 2.93 s | 2.10 kJ ± 0.3% | 911 J |
 
 Runs × trees:
 - **Serial-Simple:** 10 × 1, each tree its own process, as in the time
@@ -93,9 +90,9 @@ Runs × trees:
 What it shows:
 
 - **The H100 server uses the least energy per tree:** 1.98 and 2.03 kJ
-  (GPU). That is 27% (CART) and 29% (C4.5) less than Multicore on epyc1 (2.73
-  and 2.87 kJ). Above idle the gap is wider: 0.86–0.89 kJ against 2.16–2.27 kJ
-  (2.5–2.6×).
+  (GPU). That is 27% (CART) and 29% (C4.5) less than Multicore on epyc1 (2.72
+  and 2.86 kJ). Above idle the gap is wider: 0.86–0.88 kJ against 2.11–2.21 kJ
+  (2.5×).
 - **Hybrid costs 3–6% more energy than GPU** (2.09 against 1.98 kJ, 2.10
   against 2.03 kJ) at about the same power (714–716 against 708–714 W),
   because it is 3–4% slower: its page-locked hand-off buffers cost about 0.1 s
@@ -152,12 +149,15 @@ busy next to the GPU.
 MNIST8M has 8.1M rows × 784 features (25 GB as `.f32`). The trees have no depth
 limit and no pruning, CART and C4.5.
 
-**Where:** hopper only (ampere was reserved), the whole node
-(`--exclusive`): Supermicro SYS-741GE-TNRT, 2× Xeon Gold 6444Y (32 cores),
-4× H100 PCIe, 1 TB.
+**Where:** the whole node (`--exclusive`) each time:
+- hopper (ampere was reserved): Supermicro SYS-741GE-TNRT, 2× Xeon Gold 6444Y
+  (32 cores), 4× H100 PCIe, 1 TB;
+- epyc1, for Multicore only (since 2026-11-29, so that the paper's figure
+  shows every CPU backend on epyc1, as for ECBDL'14): Dell PowerEdge R6725,
+  2× EPYC 9255 (48 cores), 512 GB.
 
 **Backends:**
-- `--multicore` (`./tree_cpu`, all 32 CPUs);
+- `--multicore` (`./tree_cpu`, all 32 CPUs on hopper, all 48 on epyc1);
 - `--gpu` and `--hybrid` (GPU 2; NUMA node 1's CPUs first, 32 threads;
   `--handoff-rows 8192`, hopper's MNIST8M no-limit value in
   `bench/tools/handoff/handoff_rows.json`).
@@ -165,9 +165,15 @@ limit and no pruning, CART and C4.5.
 Every case grows the same tree: CART 301,939 nodes, depth 115; C4.5 218,325
 nodes, depth 147.
 
-**When:** job 792, 2026-11-23 11:47–14:29, ./tree 7f98876f (all three
-backends; `./tree_cpu` is the same CPU code as 81bf6e6c).
-- It ran `power_bench.sh all` with `DATA=~/datasets/mnist8m/train.f32 SHM=1
+**When:**
+- **hopper:** job 792, 2026-11-23 11:47–14:29, ./tree 7f98876f (all three
+  backends; `./tree_cpu` is the same CPU code as 81bf6e6c).
+- **epyc1:** job 226, 2026-11-29 15:44–17:01, `./tree_cpu` 81bf6e6c (the
+  build of epyc1's ECBDL'14 jobs, run from `~/dt-final`): `power_bench.sh cpu`
+  with `DATA=~/datasets/mnist8m/train.f32 SHM=1 DEPTH=-1 IMPLS=parallel
+  ALGOS="cart c45" REPS=6`, no warm-up (like every Multicore run), the same
+  idle, staircase and 120 s processes as below.
+- hopper's job ran `power_bench.sh all` with `DATA=~/datasets/mnist8m/train.f32 SHM=1
   DEPTH=-1 HANDOFF=8192 IMPLS="parallel gpuonly cuda" ALGOS="cart c45"
   REPS=6`, plus a short warm-up check (`CHECK=1 CHECK_WARMUPS="0 2 15"
   CHECK_TREES=10`).
@@ -182,20 +188,19 @@ backends; `./tree_cpu` is the same CPU code as 81bf6e6c).
   (2026-11-18, 15 s warm-up), whose GPU trees were 3–5% faster than in the
   time benchmark.
 
-![the paper's figure: time, power and energy of one tree on MNIST8M](paper-fig-energy-mnist8m.png)
-
-| Backend | CART: t | P | E | above idle | C4.5: t | P | E | above idle |
-|---|---|---|---|---|---|---|---|---|
-| Multicore | 28.5 s | 915 W | 26.1 kJ ± 0.4% | 14.5 kJ | 34.3 s | 912 W | 31.3 kJ ± 0.4% | 17.4 kJ |
-| GPU | 12.0 s | 679 W | 8.17 kJ ± 0.4% | 3.30 kJ | 15.1 s | 661 W | 10.0 kJ ± 1.0% | 3.88 kJ |
-| Hybrid | 7.89 s | 994 W | **7.85 kJ** ± 0.2% | 4.65 kJ | 9.56 s | 937 W | **8.95 kJ** ± 0.2% | 5.08 kJ |
+| Backend | Node | CART: t | P | E | above idle | C4.5: t | P | E | above idle |
+|---|---|---|---|---|---|---|---|---|---|
+| Multicore | epyc1 | 14.6 s | 615 W | 8.99 kJ ± 2.1% | 7.03 kJ | 17.4 s | 613 W | 10.7 kJ ± 1.0% | 8.33 kJ |
+| Multicore | hopper | 28.5 s | 913 W | 26.0 kJ ± 0.4% | 14.5 kJ | 34.3 s | 909 W | 31.2 kJ ± 0.4% | 17.4 kJ |
+| GPU | hopper | 12.0 s | 678 W | 8.15 kJ ± 0.4% | 3.30 kJ | 15.1 s | 660 W | 9.98 kJ ± 1.0% | 3.88 kJ |
+| Hybrid | hopper | 7.89 s | 992 W | **7.83 kJ** ± 0.2% | 4.64 kJ | 9.56 s | 934 W | **8.93 kJ** ± 0.2% | 5.08 kJ |
 
 Columns:
 - **t:** time per tree.
 - **P:** mean power of the whole server while training.
 - **E:** energy per tree (± standard deviation over the six rounds).
-- **Above idle:** E minus what the idle server (405 W) would have used in the
-  same time.
+- **Above idle:** E minus what the idle server (hopper 404 W, epyc1 134 W)
+  would have used in the same time.
 
 More columns (peaks, the split into CPU sockets, memory, GPU, unused GPUs and
 the rest, the model checks) are in [summary.md](mnist8m-nodepth/summary.md);
@@ -203,22 +208,35 @@ every process is in [runs.csv](mnist8m-nodepth/runs.csv).
 
 - **Hybrid is the fastest and needs the least energy, by a little.** It is
   1.52× (CART) and 1.58× (C4.5) faster than GPU, but draws 1.46× and 1.42× the
-  power (994 against 679 W, 937 against 661 W). So a tree costs 4.0% (CART)
-  and 10.5% (C4.5) less energy (7.85 against 8.17 kJ, 8.95 against 10.0 kJ).
+  power (992 against 678 W, 934 against 660 W). So a tree costs 3.9% (CART)
+  and 10.5% (C4.5) less energy (7.83 against 8.15 kJ, 8.93 against 9.98 kJ).
 - **Where the power goes:**
   - GPU only keeps the CPUs at 186–192 W (the packages' idle is 114 W) and the
     H100 at 221–231 W.
   - The hybrid's 32 CPU threads grow the small subtrees, so the CPUs draw
     393–442 W, with the H100 at 253–254 W.
-- **Above idle the hybrid costs more:** 4.65 against 3.30 kJ (CART, +41%) and
+- **Above idle the hybrid costs more:** 4.64 against 3.30 kJ (CART, +41%) and
   5.08 against 3.88 kJ (C4.5, +31%). Its energy advantage comes only from
-  keeping the 405 W idle server on for a shorter time.
+  keeping the 404 W idle server on for a shorter time.
 - **Without the three unused H100s** (about 150 W), GPU only is ahead for
   CART (6.31 against 6.63 kJ, the hybrid +5%), and the hybrid for C4.5
   (7.48 against 7.67 kJ, −2%).
-- **Multicore needs 3.1–3.5× the energy of either GPU backend** (26.1 and
-  31.3 kJ). It is 2.3–2.4× slower than GPU only, at a power (912–915 W) close
-  to the hybrid's.
+- **Multicore on epyc1, the paper's CPU number** (Fig. `energy` (b)), is
+  1.95× (CART) and 1.97× (C4.5) faster than on hopper (14.6 against 28.5 s,
+  17.4 against 34.3 s), at two thirds of the power (613–615 W), so it needs
+  a third of the energy (8.99 and 10.7 kJ against 26.0 and 31.2 kJ).
+  - Against the H100 server without its three unused GPUs (the paper's
+    figure: GPU 6.29 and 7.64 kJ, Hybrid 6.61 and 7.46 kJ), GPU uses 30% /
+    28% (CART / C4.5) less energy than epyc1's Multicore, and Hybrid 26% /
+    30% less; Multicore takes 1.21× / 1.15× as long as GPU and 1.85× /
+    1.82× as long as Hybrid.
+  - Its six rounds vary more than hopper's: CART 8.65–9.19 kJ (± 2.1%, the
+    first round lowest at 596 W against 613–626 W, at the same speed), C4.5
+    ± 1.0%. epyc1's meter idled at 140 W in this job (the model's idle 134 W;
+    119–137 W in the ECBDL'14 jobs).
+- **Multicore on hopper needs 3.1–3.5× the energy of either GPU backend**
+  (26.0 and 31.2 kJ). It is 2.3–2.4× slower than GPU only, at a power
+  (909–913 W) close to the hybrid's.
 
 Choices for this run:
 
@@ -243,11 +261,13 @@ Choices for this run:
   again. Loading is outside the windows either way; this keeps the job short
   and the NFS out of it.
 - **Long trees, so the meter itself checks the model.** The trees take
-  7.9–34 s, many meter refreshes each. The meter's own readings over the same
-  windows give an energy within 1.1% of the model's for every case.
+  7.9–34 s, many meter refreshes each (epyc1's meter: 2–3 a tree). The meter's
+  own readings over the same windows give an energy within 1.1% of the model's
+  for every case (the most: epyc1's Multicore CART, −1.1%).
 
 More charts: [chart-energy.png](mnist8m-nodepth/chart-energy.png),
 [chart-power.png](mnist8m-nodepth/chart-power.png),
+[chart-cpu-gpu-epyc.png](mnist8m-nodepth/chart-cpu-gpu-epyc.png),
 [chart-cpu-gpu-hopper.png](mnist8m-nodepth/chart-cpu-gpu-hopper.png),
 [chart-traces.png](mnist8m-nodepth/chart-traces.png) (power over the first
 process of each case), [chart-meter.png](mnist8m-nodepth/chart-meter.png) (the
@@ -259,20 +279,21 @@ meter against the model over the whole job).
 
 | Node | meter refresh | readings | delay D, window W | model (W) | rms of a reading |
 |---|---|---|---|---|---|
-| epyc1 (job 528) | 6.3 s | 893 | 1.5 s, 2 s | 23 + 1.39·CPU | 12 W |
-| epyc1 (job 560) | 6.3 s | 1,248 | 1.4 s, 2.5 s | 36 + 1.35·CPU | 8 W |
-| epyc1 (job 657) | 6.3 s | 2,755 | 1.5 s, 2 s | 47 + 1.30·CPU | 4 W |
-| hopper (job 559) | 1.0 s | 9,782 | 0.5 s, 1 s | 57 + 154 + 1.02·CPU + GPU | 14 W |
-| hopper (job 562) | 1.0 s | 9,540 | 0.5 s, 1 s | 58 + 154 + 1.01·CPU + GPU | 3 W |
-| hopper (job 616) | 1.0 s | 21,160 | 0.5 s, 1 s | 57 + 154 + 1.01·CPU + GPU | 2 W |
-| hopper (job 793) | 1.0 s | 4,897 | 0.4 s, 1.25 s | 53 + 154 + 1.03·CPU + GPU | 15 W |
-| hopper (job 954) | 1.0 s | 2,926 | 0.3 s, 1.25 s | 58 + 154 + 1.01·CPU + GPU | 15 W |
-| hopper (job 792, MNIST8M) | 1.0 s | 8,838 | 0.4 s, 1.25 s | 55 + 154 + 1.03·CPU + GPU | 17 W |
+| epyc1 (job 528) | 6.3 s | 893 | 1.5 s, 2 s | 36 + 1.36·CPU | 14 W |
+| epyc1 (job 560) | 6.3 s | 1,248 | 1.4 s, 2.5 s | 36 + 1.36·CPU | 8 W |
+| epyc1 (job 657) | 6.3 s | 2,755 | 1.5 s, 2 s | 36 + 1.36·CPU | 5 W |
+| epyc1 (job 226, MNIST8M) | 6.3 s | 532 | 1.3 s, 3 s | 36 + 1.36·CPU | 21 W |
+| hopper (job 559) | 1.0 s | 9,782 | 0.5 s, 1 s | 54 + 154 + 1.03·CPU + GPU | 14 W |
+| hopper (job 562) | 1.0 s | 9,540 | 0.5 s, 1 s | 54 + 154 + 1.03·CPU + GPU | 3 W |
+| hopper (job 616) | 1.0 s | 21,160 | 0.5 s, 1 s | 54 + 154 + 1.03·CPU + GPU | 2 W |
+| hopper (job 793) | 1.0 s | 4,897 | 0.4 s, 1.25 s | 54 + 154 + 1.03·CPU + GPU | 15 W |
+| hopper (job 954) | 1.0 s | 2,926 | 0.3 s, 1.25 s | 54 + 154 + 1.03·CPU + GPU | 15 W |
+| hopper (job 792, MNIST8M) | 1.0 s | 8,838 | 0.4 s, 1.25 s | 54 + 154 + 1.03·CPU + GPU | 17 W |
 
-Each job's processes are measured with that job's own model. The top-up jobs
-run only one-thread trees besides the staircase, so their fits see a narrower
-range of loads (epyc1's halves: 53 + 1.26·CPU and 10 + 1.50·CPU), but give
-the same energy per tree within 0.3%.
+a and b are pooled per server over every job of both measurements (one
+`analyze.py` call on both folders); D and W are each job's own. Adding epyc1's
+MNIST8M job moved epyc1's fit from 35 + 1.36·CPU to 36 + 1.36·CPU and its
+ECBDL'14 energies by −0.2…+0.1%. The paper quotes these two models.
 
 The terms of the model:
 - **CPU** = RAPL packages + DRAM (epyc1: packages only).
@@ -320,7 +341,8 @@ same build); `analyze.py` flags any gap above 3%.
     rest.
 - **MNIST8M** ([hybrid-vs-gpu-only](../hybrid-vs-gpu-only/BENCHMARK.md),
   hopper): within 2.2% for GPU, 2.7% (CART) and 0.0% (C4.5) for Hybrid (see
-  above).
+  above). Multicore without a depth limit has no time benchmark on either
+  node.
 
 ## Warm-up check
 
@@ -589,19 +611,23 @@ old processes are then listed in that node's first folder's `superseded.txt`
     bench/tools/power/submit.sh -s 4 hopper "IMPLS=gpuonly cuda" REPS=3
     bench/tools/power/submit.sh -s 5 hopper IMPLS=cuda REPS=3 HANDOFF=4096   # Hybrid at its swept value
 
-**MNIST8M**, about 2.7 h on hopper:
+**MNIST8M**, about 2.7 h on hopper and 1.3 h on epyc1 (Multicore only; run
+from `~/dt-final`, whose `power_bench.sh` passes 81bf6e6c's `--multicore`):
 
     TREE_GIT_DESCRIBE=7f98876f7e2a bench/tools/power/submit.sh \
       -o bench/cluster-power/mnist8m-nodepth hopper DATA=$HOME/datasets/mnist8m/train.f32 \
       SHM=1 DEPTH=-1 HANDOFF=8192 "IMPLS=parallel gpuonly cuda" "ALGOS=cart c45" \
       CHECK=1 "CHECK_WARMUPS=0 2 15" CHECK_TREES=10 REPS=6
+    TREE_GIT_DESCRIBE=81bf6e6c8979 bench/tools/power/submit.sh \
+      -o bench/cluster-power/mnist8m-nodepth epyc1 DATA=$HOME/datasets/mnist8m/train.f32 \
+      SHM=1 DEPTH=-1 IMPLS=parallel "ALGOS=cart c45" REPS=6
 
 Analyze both folders together so each server gets one pooled meter model:
 
-    bench/.venv/bin/python bench/tools/power/analyze.py bench/cluster-power/ecbdl_15m-depth10 bench/cluster-power/mnist8m-nodepth
+    bench/tools/.venv/bin/python bench/tools/power/analyze.py bench/cluster-power/ecbdl_15m-depth10 bench/cluster-power/mnist8m-nodepth
 
 `bench/tools/cluster/charts.sh` redraws both folders' charts and the paper's
-figures (with their copies here).
+figure (with its copy here).
 
 ## Files
 
@@ -615,8 +641,7 @@ figures (with their copies here).
     - `chart-cpu-gpu-<node>.png`;
     - `chart-traces.png`;
     - `chart-meter.png`.
-- `paper-fig-energy-ecbdl_15m.{pdf,png}`, `paper-fig-energy-mnist8m.{pdf,png}`:
-  the paper's two energy figures.
+- `paper-fig-energy.{pdf,png}`: the paper's energy figure (both measurements).
 - `ampere-dell-2026-11-16/`: the last run on four servers (history).
 - `probe-2026-11-04/`: the first probes of each node's power sensors (history).
 

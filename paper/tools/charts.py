@@ -253,10 +253,11 @@ P_IMPLS = [("simple", "simple"), ("serial", "serial"), ("parallel", "cpu"), ("gp
            ("cuda", "cuda")]  # (power_bench name, STYLE key)
 
 
-def power_rows():
-    """{(STYLE key, node short name, algo): row with floats} from every power result."""
+def power_rows(folder=POWER):
+    """{(STYLE key, node short name, algo): row with floats} from one power measurement's
+    summary.csv (default ECBDL'14 15M at depth <= 10)."""
     out = {}
-    f = POWER / "summary.csv"
+    f = folder / "summary.csv"
     shorts = {short for _, short in P_NODES}
     if f.exists():
         for r in csv.DictReader(open(f)):
@@ -271,7 +272,7 @@ def power_rows():
             key = dict(P_IMPLS)[r["impl"]]
             out[(key, r["node"], r["algo"])] = v
         for host, _ in P_NODES:  # each node's power job: its machine.txt's commit
-            machine = POWER / host / "machine.txt"
+            machine = folder / host / "machine.txt"
             commit = re.search(r"^commit (\S+)", machine.read_text(), re.M) if machine.exists() else None
             USED.append(B.out_of_date(commit and commit.group(1), host))
     return out
@@ -304,23 +305,17 @@ def joule_axis(ax, axis="y"):
 
 def energy(algo="c45", cpu_nodes=("epyc",), gpu_nodes=("hopper",)):
     """Unified energy figure: (a) ECBDL'14 15M depth <= 10 (5 implementations) and
-    (b) MNIST8M no depth limit (3 implementations on hopper), sharing four aligned panels:
+    (b) MNIST8M no depth limit (Parallel CPU, GPU-only, Hybrid), sharing four aligned panels:
     time (log), server power (linear with idle tint), CPU+GPU power (linear with CPU hatch
     on GPU runs), and energy (log), plus one legend."""
     from matplotlib.transforms import offset_copy
 
-    rows_ec = power_rows()
-    cases_ec = [(k, n) for k, n in p_cases(rows_ec)
+    def on_its_node(rows):  # CPU runs on cpu_nodes, GPU runs on gpu_nodes
+        return [(k, n) for k, n in p_cases(rows)
                 if n in (gpu_nodes if k in ("gpuonly", "cuda") else cpu_nodes)]
 
-    rows_mn = {}
-    for r in csv.DictReader(open(POWER_DEEP / "summary.csv")):
-        rows_mn[(r["impl"], r["algo"])] = {k: (float(v) if re.fullmatch(r"[-+0-9.eE]+|nan", v or "") else v)
-                                           for k, v in r.items()}
-    for machine in sorted(POWER_DEEP.glob("*/machine.txt")):
-        commit = re.search(r"^commit (\S+)", machine.read_text(), re.M)
-        USED.append(B.out_of_date(commit and commit.group(1), machine.parent.name.rstrip("0123456789")))
-    cases_mn = [("cpu", "parallel"), ("gpuonly", "gpuonly"), ("cuda", "cuda")]
+    rows_ec, rows_mn = power_rows(), power_rows(POWER_DEEP)
+    cases_ec, cases_mn = on_its_node(rows_ec), on_its_node(rows_mn)
 
     # Build top-to-bottom y positions (ECBDL top, thin gap, MNIST8M bottom)
     entries = []
@@ -332,8 +327,8 @@ def energy(algo="c45", cpu_nodes=("epyc",), gpu_nodes=("hopper",)):
     gap_y = y - 0.15
     y += 0.7
     mn_start = y
-    for k, impl in cases_mn:
-        entries.append((y, k, rows_mn[(impl, algo)]))
+    for k, node in cases_mn:
+        entries.append((y, k, rows_mn[(k, node, algo)]))
         y += 1.0
     mn_end = y - 1.0
 
@@ -424,7 +419,7 @@ def energy(algo="c45", cpu_nodes=("epyc",), gpu_nodes=("hopper",)):
          plt.Rectangle((0, 0), 1, 1, fc=CPU_C, ec="white", lw=0, hatch=HATCH,
                        label="CPU part of a GPU run")]
     legend_below(fig, h, handlelength=2.4, handleheight=1.0, gap=0.03)
-    save(fig, "results-energy", final=True, copy=POWER.parent / "paper-fig-energy-ecbdl_15m")
+    save(fig, "results-energy", final=True, copy=POWER.parent / "paper-fig-energy")
 
 
 # ================================================================ Section 5 figures (final names)

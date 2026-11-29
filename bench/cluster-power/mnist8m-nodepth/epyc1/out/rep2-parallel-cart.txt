@@ -1,0 +1,25 @@
+CART on /dev/shm/power-bench-226/train.f32 (backend multicore)
+  rows 8100000 train, 784 features, 10 classes
+  pruning off
+  repeat 1/10: train 14689.8 ms, unix 1795964940.360541 1795964955.050706
+  repeat 2/10: train 14552.9 ms, unix 1795964955.144679 1795964969.697974
+  repeat 3/10: train 14495.8 ms, unix 1795964969.789155 1795964984.285307
+  repeat 4/10: train 14580.9 ms, unix 1795964984.378693 1795964998.959925
+  repeat 5/10: train 14579.9 ms, unix 1795964999.057943 1795965013.638227
+  repeat 6/10: train 14599.7 ms, unix 1795965013.734064 1795965028.334156
+  repeat 7/10: train 14416.1 ms, unix 1795965028.433657 1795965042.850104
+  repeat 8/10: train 14677.3 ms, unix 1795965042.940531 1795965057.618159
+  repeat 9/10: train 14656.6 ms, unix 1795965057.714587 1795965072.371510
+  repeat 10/10: train 14557.7 ms, unix 1795965072.462809 1795965087.020883
+Tree:
+  nodes 301939, leaves 150970, depth 115
+  train accuracy 100.0000%
+Timings:
+  load                   507.9 ms
+  presort                725.5 ms
+  build                13832.2 ms
+  prune                    0.0 ms
+  train total          14557.7 ms
+  evaluate               208.1 ms
+Memory:
+  peak after training 77659152 KiB
