@@ -143,10 +143,10 @@ fi
 
 command_of() { # impl -> the command line before the algorithm flags
   case $1 in
-    simple) echo "taskset -c 0 $BIN/tree_cpu --simple" ;;
-    serial) echo "taskset -c 0 $BIN/tree_cpu --serial" ;;
-    parallel) echo "taskset -c $ALL_CPUS $BIN/tree_cpu --multicore --threads $NCPU" ;;
-    gpuonly) echo "env CUDA_VISIBLE_DEVICES=$GPU taskset -c $GPU_CPUS $BIN/tree --gpu --threads $NCPU" ;;
+    simple) echo "taskset -c 0 $BIN/tree_cpu --baseline" ;;
+    serial) echo "taskset -c 0 $BIN/tree_cpu --optimized" ;;
+    parallel) echo "taskset -c $ALL_CPUS $BIN/tree_cpu --parallel --threads $NCPU" ;;
+    gpuonly) echo "env CUDA_VISIBLE_DEVICES=$GPU taskset -c $GPU_CPUS $BIN/tree --gpu-only --threads $NCPU" ;;
     cuda) echo "env CUDA_VISIBLE_DEVICES=$GPU taskset -c $GPU_CPUS $BIN/tree --hybrid --threads $NCPU${HANDOFF:+ --handoff-rows $HANDOFF}" ;;
   esac
 }

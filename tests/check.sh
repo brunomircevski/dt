@@ -60,10 +60,10 @@ configs=("--cart --prune 1e-4"
          "--c45"
          "--c45 -d 6 --prune 0.25 --holdout 0.3")
 
-backends=(--simple --serial --multicore "--multicore --threads 3")
+backends=(--baseline --optimized --parallel "--parallel --threads 3")
 if "$TREE_BIN" --hybrid -d 0 tests/data/iris.csv > /dev/null 2>&1; then
   backends+=("--hybrid --handoff-rows 2" "--hybrid --handoff-rows 5000" "--hybrid"
-             "--gpu" "--gpu --threads 1")
+             "--gpu-only" "--gpu-only --threads 1")
 fi
 
 slug() { echo "$*" | tr -s ' -' '_' | sed 's/^_//'; }
@@ -75,7 +75,7 @@ for dataset in "${datasets[@]}"; do
     golden="tests/golden/${base}__$(slug "$config").txt.gz"
     if ((UPDATE)); then
       # shellcheck disable=SC2086
-      "$TREE_BIN" --serial $config "$dataset" --dump "$WORK/tree.txt" > /dev/null
+      "$TREE_BIN" --optimized $config "$dataset" --dump "$WORK/tree.txt" > /dev/null
       gzip -9n -c "$WORK/tree.txt" > "$golden"
       echo "updated  $golden"
       continue
@@ -151,10 +151,10 @@ for dataset in "${datasets[@]}"; do
   half=$(((rows + 1) / 2))
   head -n $((half + 1)) "$dataset" > "$WORK/head.csv"
   for algorithm in --cart --c45; do
-    "$TREE_BIN" --multicore --threads 3 $algorithm "$WORK/head.csv" --dump "$WORK/b.txt" |
+    "$TREE_BIN" --parallel --threads 3 $algorithm "$WORK/head.csv" --dump "$WORK/b.txt" |
       grep 'rows ' > "$WORK/b.log"
     for input in "$dataset" "$(binary "$dataset")"; do
-      "$TREE_BIN" --multicore --threads 3 $algorithm --rows "$half" "$input" --dump "$WORK/a.txt" |
+      "$TREE_BIN" --parallel --threads 3 $algorithm --rows "$half" "$input" --dump "$WORK/a.txt" |
         grep 'rows ' > "$WORK/a.log"
       if cmp -s "$WORK/a.txt" "$WORK/b.txt" && cmp -s "$WORK/a.log" "$WORK/b.log"; then
         result=ok

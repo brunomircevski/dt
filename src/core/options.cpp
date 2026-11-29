@@ -14,10 +14,10 @@ namespace dt {
 
 const char *backendName(Backend backend) {
   switch (backend) {
-  case Backend::Simple: return "simple";
-  case Backend::Serial: return "serial";
-  case Backend::Multicore: return "multicore";
-  case Backend::Gpu: return "gpu";
+  case Backend::Simple: return "baseline";
+  case Backend::Serial: return "optimized";
+  case Backend::Multicore: return "parallel";
+  case Backend::Gpu: return "gpu-only";
   case Backend::Hybrid: return "hybrid";
   }
   return "unknown";
@@ -69,11 +69,11 @@ void printUsage(const char *program) {
   std::cout
       << "Usage: " << program << " [options] dataset.csv|dataset.f32\n"
       << "\n"
-      << "Backend (default --multicore), the paper's five implementations:\n"
-      << "  --simple                 Serial Simple: one thread, the textbook algorithm\n"
-      << "  --serial                 Serial Optimized: one thread, presorted columns\n"
-      << "  --multicore              Multicore CPU: every CPU thread (see --threads)\n"
-      << "  --gpu                    GPU-Based: every node on the GPU (the CPU threads\n"
+      << "Backend (default --parallel), the paper's five implementations:\n"
+      << "  --baseline               Serial Baseline: one thread, the textbook algorithm\n"
+      << "  --optimized              Serial Optimized: one thread, presorted columns\n"
+      << "  --parallel               Parallel CPU: every CPU thread (see --threads)\n"
+      << "  --gpu-only               GPU-Only: every node on the GPU (the CPU threads\n"
       << "                           feed the GPU and prune)\n"
       << "  --hybrid                 Hybrid: large nodes on the GPU, small subtrees on\n"
       << "                           the CPU threads\n"
@@ -105,8 +105,8 @@ void printUsage(const char *program) {
       << "  bench/tools/prepare.py writes them); any other path is a CSV.\n"
       << "\n"
       << "Run:\n"
-      << "  --threads N              CPU threads for loading, evaluation and (multicore,\n"
-      << "                           gpu, hybrid) training (0 = every CPU it may run on)\n"
+      << "  --threads N              CPU threads for loading, evaluation and (parallel,\n"
+      << "                           gpu-only, hybrid) training (0 = every CPU it may run on)\n"
       << "  --handoff-rows N         --hybrid: smaller nodes go to the CPU threads\n"
       << "                           (default: " << GpuOptions::kHandoffRowsPerFeature
       << " x features, at least " << GpuOptions::kMinHandoffRows << ", at most "
@@ -201,7 +201,7 @@ std::vector<std::string> givenOf(const std::set<std::string> &given,
 // once every flag is read, so their order does not matter.
 void checkFlagCombination(const Options &options, const std::set<std::string> &given) {
   for (const auto &group :
-       {givenOf(given, {"--simple", "--serial", "--multicore", "--gpu", "--hybrid"}),
+       {givenOf(given, {"--baseline", "--optimized", "--parallel", "--gpu-only", "--hybrid"}),
         givenOf(given, {"--cart", "--c45"})}) {
     if (group.size() > 1) {
       throw std::runtime_error("Options " + group[0] + " and " + group[1] +
@@ -233,13 +233,13 @@ bool applyCommandLine(int argc, char *argv[], Options &options) {
 
     if (arg == "-h" || arg == "--help") {
       return false;
-    } else if (arg == "--simple") {
+    } else if (arg == "--baseline") {
       options.backend = Backend::Simple;
-    } else if (arg == "--serial") {
+    } else if (arg == "--optimized") {
       options.backend = Backend::Serial;
-    } else if (arg == "--multicore") {
+    } else if (arg == "--parallel") {
       options.backend = Backend::Multicore;
-    } else if (arg == "--gpu") {
+    } else if (arg == "--gpu-only") {
       options.backend = Backend::Gpu;
     } else if (arg == "--hybrid") {
       options.backend = Backend::Hybrid;

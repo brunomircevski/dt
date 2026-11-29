@@ -528,7 +528,7 @@ private:
       throw std::runtime_error("Not enough GPU memory: need about " +
                                std::to_string(needed >> 20) + " MiB, " +
                                std::to_string(freeBytes >> 20) +
-                               " MiB free. Use --multicore instead.");
+                               " MiB free. Use --parallel instead.");
     }
     double allocSeconds = 0.0;
     std::optional<ScopedTimer> allocTimer(std::in_place, allocSeconds);

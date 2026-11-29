@@ -120,8 +120,8 @@ def do_tree(dataset, cid, p, threads, out):
     m = B.meta(dataset)
     dump = out / "trees" / f"{cid}.dump"
     binary = B.TREE_CUDA if p["backend"] in ("gpu", "hybrid") else B.TREE
-    backend = {"multicore": ["--multicore", "--threads", str(threads)], "serial": ["--serial"],
-               "gpu": ["--gpu", "--threads", str(threads)], "hybrid": ["--hybrid", "--threads", str(threads)]}
+    backend = {"multicore": ["--parallel", "--threads", str(threads)], "serial": ["--optimized"],
+               "gpu": ["--gpu-only", "--threads", str(threads)], "hybrid": ["--hybrid", "--threads", str(threads)]}
     argv = [binary] + backend[p["backend"]] + TREE_FLAGS[(p["algo"], p["pruned"])] + ["-d", str(p["d"]),
             "--dump", dump] + B.tree_input(dataset)
     start = time.time()

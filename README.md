@@ -6,19 +6,19 @@ interchangeable backends, the paper's five implementations, that produce the
 
 | Backend (paper) | Flag | How |
 |-----------------|------|-----|
-| Serial Baseline | `--simple` | One thread, the textbook algorithm with no optimizations: the reference to compare the others against. |
-| Serial Optimized | `--serial` | One thread, the optimized algorithm (presorted columns). |
-| Parallel CPU | `--multicore` | Thread pool: features of a big node in parallel, subtrees as tasks. The default. |
-| GPU-Only | `--gpu` | The GPU grows every node level by level; the CPU threads feed it and prune. |
+| Serial Baseline | `--baseline` | One thread, the textbook algorithm with no optimizations: the reference to compare the others against. |
+| Serial Optimized | `--optimized` | One thread, the optimized algorithm (presorted columns). |
+| Parallel CPU | `--parallel` | Thread pool: features of a big node in parallel, subtrees as tasks. The default. |
+| GPU-Only | `--gpu-only` | The GPU grows every node level by level; the CPU threads feed it and prune. |
 | Hybrid | `--hybrid` | The GPU grows the large nodes level by level; small subtrees go to the CPU pool. |
 
 * [docs/ALGORITHMS.md](docs/ALGORITHMS.md) — what exactly CART and C4.5 do
   here and how it was verified against scikit-learn and Quinlan's C4.5.
 * [docs/CPU.md](docs/CPU.md) — presorted columns and the CPU builder.
 * [docs/CUDA.md](docs/CUDA.md) — the GPU builder, kernel by kernel.
-* [docs/SIMPLE.md](docs/SIMPLE.md) — every difference between `--simple`
-  and `--serial`, and why the tree is the same.
-* [docs/GPU-LIBRARIES.md](docs/GPU-LIBRARIES.md) — how `--gpu` and `--hybrid`
+* [docs/SIMPLE.md](docs/SIMPLE.md) — every difference between `--baseline`
+  and `--optimized`, and why the tree is the same.
+* [docs/GPU-LIBRARIES.md](docs/GPU-LIBRARIES.md) — how `--gpu-only` and `--hybrid`
   are compared with cuML and XGBoost: what is timed, fairness, caveats.
 * [bench/tools/README.md](bench/tools/README.md) — CPU benchmark against scikit-learn,
   rpart, Weka J48 and YaDT (time and memory).
@@ -29,7 +29,7 @@ interchangeable backends, the paper's five implementations, that produce the
 
 ```bash
 make          # ./tree      (CPU + CUDA; nvcc in /opt/cuda/bin, override with NVCC=..., CUDA_LIB=...)
-make cpu      # ./tree_cpu  (no CUDA needed; --gpu and --hybrid are unavailable)
+make cpu      # ./tree_cpu  (no CUDA needed; --gpu-only and --hybrid are unavailable)
 ```
 
 `make` compiles the kernels for the GPU of the build machine. For other GPUs
@@ -72,7 +72,7 @@ the bytes decide: a dataset of small integers, such as MNIST8M, has a smaller
 CSV).
 
 The dataset is required. Without other flags `./tree` grows an unpruned CART
-tree with `--multicore`. The algorithms follow the published ones: CART as
+tree with `--parallel`. The algorithms follow the published ones: CART as
 described by Breiman et al. (1984) and C4.5 as in Quinlan's program
 (Release 8). Defaults live in `src/core/options.h`.
 
@@ -86,9 +86,9 @@ A flag that the chosen backend would ignore (`--handoff-rows` without
 
 | Flag | Default | Meaning |
 |------|---------|---------|
-| `--simple` / `--serial` / `--multicore` / `--gpu` / `--hybrid` | `--multicore` | Where the tree is grown (see the table at the top). All five grow the same tree. |
+| `--baseline` / `--optimized` / `--parallel` / `--gpu-only` / `--hybrid` | `--parallel` | Where the tree is grown (see the table at the top). All five grow the same tree. |
 | `--cart` / `--c45` | `--cart` | Algorithm. |
-| `--threads N` | 0 = every CPU it may run on (all cores, or those `taskset`/`numactl` allow) | CPU threads for `--multicore`, the CPU side of `--gpu` and `--hybrid`, loading and evaluation. |
+| `--threads N` | 0 = every CPU it may run on (all cores, or those `taskset`/`numactl` allow) | CPU threads for `--parallel`, the CPU side of `--gpu-only` and `--hybrid`, loading and evaluation. |
 
 **Pre-pruning** (stop growing early; the same two rules for both algorithms)
 
@@ -120,7 +120,7 @@ A flag that the chosen backend would ignore (`--handoff-rows` without
 | `--repeat N` | 0 | Train N trees in a row on the data loaded once, printing each one's training time and Unix start and end (`repeat i/N: train X ms, unix START END`; the window ends when training ends, before the memory is freed). With N > 1 every tree is trained in a forked child process, so each one runs as a single run's tree would; the last tree is evaluated. Not with `--profile`. For energy measurements ([bench/cluster-power](bench/cluster-power/BENCHMARK.md)). |
 | `--repeat-warmup S` | 0 | With `--repeat`: each tree's child keeps its threads busy for S seconds before its timer starts, as a single run's CSV load does, so an idle socket's power state does not slow the tree (the energy benchmark uses 2 to 15 s). |
 | `--dump FILE` | off | Write the tree as text. |
-| `--profile FILE` | off | Write where the training time goes as JSON: the training thread's phases, every thread's time per kind of work (sweep, partition, waiting, ...) with a 5 ms timeline, and every GPU kernel and copy (`--gpu`, `--hybrid`). Its cost was within −1.5% to +2.0% of the run time; `bench/tools/profile_chart.py` draws it. |
+| `--profile FILE` | off | Write where the training time goes as JSON: the training thread's phases, every thread's time per kind of work (sweep, partition, waiting, ...) with a 5 ms timeline, and every GPU kernel and copy (`--gpu-only`, `--hybrid`). Its cost was within −1.5% to +2.0% of the run time; `bench/tools/profile_chart.py` draws it. |
 
 **CART post-pruning** (splits always use the Gini index, as in Breiman et al.)
 
@@ -142,7 +142,7 @@ c4.5 program's unpruned tree does).
 
 | Flag | Default | Meaning |
 |------|---------|---------|
-| `--handoff-rows N` | 10 × features, between 1024 and 16384; with a depth limit D at most 2^D and 4096 | `--hybrid` only: nodes with fewer rows are handed off to the CPU pool, which finishes their subtrees while the GPU grows the big ones. (`--gpu` hands nothing off: the CPU threads only count the classes, stage the copies to and from the GPU and run C4.5's pruning.) |
+| `--handoff-rows N` | 10 × features, between 1024 and 16384; with a depth limit D at most 2^D and 4096 | `--hybrid` only: nodes with fewer rows are handed off to the CPU pool, which finishes their subtrees while the GPU grows the big ones. (`--gpu-only` hands nothing off: the CPU threads only count the classes, stage the copies to and from the GPU and run C4.5's pruning.) |
 
 The best values depend on the hardware and the data (`docs/CPU.md`,
 `docs/CUDA.md` explain what each threshold does). The defaults were tuned on
@@ -160,7 +160,7 @@ Breiman et al. also describe choosing alpha by cross-validation; that is left
 to the caller (run `./tree` with several `--prune` values and a test set).
 
 On covertype and SUSY with `--holdout 0.2` (the accuracy is on rows used for
-neither growing nor pruning; `--multicore`, 28 threads, i7-14700KF):
+neither growing nor pruning; `--parallel`, 28 threads, i7-14700KF):
 
 | Run | Nodes | Test accuracy | train total |
 |-----|------:|--------------:|------------:|
@@ -180,7 +180,7 @@ Every run prints:
 | Line | What it measures |
 |------|------------------|
 | `load` | Reading the CSV or `.f32` file (not part of training). |
-| `gpu setup` | `--gpu`, `--hybrid`: allocating and uploading to the GPU. |
+| `gpu setup` | `--gpu-only`, `--hybrid`: allocating and uploading to the GPU. |
 | `presort` | Sorting every feature column once (needed by all backends). |
 | `build` | Growing the tree. |
 | `prune` | Pruning. CART: cost-complexity pruning at the fixed alpha. C4.5: its threshold and collapse passes and error-based pruning. |
@@ -242,7 +242,7 @@ detected" and an incomplete `.tree` file).
 | `src/build/presort.*` | Radix presort of the feature columns. |
 | `src/build/cpu_builder.*`, `cpu_grower.cpp` | CPU tree growing (serial and parallel): split, partition. |
 | `src/build/cpu_sweep.*` | The threshold sweeps of the CPU builder. |
-| `src/build/simple_grower.cpp` | Textbook tree growing without optimizations (`--simple`). |
+| `src/build/simple_grower.cpp` | Textbook tree growing without optimizations (`--baseline`). |
 | `src/build/gpu_grower.cu` | GPU tree growing (host side), with `gpu_kernels.cuh` (the kernels) and `gpu_host.cuh` (device memory, staging, kernel timing). |
 | `src/build/gpu_grower_stub.cpp` | Stands in for the GPU grower in `./tree_cpu`. |
 | `src/build/node_store.*` | Thread-safe node storage used while growing. |

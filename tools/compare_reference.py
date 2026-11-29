@@ -142,7 +142,7 @@ def load_csv(path):
 
 
 def run_own(dataset, algorithm, extra, dump_path):
-    command = [os.environ.get("TREE_BIN", "./tree"), f"--{algorithm}", "--serial", dataset,
+    command = [os.environ.get("TREE_BIN", "./tree"), f"--{algorithm}", "--optimized", dataset,
                "--dump", dump_path] + extra
     result = subprocess.run(command, capture_output=True, text=True)
     if result.returncode != 0:

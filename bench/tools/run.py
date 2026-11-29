@@ -272,12 +272,12 @@ def build_command(case, kind, args, scratch, rep=0):
             if rows:
                 backend += ["--handoff-rows", str(rows)]
         elif impl == "tree_gpu_only":
-            binary, backend = B.TREE_CUDA, ["--gpu", "--threads", str(threads)]
+            binary, backend = B.TREE_CUDA, ["--gpu-only", "--threads", str(threads)]
         elif impl == "tree_simple":
-            binary, backend = B.TREE, ["--simple"]
+            binary, backend = B.TREE, ["--baseline"]
         else:
             binary = B.TREE
-            backend = ["--serial"] if threads == 1 else ["--multicore", "--threads", str(threads)]
+            backend = ["--optimized"] if threads == 1 else ["--parallel", "--threads", str(threads)]
         dump = scratch / "tree.dump"
         dump.unlink(missing_ok=True)  # never read a previous run's tree
         predict = evaluate and (args.test_accuracy or not args.train_accuracy_only)
@@ -715,7 +715,7 @@ def main():
                         help="./tree --hybrid (tree_cuda): its --handoff-rows, a number or "
                              "'default' (./tree's own); without it, the value measured best for "
                              "the node, dataset and depth limit in bench/tools/handoff/handoff_rows.json, else "
-                             "./tree's own; --gpu has none")
+                             "./tree's own; --gpu-only has none")
     parser.add_argument("--dry-run", action="store_true", help="print the plan and exit")
     args = parser.parse_args()
     args.cpu_list = parse_cpus(args.cpus) if args.cpus else None
