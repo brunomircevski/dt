@@ -141,13 +141,13 @@ The runtime breakdowns on CHESS in Fig.~\ref{fig:chess} explain why the GPU adds
 
 Energy per tree follows training time, because power varies much less than runtime (Fig.~\ref{fig:energy}). We report C4.5, and CART behaves the same way. On ECBDL'14 15M at depth 10, mean server power differs by little more than a factor of two across implementations, while energy per tree falls by more than 400$\times$ from \ImplSerialBase{} to \ImplGpu{}. Because a server has a substantial base load even with one busy core, finishing sooner saves energy: \ImplParallel{} more than doubles power but uses 14$\times$ less energy than \ImplSerialOpt{}. The GPU implementations are the most efficient: \ImplGpu{} uses 44\,\% less energy than \ImplParallel{}, because it trains faster while \texttt{hopper} draws about as much power as \texttt{epyc} with all 48 cores busy. At this depth, \ImplHybrid{} uses slightly more energy than \ImplGpu{} because its extra setup lengthens training.
 
-On deep trees, the hybrid scheme trades power for time. On unrestricted MNIST8M, running CPU threads alongside the GPU roughly doubles the CPU share of power and raises mean server power by about half, but training finishes 1.58$\times$ sooner. As a result, \ImplHybrid{} shortens training at roughly the same energy per tree as \ImplGpu{}, and both use about 30\,\% less energy than \ImplParallel{}, which takes 1.8$\times$ longer than \ImplHybrid{}.
+On deep trees, the hybrid scheme trades power for time. On unrestricted MNIST8M, running CPU threads alongside the GPU roughly doubles the CPU share of power and raises mean server power by about half, but training finishes 1.58$\times$ sooner. As a result, \ImplHybrid{} shortens training at roughly the same energy per tree as \ImplGpu{}, and both use about 30\,\% less energy than \ImplParallel{}, which takes 1.8$\times$ longer than \ImplHybrid{}. For comparison, Fig.~\ref{fig:energy}b also shows \ImplParallel{} on \texttt{hopper}, whose Xeon CPUs take 2.0$\times$ longer than those of \texttt{epyc} and use 2.4$\times$ more energy per tree. On the same server, \ImplHybrid{} uses 3.5$\times$ less energy than \ImplParallel{}. Because \ImplHybrid{} grows the small subtrees on these less efficient CPUs, a GPU server with CPUs like those of \texttt{epyc} would likely make it even faster and more energy-efficient.
 
 % paper/tools/charts.py energy (bench/cluster-power)
 \begin{figure}[tbp]
 \centering
 \includegraphics[width=\textwidth]{results-energy.pdf}
-\caption{Whole-server time, power, and energy per C4.5 tree on ECBDL'14 15M and MNIST8M (idle included, \texttt{hopper}'s three unused GPUs excluded). CPU runs use \texttt{epyc}, and GPU runs use \texttt{hopper}.}
+\caption{Whole-server time, power, and energy per C4.5 tree on ECBDL'14 15M and MNIST8M (idle included, \texttt{hopper}'s three unused GPUs excluded). CPU runs use \texttt{epyc}, and GPU runs use \texttt{hopper}; (b) also shows \ImplParallel{} on \texttt{hopper} for comparison.}
 \label{fig:energy}
 \end{figure}
 

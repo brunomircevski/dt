@@ -303,9 +303,10 @@ def joule_axis(ax, axis="y"):
     a.set_minor_formatter(NullFormatter())
 
 
-def energy(algo="c45", cpu_nodes=("epyc",), gpu_nodes=("hopper",)):
+def energy(algo="c45", cpu_nodes=("epyc",), gpu_nodes=("hopper",), mn_extra_cpu=("hopper",)):
     """Unified energy figure: (a) ECBDL'14 15M depth <= 10 (5 implementations) and
-    (b) MNIST8M no depth limit (Parallel CPU, GPU-only, Hybrid), sharing four aligned panels:
+    (b) MNIST8M no depth limit (Parallel CPU on epyc and, for comparison, on the GPU server
+    (mn_extra_cpu), GPU-only, Hybrid), sharing four aligned panels:
     time (log), server power (linear with idle tint), CPU+GPU power (linear with CPU hatch
     on GPU runs), and energy (log), plus one legend."""
     from matplotlib.transforms import offset_copy
@@ -316,23 +317,30 @@ def energy(algo="c45", cpu_nodes=("epyc",), gpu_nodes=("hopper",)):
 
     rows_ec, rows_mn = power_rows(), power_rows(POWER_DEEP)
     cases_ec, cases_mn = on_its_node(rows_ec), on_its_node(rows_mn)
+    # (b): Parallel CPU also on the GPU server, whose CPUs grow Hybrid's subtrees
+    extra = [("cpu", n) for n in mn_extra_cpu if ("cpu", n, algo) in rows_mn and ("cpu", n) not in cases_mn]
+    i = max((j + 1 for j, (k, _) in enumerate(cases_mn) if k == "cpu"), default=0)
+    cases_mn[i:i] = extra
+    mn_label = {}
+    if extra:  # the extra Parallel CPU rows, under the cpu_nodes one: "on <server>"
+        mn_label = {("cpu", n): rf"on \texttt{{{n}}}" for _, n in extra}
 
     # Build top-to-bottom y positions (ECBDL top, thin gap, MNIST8M bottom)
     entries = []
     y = 0.0
     for k, node in cases_ec:
-        entries.append((y, k, rows_ec[(k, node, algo)]))
+        entries.append((y, k, rows_ec[(k, node, algo)], STYLE[k][0]))
         y += 1.0
     ec_end = y - 1.0
     gap_y = y - 0.15
     y += 0.7
     mn_start = y
     for k, node in cases_mn:
-        entries.append((y, k, rows_mn[(k, node, algo)]))
+        entries.append((y, k, rows_mn[(k, node, algo)], mn_label.get((k, node), STYLE[k][0])))
         y += 1.0
     mn_end = y - 1.0
 
-    fig, axes = plt.subplots(1, 4, figsize=(FULL, 1.78), sharey=True, gridspec_kw={"wspace": 0.14})
+    fig, axes = plt.subplots(1, 4, figsize=(FULL, 1.78 + 0.16 * len(extra)), sharey=True, gridspec_kw={"wspace": 0.14})
     ax_t, ax_p, ax_c, ax_e = axes
     IDLE_C, IDLE_E = "white", "#9E9E9E"  # white with a grey outline: apart from every bar colour
     HATCH = "/////"
@@ -348,7 +356,7 @@ def energy(algo="c45", cpu_nodes=("epyc",), gpu_nodes=("hopper",)):
         return (share * r["E_gpus_other"], share * r["P_gpus_other"],
                 share * r["Eidle_gpus_other"] / r["span_s"])
 
-    for yi, k, r in entries:
+    for yi, k, r, _ in entries:
         c, lc = STYLE[k][1], IDLE_C
         de, dp, didle = unused_gpus(r, k)
         t, p, e = r["train_s"], r["power_W"] - dp, r["psu_J"] - de
@@ -398,7 +406,7 @@ def energy(algo="c45", cpu_nodes=("epyc",), gpu_nodes=("hopper",)):
         ax.tick_params(axis="y", length=0)
         ax.axhline(gap_y, color=MUTED, lw=0.6, zorder=1)
 
-    ax_t.set_yticks([yi for yi, _, _ in entries], [STYLE[k][0] for _, k, _ in entries], fontsize=FS_TICK)
+    ax_t.set_yticks([e[0] for e in entries], [e[3] for e in entries], fontsize=FS_TICK)
     ax_t.set_ylim(mn_end + 0.55, -0.55)
 
     fig.canvas.draw()

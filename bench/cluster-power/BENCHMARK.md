@@ -16,7 +16,7 @@ The GPU set-up is timed in both.
 **The paper's figure**, Fig. `energy` (`paper/figs/results-energy.pdf`, C4.5):
 (a) ECBDL'14 15M at depth ≤ 10 and (b) MNIST8M without a depth limit, the CPU
 backends on epyc1 and GPU and Hybrid on hopper, without hopper's three unused
-GPUs. `paper/tools/charts.py energy` draws it and writes a copy here:
+GPUs; (b) also shows Multicore on hopper, whose CPUs grow Hybrid's subtrees. `paper/tools/charts.py energy` draws it and writes a copy here:
 [paper-fig-energy.pdf](paper-fig-energy.pdf), [.png](paper-fig-energy.png)
 (shown below).
 
