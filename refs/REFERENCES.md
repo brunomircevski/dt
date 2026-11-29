@@ -28,8 +28,8 @@ PDF names are `Short-Article-Title_FirstAuthorYear.pdf`.
 |---|---|---|---|---|---|
 | 1 | Strnad & Nerat, GPU classification trees | 2016 | single tree, GPU (CART) | ★★★★★ | yes |
 | 2 | Lo et al., CUDT | 2014 | single tree, GPU (SPRINT) | ★★★★★ | yes |
-| 3 | Nasridinov et al., DT on GPU | 2014 | single tree, GPU (ID3), maybe CPU+GPU | ★★★★★ | **no** (paywalled) |
-| 4 | Liao et al., CudaTree | 2013 | random forest, GPU, CPU+GPU forest | ★★★★ | **no** (link dead) |
+| 3 | Nasridinov et al., DT on GPU | 2014 | single tree, GPU (ID3), maybe CPU+GPU | ★★★★★ | yes |
+| 4 | Liao et al., CudaTree | 2013 | random forest, GPU, CPU+GPU forest | ★★★★ | yes |
 | 5 | Aldinucci et al., FastFlow (ECML-PKDD) | 2010 | single tree, multicore (C4.5) | ★★★★ | yes |
 | 6 | Aldinucci et al., FastFlow (CCPE) | 2014 | single tree, multicore (C4.5) | ★★★★★ | yes |
 | 7 | Shafer et al., SPRINT | 1996 | presorted attribute lists, parallel | ★★★★★ | yes |
@@ -154,7 +154,7 @@ kept.
 * **Citation**: A. Nasridinov, Y. Lee, Y.-H. Park. Decision tree construction
   on GPU: ubiquitous parallel computing approach. *Computing* 96:403–413,
   2014 (online 2013). DOI 10.1007/s00607-013-0343-z. (`nasridinov2014gpu`)
-* **PDF**: none (paywalled), see *Missing PDFs*.
+* **PDF**: `Decision-Tree-Construction-on-GPU_Nasridinov2014.pdf`.
 * **Original note (PL)**: Równoległa budowa ID3 na GPU, z uwzględnieniem
   czasu oraz zużycia energii. Bliska problematyka, choć inny algorytm
   indukcji.
@@ -174,7 +174,7 @@ kept.
 * **Citation**: Y. Liao, A. Rubinsteyn, R. Power, J. Li. Learning Random
   Forests on the GPU. Big Learning Workshop, NIPS 2013. (`liao2013cudatree`
   in `paper/references.bib`.)
-* **PDF**: none (link dead), see *Missing PDFs*.
+* **PDF**: `Learning-Random-Forests-on-GPU_CudaTree_Liao2013.pdf`.
 * **Original note**: — (from `paper/references.bib`)
 * **Our view**: CudaTree: random forest on the GPU that adaptively switches
   between data parallelism (breadth-first over many nodes) and task

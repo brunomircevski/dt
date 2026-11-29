@@ -1,12 +1,10 @@
 #!/usr/bin/env python3
 """Energy of ./tree's backends from bench/tools/power/power_bench.sh jobs: tables and charts.
 
-  bench/tools/.venv/bin/python bench/tools/power/analyze.py bench/cluster-power/ecbdl_15m-depth10
-  bench/tools/.venv/bin/python bench/tools/power/analyze.py bench/cluster-power/mnist8m-nodepth
+  bench/.venv/bin/python bench/tools/power/analyze.py bench/cluster-power/ecbdl_15m-depth10 bench/cluster-power/mnist8m-nodepth
 
 One measurement (a dataset and depth limit) per folder, which holds a job
-folder per node (epyc1/, hopper/) and any more jobs of the same node (epyc1-2/, hopper-2/: a top-up of some cases; each job's
-processes are measured with that job's own meter model, then the runs of a
+folder per node (epyc1/, hopper/) and any more jobs of the same node (epyc1-2/, hopper-2/: a top-up of some cases; one pooled linear meter model is fitted per server across all jobs of that server passed on the command line, then the runs of a
 case are pooled; a superseded.txt in a job folder lists backends, e.g. "gpuonly cuda", whose runs there a later job replaced), each with markers.txt, machine.txt, samples.csv.gz (pwrlog.py, every 0.1 s)
 and out/<run>.txt (./tree's output, with the --repeat K training windows).
 Writes into the folder: runs.csv (every process), summary.csv (mean and
@@ -33,11 +31,12 @@ warm-up, are left out), summed and divided by K:
     The GPU in use counts at its NVML power (x 1). G_idle is the mean NVML
     power of the node's other GPUs over the whole job (idle but powered,
     nearly constant: ~154 W for hopper's three; 0 on epyc), measured, not
-    fitted, so a is the server without them. a and b are fitted by least
-    squares over every reading of the job (idle, the all-CPU staircase, every
-    run) and the delay D and averaging window W by a grid search. The PSU energy of a window is the integral of
+    fitted, so a is the server without them. For each server, one pooled (a, b)
+    is fitted by least squares over every reading across all jobs of that node
+    (idle, the all-CPU staircase, every run), while each job's delay D and
+    averaging window W come from a grid search. The PSU energy of a window is the integral of
     the model over it. Checks (summary.md, chart-meter.png):
-    the fit's residual, the coefficients fitted on each half of the job, the
+    the fit's residual, the coefficients fitted on each half of the pooled readings, the
     mean residual of the readings that fall inside each case's training
     windows (a bias there would show), and the meter's own energy over the
     same windows (readings held and shifted by D + W/2), which needs long
@@ -493,19 +492,29 @@ def analyse(job):
 
 
 def model_checks(job, rows):
-    """Per row: the energy with the model fitted without the case's readings
-    (every process of the same backend and algorithm: warm-ups and checks too),
+    """Per row: the energy with the server's pooled model fitted without the case's readings
+    (every process of the same backend and algorithm across all jobs of that server),
     the held-out readings' residuals in that process, and the energy without the unused GPUs."""
-    procs = job.processes()
+    server_jobs = getattr(job, "server_jobs", [job])
     for impl, algo in {(r["impl"], r["algo"]) for r in rows}:
-        held = job.readings_during([(s, e) for _, at, s, e, _ in procs
-                                    if at.get("impl") == impl and at.get("algo") == algo])
-        coef = job.fit_coef(keep=~held)
+        Xs, ys = [], []
+        held_this = None
+        for sj in server_jobs:
+            held = sj.readings_during([(s, e) for _, at, s, e, _ in sj.processes()
+                                       if at.get("impl") == impl and at.get("algo") == algo])
+            if sj is job:
+                held_this = held
+            keep = ~held
+            if np.any(keep):
+                X, fixed = sj.design(sj.fit_t[keep], sj.D, sj.W)
+                Xs.append(X)
+                ys.append(sj.fit_y[keep] - fixed)
+        coef = np.linalg.lstsq(np.vstack(Xs), np.concatenate(ys), rcond=None)[0]
         for r in rows:
             if (r["impl"], r["algo"]) != (impl, algo):
                 continue
             k = r["repeat"]
-            mine = held & job.readings_during([r["_window"][2:4]])
+            mine = held_this & job.readings_during([r["_window"][2:4]])
             res = job.fit_y[mine] - job.predict(job.fit_t[mine], coef)
             r.update({"model_loco_J": job.model_energy_in(r["_spans"], coef) / k,
                       "loco_n": int(mine.sum()), "loco_sum": float(res.sum()),
@@ -667,11 +676,12 @@ def model_text(m, tag=""):
 
 def meter_table(jobs):
     lines = ["### The meter model", "",
-             "Each node's meter, fitted over every reading of its job: reading(t) = mean over "
-             "[t − D − W, t − D] of a + G_idle + b × CPU + GPU, where CPU = RAPL packages + DRAM "
-             "(W), GPU = the NVML power of the GPU in use (W, counted once) and G_idle = the mean NVML power of "
-             "the node's other GPUs over the job (measured, not fitted; none on epyc). "
-             "Halves: the same fit on the first and on the second half of the job's readings.", "",
+             "One linear model per server, fitted across every reading of that node's jobs: "
+             "reading(t) = mean over [t − D − W, t − D] of a + G_idle + b × CPU + GPU, where "
+             "CPU = RAPL packages + DRAM (W), GPU = the NVML power of the GPU in use (W, counted once) "
+             "and G_idle = the mean NVML power of the node's other GPUs over the job (measured, not "
+             "fitted; none on epyc). Halves: the same pooled fit on the first and second halves of "
+             "the server's chronological readings.", "",
              "| Node | job | meter | refresh | readings | D | W | model | first half | second half | rms | "
              "idle: model / meter |",
              "|---|---|---|---|---|---|---|---|---|---|---|---|"]
@@ -1275,44 +1285,81 @@ def chart_traces(folder, jobs, rows):
     plt.close(fig)
 
 
-def main():
-    folder = Path(sys.argv[1])
-    jobs = {}
-    for sub in sorted(folder.iterdir()):
-        if sub.name.startswith("check-") or not (sub / "markers.txt").exists():
-            continue
-        if (sub / "samples.csv").exists() or (sub / "samples.csv.gz").exists():
-            jobs[sub.name] = Job(sub)
-    if jobs:
-        read_case(next(iter(jobs.values())).machine)
-    commits = {name: re.search(r"^commit (\S+)", job.machine, re.M) for name, job in jobs.items()}
-    STALE[:] = [sum(B.out_of_date(m and m.group(1), jobs[name].host) for name, m in commits.items()), len(jobs)]
-    rows = []
-    for name, job in jobs.items():
+def pool_server_models(all_jobs):
+    """Fit one linear model (a, b) per server across all jobs of that server,
+    replacing each job's per-job coefficients and half-split checks with the server-wide fit."""
+    by_node = {}
+    for job in all_jobs:
         if job.has_psu:
-            print(f"{name}: meter {job.psu_col} every {job.psu_period:.1f} s, D {job.D:.1f} s W {job.W:g} s, "
-                  f"a, b {np.round(job.coef, 3)}, G_idle {job.g_idle:.1f} W, rms {job.fit_rms:.1f} W; idle "
-                  + ", ".join(f"{k} {v:.0f} W" for k, v in job.idle.items()))
-        # superseded.txt in a job folder: its runs of these backends were measured again
-        # by a later job of the node (e.g. after a code change), so they are left out
-        gone = set((job.folder / "superseded.txt").read_text().split()) if (job.folder / "superseded.txt").exists() else set()
-        rows += [r for r in analyse(job) if r["impl"] not in gone]
-    for m in meter_rows(jobs):
-        METERS[m["job"]] = m
-    summary = summarise(rows)
-    warmup = read_warmup(folder)
-    if warmup:
-        with open(folder / "warmup.csv", "w", newline="") as f:
-            w = csv.DictWriter(f, list(warmup[0]))
-            w.writeheader()
-            w.writerows(warmup)
-    write_tables(folder, jobs, rows, summary, warmup)
-    chart_power(folder, summary)
-    chart_energy(folder, summary)
-    chart_traces(folder, jobs, rows)
-    chart_cpu_gpu(folder, summary)
-    chart_meter(folder, jobs)
-    print((folder / "summary.md").read_text())
+            by_node.setdefault(job.node, []).append(job)
+    for node, jlist in by_node.items():
+        jlist.sort(key=lambda j: j.t[0])
+        for job in jlist:
+            job.server_jobs = jlist
+        if len(jlist) <= 1:
+            continue
+        Xs, ys = [], []
+        for job in jlist:
+            X, fixed = job.design(job.fit_t, job.D, job.W)
+            Xs.append(X)
+            ys.append(job.fit_y - fixed)
+        X_all, y_all = np.vstack(Xs), np.concatenate(ys)
+        coef = np.linalg.lstsq(X_all, y_all, rcond=None)[0]
+        half = len(y_all) // 2
+        coef_h1 = np.linalg.lstsq(X_all[:half], y_all[:half], rcond=None)[0]
+        coef_h2 = np.linalg.lstsq(X_all[half:], y_all[half:], rcond=None)[0]
+        for job in jlist:
+            job.coef = coef
+            job.coef_halves = [coef_h1, coef_h2]
+            job.fit_pred = job.predict(job.fit_t)
+            job.fit_rms = float(np.sqrt(np.mean((job.fit_y - job.fit_pred) ** 2)))
+            job.idle["psu"] = job.mean_power("psu", job.idle_windows)
+
+
+def main():
+    folders = [Path(p) for p in sys.argv[1:]]
+    jobs_by_folder = {}
+    for folder in folders:
+        jobs = {}
+        for sub in sorted(folder.iterdir()):
+            if sub.name.startswith("check-") or not (sub / "markers.txt").exists():
+                continue
+            if (sub / "samples.csv").exists() or (sub / "samples.csv.gz").exists():
+                jobs[sub.name] = Job(sub)
+        jobs_by_folder[folder] = jobs
+    pool_server_models([j for jobs in jobs_by_folder.values() for j in jobs.values()])
+    for folder, jobs in jobs_by_folder.items():
+        if jobs:
+            read_case(next(iter(jobs.values())).machine)
+        commits = {name: re.search(r"^commit (\S+)", job.machine, re.M) for name, job in jobs.items()}
+        STALE[:] = [sum(B.out_of_date(m and m.group(1), jobs[name].host) for name, m in commits.items()), len(jobs)]
+        rows = []
+        for name, job in jobs.items():
+            if job.has_psu:
+                print(f"{folder.name}/{name}: meter {job.psu_col} every {job.psu_period:.1f} s, D {job.D:.1f} s W {job.W:g} s, "
+                      f"a, b {np.round(job.coef, 3)}, G_idle {job.g_idle:.1f} W, rms {job.fit_rms:.1f} W; idle "
+                      + ", ".join(f"{k} {v:.0f} W" for k, v in job.idle.items()))
+            # superseded.txt in a job folder: its runs of these backends were measured again
+            # by a later job of the node (e.g. after a code change), so they are left out
+            gone = set((job.folder / "superseded.txt").read_text().split()) if (job.folder / "superseded.txt").exists() else set()
+            rows += [r for r in analyse(job) if r["impl"] not in gone]
+        METERS.clear()
+        for m in meter_rows(jobs):
+            METERS[m["job"]] = m
+        summary = summarise(rows)
+        warmup = read_warmup(folder)
+        if warmup:
+            with open(folder / "warmup.csv", "w", newline="") as f:
+                w = csv.DictWriter(f, list(warmup[0]))
+                w.writeheader()
+                w.writerows(warmup)
+        write_tables(folder, jobs, rows, summary, warmup)
+        chart_power(folder, summary)
+        chart_energy(folder, summary)
+        chart_traces(folder, jobs, rows)
+        chart_cpu_gpu(folder, summary)
+        chart_meter(folder, jobs)
+        print((folder / "summary.md").read_text())
 
 
 if __name__ == "__main__":

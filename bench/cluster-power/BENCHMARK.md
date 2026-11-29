@@ -410,8 +410,8 @@ energy of a GPU tree).
 
 ### The solution: model the meter from the fast sensors
 
-`pwrlog.py` reads every sensor every 0.1 s for the whole job. For each job,
-`analyze.py` then fits the meter itself:
+`pwrlog.py` reads every sensor every 0.1 s for the whole job. For each server,
+`analyze.py` fits one pooled linear model across all jobs of that node:
 
     reading(t) = mean over [t − D − W, t − D] of  a + G_idle + b·CPU + GPU
 
@@ -424,9 +424,9 @@ The terms:
 - **D** is the meter's delay and **W** its averaging window.
 
 How it is fitted:
-- a and b come from least squares over **every reading of the job**: idle, a
+- a and b come from least squares over **every reading across all jobs of the server**: idle, a
   staircase of CPU load, every run, the gaps.
-- D and W come from a grid search (D from 0 to 12 s in 0.1 s steps; W from 0.1
+- D and W come from a per-job grid search (D from 0 to 12 s in 0.1 s steps; W from 0.1
   to 10 s).
 
 The PSU energy of a tree is then the integral of a + G_idle + b·CPU + GPU over
@@ -574,10 +574,9 @@ and 10 Serial-Simple trees a case (`submit.sh -t` for a longer time limit), plus
 
     bench/tools/power/submit.sh -c hopper           # the warm-up check (0, 2, 5, 15 s)
     bench/tools/power/submit.sh epyc1 hopper        # one job per node
-    bench/tools/.venv/bin/python bench/tools/power/analyze.py bench/cluster-power/ecbdl_15m-depth10
 
 More runs of some cases go into a node's next job folder, which `analyze.py`
-pools (each job with its own meter model). This run's top-ups:
+pools into one meter model per server. This run's top-ups:
 
     bench/tools/power/submit.sh -s 2 epyc1 hopper "IMPLS=serial simple" REPS=7 REPS_BY=simple=2
     bench/tools/power/submit.sh -s 3 -t 13:00:00 epyc1 IMPLS=simple REPS=7 REPS_BY=simple=7
@@ -596,7 +595,10 @@ old processes are then listed in that node's first folder's `superseded.txt`
       -o bench/cluster-power/mnist8m-nodepth hopper DATA=$HOME/datasets/mnist8m/train.f32 \
       SHM=1 DEPTH=-1 HANDOFF=8192 "IMPLS=parallel gpuonly cuda" "ALGOS=cart c45" \
       CHECK=1 "CHECK_WARMUPS=0 2 15" CHECK_TREES=10 REPS=6
-    bench/tools/.venv/bin/python bench/tools/power/analyze.py bench/cluster-power/mnist8m-nodepth
+
+Analyze both folders together so each server gets one pooled meter model:
+
+    bench/.venv/bin/python bench/tools/power/analyze.py bench/cluster-power/ecbdl_15m-depth10 bench/cluster-power/mnist8m-nodepth
 
 `bench/tools/cluster/charts.sh` redraws both folders' charts and the paper's
 figures (with their copies here).

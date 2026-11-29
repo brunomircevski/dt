@@ -769,15 +769,16 @@ def depth_ratio():
     c_node = {"hopper": HYB_C, "ampere": GPU_C}
     for ax, (ds, name) in zip(axes, sets):
         ax.axhline(1, color=MUTED, lw=0.6, ls="--", zorder=1)
+        best_r, best_c = -1.0, INK
         for node in ("hopper", "ampere"):
             hy, go = summary(root / f"cuda-{node}-{ds}"), summary(root / f"gpuonly-{node}-{ds}")
             for algo, ls in (("cart", "-"), ("c45", "--")):
                 r = [go[p]["time_mean"] / hy[p]["time_mean"] for p in proto[algo]]
                 ax.plot(x, r, ls=ls, color=c_node[node], marker="o" if node == "hopper" else "s",
                         mfc=c_node[node] if node == "hopper" else "white", ms=2.6, mew=0.6, lw=0.8, zorder=3)
-                if node == "hopper" and algo == "cart":
-                    ax.text(x[-1] + 0.25, r[-1], rf"{r[-1]:.2f}$\times$", fontsize=FS_ANN, va="center",
-                            color=c_node[node])
+                if r[-1] > best_r:
+                    best_r, best_c = r[-1], c_node[node]
+        ax.text(x[-1] + 0.25, best_r, rf"{best_r:.2f}$\times$", fontsize=FS_ANN, va="center", color=best_c)
         ax.set_xticks(x, ["5", "10", "15", "20", "25", "30", r"$\infty$"])
         ax.set_xlim(-0.4, len(depths) + 0.15)
         ax.set_ylim(0.45, 2.05)
@@ -800,7 +801,7 @@ def chess():
     the total time above. Source cluster-profiling."""
     import profile_share_chart as P
     datasets = ["chess_10m", "chess_100m", "chess_1b", "chess_2b"]
-    labels = [r"$10^7$", r"$10^8$", r"$10^9$", r"$2 \cdot 10^9$"]
+    labels = ["10M", "100M", "1B", "2B"]
     modes = [("cpu-epyc", r"\textbf{Parallel CPU} (epyc)"), ("gpuonly-hopper", r"\textbf{GPU-Only} (H100)"),
              ("cuda-hopper", r"\textbf{Hybrid} (H100)")]
     steps = [("presort", "presort", PHASE_C["presort"]),

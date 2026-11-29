@@ -45,8 +45,8 @@ for n in ampere hopper; do
 done
 $PY bench/tools/hybrid_profile_chart.py "$d" --node ampere --dataset mnist8m --hybrid-only --seconds > /dev/null
 $PY bench/tools/hybrid_profile_chart.py "$d" --node ampere --dataset mnist8m --hybrid-only > /dev/null
+$PY bench/tools/power/analyze.py "$R"/cluster-power/ecbdl_15m-depth10 "$R"/cluster-power/mnist8m-nodepth > /dev/null
 for d in "$R"/cluster-power/ecbdl_15m-depth10 "$R"/cluster-power/mnist8m-nodepth; do
-  $PY bench/tools/power/analyze.py "$d" > /dev/null
   echo "$d/chart-*.png"
 done
 if [ -n "$paper" ]; then
