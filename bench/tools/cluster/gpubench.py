@@ -70,12 +70,23 @@ def stem(dataset, part):
     return f"{folder}/{part}" if path.endswith("/meta.json") else f"{folder}/{dataset}"
 
 
-def load(dataset, part):
+def load(dataset, part, column_major=False):
     m = json.load(open(meta_path(dataset)))
     n, F = (m["n_train"] if part == "train" else m["n_test"]), len(m["features"])
     if n == 0:
         return np.empty((0, F), np.float32), np.empty(0, np.int32)
-    X = np.fromfile(f"{stem(dataset, part)}.f32", dtype="<f4", count=n * F).reshape(n, F)
+    if column_major:
+        # straight into a column-major array, ~64 MB of rows at a time: converting a
+        # row-major copy (np.asfortranarray) held the data twice, and the process's
+        # peak RAM counted both (until 2026-11-30)
+        X = np.empty((n, F), np.float32, order="F")
+        chunk = max(1, (1 << 24) // F)
+        with open(f"{stem(dataset, part)}.f32", "rb") as f:
+            for a in range(0, n, chunk):
+                k = min(chunk, n - a)
+                X[a:a + k] = np.fromfile(f, dtype="<f4", count=k * F).reshape(k, F)
+    else:
+        X = np.fromfile(f"{stem(dataset, part)}.f32", dtype="<f4", count=n * F).reshape(n, F)
     y = np.fromfile(f"{stem(dataset, part)}.y.i32", dtype="<i4", count=n)
     return X, y
 
@@ -250,8 +261,7 @@ def main():
 
     # untimed: the data in host RAM, column-major as ./tree's; the labels
     t = time.perf_counter()
-    X, y = load(dataset, "train")
-    X = np.asfortranarray(X)
+    X, y = load(dataset, "train", column_major=True)
     classes = int(y.max()) + 1
     labels = xgb_labels(y, classes) if impl == "xgboost" else y
     read = time.perf_counter() - t
@@ -293,13 +303,15 @@ def main():
     else:
         model = xgb_fit(dev, depth, classes, timer, float(y.mean()))
     seconds = time.perf_counter() - start
+    peak_kib = next(int(line.split()[1]) for line in open("/proc/self/status")
+                    if line.startswith("VmHWM:"))  # the peak RAM up to the finished tree
     if uploader.cpus == 0 and numa_nodes() > 1:  # ./tree pins its copies there: so must the libraries'
         sys.exit("gpubench.py: the upload's copy threads are not pinned to the GPU's NUMA node")
 
     row = {"impl": impl, "dataset": dataset, "case": case, "bins": BINS[impl], "trees": 1,
            "depth_limit": depth, "train_seconds": seconds, **steps, "timeline": timeline,
            "upload_bytes": int(X.nbytes + labels.nbytes), "layout": "column-major",
-           "read_seconds": read, "import_seconds": imported, "gpu_startup_seconds": context,
+           "peak_rss_train_bytes": peak_kib * 1024, "read_seconds": read, "import_seconds": imported, "gpu_startup_seconds": context,
            "startup_seconds": imported + context, "uploader_cpus": uploader.cpus,
            "n_train_loaded": int(X.shape[0]), "n_features_loaded": int(X.shape[1]),
            "version": __import__(impl).__version__, "commit": os.environ.get("TREE_GIT_DESCRIBE"),

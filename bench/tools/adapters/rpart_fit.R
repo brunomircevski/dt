@@ -11,7 +11,7 @@
 # and test accuracy are measured after the timed fit. The peak resident memory
 # (VmHWM) is read right after the fit, before evaluation.
 #
-# Gini; split down to single-row leaves (minsplit 2, minbucket 1, cp 0); no
+# Gini; split down to single-row leaves (minsplit 2, minbucket 1, cp -1); no
 # competitor or surrogate splits (rpart's defaults compute 4 and 5 per node,
 # which no other tool here does).
 suppressMessages(library(rpart))
@@ -50,7 +50,11 @@ read_part <- function(part, rows) {
   frame
 }
 
-control <- rpart.control(minsplit = 2, minbucket = 1, cp = 0, maxcompete = 0,
+# cp = -1, not 0: with cp = 0 rpart still removes every split whose subtree does
+# not lower the training error (complexity <= cp), a smaller tree with the same
+# predictions (HIGGS depth 10: 1,181 nodes against the full tree's 2,029, until
+# 2026-11-30). Pruning (mode=alpha) to a positive cp gives the same tree either way.
+control <- rpart.control(minsplit = 2, minbucket = 1, cp = -1, maxcompete = 0,
                          maxsurrogate = 0, usesurrogate = 0,
                          xval = 0,
                          maxdepth = as.integer(args$maxdepth))

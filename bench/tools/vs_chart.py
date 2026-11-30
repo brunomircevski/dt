@@ -3,7 +3,8 @@
 MNIST8M (rows) by CART and C4.5 (columns), one tree at depth <= 10 without pruning:
 
   cpu  cluster-cpu-vs-others/chart.png: ./tree --simple, --serial and
-       --multicore (48 threads) on epyc against scikit-learn and rpart (CART) and
+       --multicore (48 threads) on epyc against scikit-learn and rpart (CART, one
+       thread), XGBoost's CPU hist (CART, 48 threads) and
        Weka J48 and YaDT (C4.5), one thread each, and YaDT on 48 threads
 
 ./tree's bars are the comparison's own run (cluster-cpu-vs-others/vs-epyc-<dataset>/,
@@ -37,7 +38,8 @@ TITLES = {"higgs": "HIGGS: 10,500,000 training rows, 28 features, 2 classes; tes
           "mnist8m": "MNIST8M: 8,100,000 training rows, 784 features, 10 classes; test 10,000 rows"}
 ALGOS = {"cart": ("CART (Gini)", "cart_depth10"), "c45": ("C4.5 (gain ratio)", "c45_depth10_unpruned")}
 CPU_COLORS = {"simple": "#d6455a", "serial": "#7f4fc9", "cpu": "#2a78d6", "sklearn": "#1baf7a",
-              "rpart": "#0f6e4c", "j48": "#eda100", "yadt": "#e87ba4", "yadt_multi": "#a3326b"}
+              "rpart": "#0f6e4c", "xgb_cpu": "#9a3412", "j48": "#eda100", "yadt": "#e87ba4",
+              "yadt_multi": "#a3326b"}
 
 
 def summary(run, protocol, impl=None, threads=None):
@@ -141,7 +143,8 @@ def cpu_bars(res, dataset, algo):
     protocol = ALGOS[algo][1]
     d, v = res / f"cluster-{dataset}", res / "cluster-cpu-vs-others" / f"vs-epyc-{dataset}"
     others = ([("scikit-learn, one thread", "sklearn", "sklearn", 1),
-               ("rpart, one thread", "rpart", "rpart", 1)] if algo == "cart"
+               ("rpart, one thread", "rpart", "rpart", 1),
+               ("XGBoost CPU hist, 48 threads", "xgb_cpu", "xgb_cpu", 48)] if algo == "cart"
               else [("Weka J48, one thread", "j48", "j48", 1),
                     ("YaDT, one thread", "yadt", "yadt", 1),
                     ("YaDT, 48 threads", "yadt_multi", "yadt", 48)])
@@ -197,10 +200,11 @@ def draw(res, out):
             panel(axes[i][j], grid[i][j], f"{TITLES[d].split(':')[0]}, {ALGOS[a][0]}")
         axes[i][0].annotate(TITLES[d], (0, 1), xycoords="axes fraction", xytext=(0, 22),
                             textcoords="offset points", fontsize=10.5, fontweight="bold", color=INK)
-    head = ("./tree against scikit-learn, rpart, Weka J48 and YaDT on the CPU: one tree, depth ≤ 10, no pruning, "
+    head = ("./tree against scikit-learn, rpart, XGBoost, Weka J48 and YaDT on the CPU: one tree, depth ≤ 10, no pruning, "
             "all rows and features; epyc (2× AMD EPYC 9255, 48 cores, DDR5-6400)")
-    note = ("scikit-learn DecisionTreeClassifier (gini, max_depth 10); rpart (gini, maxdepth 10, cp 0, no "
-            "competitor or surrogate splits); Weka J48 (-U -M 2, its adapter's depth limit 10); YaDT (-np -m 2 "
+    note = ("scikit-learn DecisionTreeClassifier (gini, max_depth 10); rpart (gini, maxdepth 10, cp -1: the full "
+            "tree, no competitor or surrogate splits); XGBoost CPU (hist, 256 bins, one round of squared error, eta 1, "
+            "no regularisation: CART's Gini on the bins; MNIST8M one multi-output tree); Weka J48 (-U -M 2, its adapter's depth limit 10); YaDT (-np -m 2 "
             "-depth 10). The libraries' runs interleaved in a shuffled order. ./tree --multicore and YaDT 48 threads "
             "use both sockets.")
     fig.suptitle(head, x=0.01, y=0.995, ha="left", va="top", fontsize=11.5, color=INK, fontweight="bold")

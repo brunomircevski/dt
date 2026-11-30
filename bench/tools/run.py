@@ -183,6 +183,8 @@ TREE_IMPLS = ("tree", "tree_cuda", "tree_gpu_only", "tree_simple")
 GPU_LIBRARIES = ("cuml", "xgboost")
 GPU_IMPLS = ("tree_cuda", "tree_gpu_only") + GPU_LIBRARIES
 GPUBENCH = B.BENCH / "cluster" / "gpubench.py"
+# Only when --impls names them: the GPU libraries and XGBoost on the CPU (GPU_PYTHON's venv).
+OPT_IN_IMPLS = GPU_LIBRARIES + ("xgb_cpu",)
 GPU_PYTHON = Path(os.environ.get("GPU_PYTHON", Path.home() / "gpu-dt-bench" / "venv" / "bin" / "python"))
 
 
@@ -425,6 +427,8 @@ def build_command(case, kind, args, scratch, rep=0):
         argv = [PYTHON, str(ADAPTERS / "sklearn_fit.py")] + common + params
     elif impl == "rpart":
         argv = ["Rscript", "--vanilla", str(ADAPTERS / "rpart_fit.R")] + common + params
+    elif impl == "xgb_cpu":
+        argv = [str(GPU_PYTHON), str(ADAPTERS / "xgboost_fit.py")] + common + params
     elif impl == "j48":
         argv = ["java", f"-Xmx{args.java_heap}", "-cp", B.JAVA_CLASSPATH, "J48Fit"] + common + params
     else:
@@ -636,7 +640,7 @@ def drop_page_cache(root):
 def plan_cases(args):
     datasets = args.datasets or [d for d in B.prepared() if d != B.BASELINE]
     protocols = args.protocols.split(",") if args.protocols else list(B.PROTOCOLS)
-    impls = args.impls.split(",") if args.impls else [i for i in B.IMPLS if i not in GPU_LIBRARIES]
+    impls = args.impls.split(",") if args.impls else [i for i in B.IMPLS if i not in OPT_IN_IMPLS]
     all_threads = len(args.cpu_list) if args.cpu_list else os.cpu_count()
     threads = sorted({all_threads if t == "all" else int(t) for t in args.threads.split(",")})
     cases = []
@@ -847,7 +851,7 @@ def main():
                 row["error"] = (f"loaded {loaded[0]} rows x {loaded[1]} features, the dataset "
                                 f"has {m['n_train']} x {len(m['features'])}")
         if row["status"] == "ok" and "peak_rss_train_bytes" not in row:
-            # YaDT: the process only trains; the GPU libraries: the whole process
+            # YaDT: the process only trains; gpubench.py (cuML, XGBoost) reports its own
             row["peak_rss_train_bytes"] = row["peak_rss_bytes"]
         if row["status"] != "ok" and kind != "baseline":
             failed.add(case)

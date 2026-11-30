@@ -131,6 +131,9 @@ PROTOCOLS = {
             # run.py runs them only when --impls names them)
             "cuml": {"depth": 10},
             "xgboost": {"depth": 10},
+            # XGBoost's CPU hist, the same tree as "xgboost" (adapters/xgboost_fit.py;
+            # only when --impls names it)
+            "xgb_cpu": {"depth": 10},
         },
     },
     "c45_depth10_unpruned": {
@@ -215,6 +218,7 @@ IMPLS = {
     "yadt": {"label": "YaDT", "threads": "multi"},
     "cuml": {"label": "cuML", "threads": "all"},
     "xgboost": {"label": "XGBoost", "threads": "all"},
+    "xgb_cpu": {"label": "XGBoost CPU", "threads": "all"},
 }
 
 
