@@ -68,10 +68,14 @@ peak_kib = next(int(line.split()[1]) for line in open("/proc/self/status")
                 if line.startswith("VmHWM:"))
 
 tree = json.loads(booster.save_raw("json"))["learner"]["gradient_booster"]["model"]["trees"][0]
-left = tree["left_children"]
+left, right = tree["left_children"], tree["right_children"]
+depth, level = 0, [0]  # the root is node 0; a leaf's children are -1
+while level:
+    level = [c for n in level for c in (left[n], right[n]) if c != -1]
+    depth += bool(level)
 result = {"train_seconds": end - start, "read_seconds": read_seconds,
           "prepare_seconds": binned - start, "build_seconds": end - binned,
-          "nodes": len(left), "leaves": sum(1 for c in left if c == -1),
+          "nodes": len(left), "leaves": sum(1 for c in left if c == -1), "depth": depth,
           "n_train_loaded": int(X.shape[0]), "n_features_loaded": int(X.shape[1]),
           "peak_rss_train_bytes": peak_kib * 1024, "version": xgb.__version__,
           "bins": 256}
