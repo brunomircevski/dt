@@ -324,8 +324,8 @@ def main():
             "Every tool uploads through ./tree's staged upload, pinned to the GPU's NUMA node "
             "(bench/tools/adapters/uploader.cpp). Exact: every distinct value is a candidate split; bins: only quantile "
             "bin edges (XGBoost: squared error with λ = 0 on 0/1 or one-hot labels = Gini). The trees are "
-            "comparable, not identical. ./tree --hybrid hands nodes under 512 rows to the CPUs "
-            "(at depth ≤ 10 the value measured best, at depth ≤ 30 its default).")
+            "comparable, not identical. ./tree --hybrid hands nodes under the hand-off size measured best "
+            "for that dataset and depth limit to the CPUs (bench/tools/handoff/handoff_rows.json).")
     fig.text(0.01, 0.005, textwrap.fill(note, 190), fontsize=7.5, color=MUTED, va="bottom")
     top = 1 - 1.2 / fig.get_figheight()
     fig.tight_layout(rect=(0, 0.75 / fig.get_figheight(), 1, top))

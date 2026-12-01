@@ -1,10 +1,10 @@
-# CPU vs others: ./tree against scikit-learn, rpart, Weka J48 and YaDT on HIGGS and MNIST8M
+# CPU vs others: ./tree against scikit-learn, rpart, XGBoost, Weka J48 and YaDT on HIGGS and MNIST8M
 
 One tree per run, grown to depth ≤ 10 without pruning on every training row and feature, scored on the dataset's test set, on epyc (2× EPYC 9255, 48 cores, 512 GB DDR5-6400).
 
-**./tree runs in the same `run.py` as the libraries** (`vs-epyc-<data>`: `--serial` and `--multicore` with scikit-learn, rpart, YaDT and J48, one new shuffled order per repetition), so a slow stretch of the node hits every tool alike. `--simple`, whose code has not changed since 2026-11-02, comes from the test-set benchmarks (`cluster-<data>/simple-epyc-<data>`).
+**./tree runs in the same `run.py` as the libraries** (`vs-epyc-<data>`: `--serial` and `--multicore` with scikit-learn, rpart, YaDT and J48, one new shuffled order per repetition), so a slow stretch of the node hits every tool alike (rpart and XGBoost CPU: later jobs, see Data). `--simple`, whose code has not changed since 2026-11-02, comes from the test-set benchmarks (`cluster-<data>/simple-epyc-<data>`).
 
-**Data:** 2026-11-19/20, ./tree 81bf6e6c (the same tree code as the final runs of 2026-11-17), 10 runs a case (J48 on MNIST8M, 4.7 hours a run: 3 runs from 2026-11-19/20 plus 7 from 2026-11-21/24, epyc1 jobs 674–823, the same tree, within 0.3%). HIGGS on epyc2 in two parts; MNIST8M in six parts of under 4 h each (`bench/tools/cluster/merge_parts.py`): ./tree, scikit-learn and YaDT on epyc2, J48's runs on epyc1, one job each (the same hardware; `machine.json` lists the parts). `--simple` from 2026-11-17 (HIGGS, 8fe0c73d) and 2026-11-11 (MNIST8M, f1fe270e). The libraries' runs before (HIGGS 2026-11-17, MNIST8M 2026-11-18, separate from ./tree's) are in git at 84b4c67e; they agree within 1%. Every label gives its number of runs.
+**Data:** 2026-11-19/20, ./tree 81bf6e6c (the same tree code as the final runs of 2026-11-17), 10 runs a case (J48 on MNIST8M, 4.7 hours a run: 3 runs from 2026-11-19/20 plus 7 from 2026-11-21/24, epyc1 jobs 674–823, the same tree, within 0.3%). HIGGS on epyc2 in two parts; MNIST8M in six parts of under 4 h each (`bench/tools/cluster/merge_parts.py`): ./tree, scikit-learn and YaDT on epyc2, J48's runs on epyc1, one job each (the same hardware; `machine.json` lists the parts). `--simple` from 2026-11-17 (HIGGS, 8fe0c73d) and 2026-11-11 (MNIST8M, f1fe270e). The libraries' runs before (HIGGS 2026-11-17, MNIST8M 2026-11-18, separate from ./tree's) are in git at 84b4c67e; they agree within 1%. rpart (now `cp=-1`) and XGBoost CPU were added on 2026-11-30/12-01 in their own jobs (epyc1 job 247: HIGGS rpart and XGBoost, ./tree dcae0de6; epyc2 job 265: MNIST8M XGBoost, 05374851; the same `run.py` settings), merged in as part p3 (HIGGS) and p14 (MNIST8M); the old rpart rows (`cp=0`, 1,181 nodes) were dropped. Every label gives its number of runs.
 
 ![./tree against scikit-learn and Weka J48, HIGGS and MNIST8M, CART and C4.5](chart.png)
 
@@ -21,7 +21,8 @@ bench/tools/.venv/bin/python bench/tools/vs_chart.py cpu     # chart.png
 | ./tree --serial | `tree_cpu --serial ...` | 1 | `vs-epyc-<data>` here |
 | ./tree --multicore | `tree_cpu --multicore --threads 48 ...` (both sockets) | 48 | `vs-epyc-<data>` here |
 | scikit-learn 1.9.1 | `DecisionTreeClassifier(max_depth=10)`, gini, CART only | 1 | `vs-epyc-<data>` here |
-| rpart 4.1.27 (R 4.6.1) | `rpart(method="class")`, gini, `maxdepth=10, cp=0, minsplit=2, minbucket=1, maxcompete=0, maxsurrogate=0, xval=0`, CART only | 1 | `vs-epyc-<data>` here |
+| rpart 4.1.27 (R 4.6.1) | `rpart(method="class")`, gini, `maxdepth=10, cp=-1, minsplit=2, minbucket=1, maxcompete=0, maxsurrogate=0, xval=0`, CART only | 1 | `vs-epyc-<data>` here |
+| XGBoost 3.4.1 CPU | [xgboost_fit.py](../tools/adapters/xgboost_fit.py): `tree_method=hist`, 256 bins, `reg:squarederror`, eta 1, lambda/alpha/gamma 0, `min_child_weight=1`, one round, `max_depth=10` (MNIST8M: one `multi_output_tree` on one-hot labels, `max_cached_hist_node=1024`); timed: `QuantileDMatrix` and `train`, CART only | 48 | `vs-epyc-<data>` here |
 | Weka J48 3.8.7 | `-U -M 2` with the adapter's depth limit 10, C4.5 only | 1 | `vs-epyc-<data>` here |
 | YaDT 2.3.0 | `dTcmd -np -m 2 -depth 10` (only pre-pruning, its own depth limit, root at depth 0), C4.5 only | 1 and 48 | `vs-epyc-<data>` here (threads 1 and 48) |
 
@@ -33,22 +34,25 @@ bench/tools/.venv/bin/python bench/tools/vs_chart.py cpu     # chart.png
 - **Nodes:** every job owns its node (`--exclusive`). The one-thread runs are pinned to the node's first CPU, memory first-touch, as ./tree's `--serial` and `--simple`. epyc1 and epyc2 are the same hardware (within 2%; `machine.json` records the host of every part).
 - **Time:** the training time, which does not include reading the data. Every run is a fresh process that fits one tree, with no warm-up fit (the warm-up code was removed on 2026-11-16; the runs before gave Python and Java an untimed warm-up fit on 50,000 rows): a run's time is the time of running the tool once. JIT compilation inside J48's build is timed. YaDT's time is its `total time` minus its `load time` (parsing the CSV); its indexing of the data, its counterpart of ./tree's presort, is timed.
 - **Memory:** the peak resident memory (RSS) right after training: loading and training.
+- **rpart `cp=-1`, not 0:** with `cp=0` rpart still drops every split whose subtree does not lower the training error (complexity ≤ cp): on HIGGS a 1,181-node tree with the same predictions (70.52%) instead of the full 2,029 nodes. `cp=-1` grows the full tree, ./tree's and scikit-learn's.
+- **XGBoost CPU** grows the tree that `cluster-gpu-vs-others` grows on the GPU: squared error on the labels with eta 1 and no regularisation makes the split gain proportional to the drop in Gini impurity, on the 256 bins. Its tree differs from the exact one only where the best threshold falls inside a bin (HIGGS 2,033 nodes, 70.51%; MNIST8M ./tree's 2,047 nodes, 84.51%). The adapter sets `OMP_NUM_THREADS` itself (run.py gives every process 1; with it the binning ran on one core). The default histogram cache (65,536 nodes) filled the node's 503 GB on MNIST8M (job 247, cancelled); 1,024, as the accuracy benchmark's CPU fits, changes only speed and memory. XGBoost has no footprint run (`report.md`'s RSS above the footprint is empty for it).
 - **rpart cannot fit MNIST8M:** 8.1M rows × 784 features are 6.3 billion values, over 2^31 − 1. The adapter's single `readBin` overflowed R's integers first (job 383); reading in chunks (75faf449) gets past that, but `rpart()` itself then segfaults in its C code (dell2, 2026-11-18). The chart marks the bar "failed"; the adapter now stops with that reason. The chunked reader gives the same trees on covertype and HIGGS at the same speed and lowers rpart's peak on HIGGS from 10.2 to 8.8 GB (8.2 GiB, the HIGGS bar).
 - **Same trees:** `run.py --hash-trees` records the SHA-256 of every ./tree tree; each label shows the tree's nodes and test accuracy, so a tool that grew a different tree shows it.
 
 ## Results
 
-Means of the runs (runs in brackets); peak RSS after training. scikit-learn and rpart (CART), J48 and YaDT (C4.5).
+Means of the runs (runs in brackets); peak RSS after training. scikit-learn, rpart and XGBoost (CART), J48 and YaDT (C4.5).
 
 | Dataset | Algorithm | ./tree --simple | --serial | --multicore 48 | Libraries | Nodes, test accuracy |
 |---|---|--:|--:|--:|--:|---|
-| HIGGS | CART | 237 s (10) | 7.91 s (10) | 0.347 s (10) | scikit-learn 216 s (10), 1.6 GiB; rpart 152 s (10), 8.2 GiB | 2,029 nodes, 70.52% (scikit-learn the same; rpart 1,181 nodes, 70.52%) |
+| HIGGS | CART | 237 s (10) | 7.91 s (10) | 0.347 s (10) | scikit-learn 216 s (10), 1.6 GiB; rpart 155 s (10), 8.2 GiB; XGBoost 48 threads 1.67 s (10), 2.5 GiB | 2,029 nodes, 70.52% (scikit-learn and rpart the same; XGBoost 2,033 nodes, 70.51%) |
 | HIGGS | C4.5 | 259 s (10) | 7.49 s (10) | 0.387 s (10) | J48 771 s (10), 12.5 GiB; YaDT 96.5 s (10), 48 threads 18.8 s | ./tree 935 nodes, 63.73%; J48 923, 63.75%; YaDT 1,045, 70.09% |
-| MNIST8M | CART | 1,896 s (10) | 115 s (10) | 3.24 s (10) | scikit-learn 1,008 s (10), 24.1 GiB; rpart cannot fit it | 2,047 nodes, 84.51% (scikit-learn the same) |
+| MNIST8M | CART | 1,896 s (10) | 115 s (10) | 3.24 s (10) | scikit-learn 1,008 s (10), 24.1 GiB; rpart cannot fit it; XGBoost 48 threads 35.1 s (10), 68.8 GiB | 2,047 nodes, 84.51% (scikit-learn and XGBoost the same) |
 | MNIST8M | C4.5 | 1,980 s (10) | 114 s (10) | 3.45 s (10) | J48 16,823 s (10), 81.6 GiB; YaDT 265 s (10), 48 threads 9.75 s | 1,453 nodes, 74.65% (J48 and YaDT the same) |
 
 - **Against scikit-learn (CART, the same tree):** `--serial` is 27× faster on HIGGS and 8.8× on MNIST8M on one thread; `--multicore` 620× and 310×. `--simple`, the textbook algorithm, is 1.1× scikit-learn's time on HIGGS and 1.9× on MNIST8M.
-- **Against rpart (CART, HIGGS):** `--serial` 19× faster, `--multicore` 440×; its tree has 1,181 nodes against 2,029 at the same test accuracy (not investigated).
+- **Against rpart (CART, HIGGS, the same tree):** `--serial` 20× faster, `--multicore` 450×.
+- **Against XGBoost CPU (CART, 48 threads each, binned tree):** `--multicore` is 4.8× faster on HIGGS and 10.8× on MNIST8M.
 - **Against J48 (C4.5):** `--serial` is 103× faster on HIGGS and 147× on MNIST8M; `--multicore` 2,000× and 4,900×. J48 grows the same tree on MNIST8M and a slightly different one on HIGGS (923 against 935 nodes, 63.75% against 63.73% test accuracy; the cause was not investigated).
 - **Against YaDT:** on MNIST8M YaDT grows ./tree's tree; `--serial` is 2.3× faster than YaDT on one thread and `--multicore` 2.8× faster than YaDT on 48. On HIGGS YaDT grows a different tree (above): 13× and 49×.
-- **Memory:** ./tree `--serial` needs 3.5 GiB on HIGGS and 71 GiB on MNIST8M (presorted columns), `--multicore` 5.6–5.7 and 74 GiB; scikit-learn 1.6 and 24 GiB; rpart 8.2 GiB on HIGGS; J48 12.5 and 82 GiB; YaDT 3.2 and 12.7 GiB (48 threads 4.9 and 19.8 GiB).
+- **Memory:** ./tree `--serial` needs 3.5 GiB on HIGGS and 71 GiB on MNIST8M (presorted columns), `--multicore` 5.6–5.7 and 74 GiB; scikit-learn 1.6 and 24 GiB; rpart 8.2 GiB on HIGGS; XGBoost 2.5 and 69 GiB; J48 12.5 and 82 GiB; YaDT 3.2 and 12.7 GiB (48 threads 4.9 and 19.8 GiB).

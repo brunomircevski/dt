@@ -254,6 +254,14 @@
    "jobs": [
     823
    ]
+  },
+  {
+   "part": "p14",
+   "host": "epyc2",
+   "started": "2026-12-01T02:51:37+01:00",
+   "command": "/home/bmircevski/dt-r30/bench/tools/.venv/bin/python bench/tools/run.py mnist8m --protocols cart_depth10 --impls xgb_cpu --threads all --cpus 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47 --drop-cache --reps 10 --timeout 86400 --run-id cluster-cpu-vs-others/vs-epyc-mnist8m-r30 --test-accuracy --spin 10 --long-runs 0 --long-seconds 3600 --hash-trees",
+   "runs": 10,
+   "note": "XGBoost CPU"
   }
  ]
 }

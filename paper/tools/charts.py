@@ -536,7 +536,7 @@ def gpulibs():
     ax_br = fig.add_subplot(bot_gs[0, 1], sharey=ax_bl)
 
     for ax, p, title, xhi, ticks in [
-        (ax_h10, "higgs", r"\textbf{(a) HIGGS}, depth $\le$ 10", 0.82, [0, 0.2, 0.4, 0.6]),
+        (ax_h10, "higgs", r"\textbf{(a) HIGGS}, depth $\le$ 10", 0.96, [0, 0.2, 0.4, 0.6, 0.8]),
         (ax_m10, "mnist8m", r"\textbf{(b) MNIST8M}, depth $\le$ 10", 10.4, [0, 2, 4, 6, 8]),
     ]:
         tools = load_panel(p)
@@ -635,8 +635,9 @@ def libs():
         ("Hybrid", "gpu", "tree_cuda", C, None),
         ("scikit-learn", "cpu", "sklearn", C, None),
         ("rpart", "cpu", "rpart", C, None),
+        ("XGBoost CPU", "cpu", "xgb_cpu", C, 48),
         ("cuML", "gpu", "cuml", C, None),
-        ("XGBoost", "gpu", "xgboost", C, None),
+        ("XGBoost GPU", "gpu", "xgboost", C, None),
     ]
     c45_groups = [
         ("Serial Baseline", "simple", "tree_simple", Q, None),

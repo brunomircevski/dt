@@ -225,7 +225,7 @@ sm_80, sm_90), with the settings of the 2026-11-19 rerun and 10 runs a case:
 
 | Node | Job | What | When |
 |---|---|---|---|
-| hopper | 789 | `--hybrid` and `--gpu` on every test-set benchmark (cluster-susy … cluster-chess); cluster-gpu-vs-others (./tree, cuML and XGBoost, one tree) | 2026-11-22 23:10 – 2026-11-23 01:50 |
+| hopper | 789 | `--hybrid` and `--gpu` on every test-set benchmark (cluster-susy … cluster-chess); cluster-gpu-vs-others (./tree, cuML and XGBoost, one tree; replaced on 2026-11-30, below) | 2026-11-22 23:10 – 2026-11-23 01:50 |
 | hopper | 790 | hybrid-vs-gpu-only, the depth runs and the MNIST8M profile (no sweep: `handoff_rows.json`) | 2026-11-23 01:50 – 09:34 |
 | hopper | 791 | cluster-profiling `--hybrid` and `--gpu`, profiled and plain | 2026-11-23 09:34 – 11:45 |
 | hopper | 792, 793 | cluster-power: MNIST8M no depth (all three backends), ECBDL'14 15M GPU and Hybrid (`hopper-4/`) | 2026-11-23 11:47 – 16:01 |
@@ -237,6 +237,24 @@ Every tree hash matches the runs before. ampere was free again, so its
 again too. The old folders are in git at 2c9ff876. Speed against the build
 before: same-node A/B jobs (805 hopper, 813 ampere), in
 [docs/PERFORMANCE.md](../../../docs/PERFORMANCE.md#november-2026-less-memory-for---hybrid-and---gpu).
+
+### The 2026-11-30 cluster-gpu-vs-others rerun (6febb630)
+
+6febb630 changed the libraries' runner: `gpubench.py` reads the training data
+straight into a column-major array (before: row-major, then
+`np.asfortranarray`, two copies at the peak, which the libraries' peak RAM
+counted: 47.4 GiB on MNIST8M against ./tree's 24.1 GiB) and reports the peak
+RAM up to the finished tree, before evaluation. So cluster-gpu-vs-others was
+measured again on hopper's GPU 2, from a clone `~/dt-r30` built at 6febb630,
+10 runs a case; `--hybrid` at the swept hand-off sizes (`handoff_rows.json`):
+
+| Node | Job | What | When |
+|---|---|---|---|
+| hopper | 240 | cluster-gpu-vs-others: HIGGS and MNIST8M at depth ≤ 10, HIGGS at depth ≤ 30 | 2026-11-30 15:06 – 17:02 |
+| hopper | 248 | HIGGS at depth ≤ 10, 10 more runs a tool, merged (20) | 2026-11-30 17:41 – 17:47 |
+
+Every tree matches job 789's (./tree's hashes; the libraries' nodes, root
+split and accuracy). The folders of job 789 are in git at dcae0de6.
 
 ### The 2026-11-21 top-up to 10 runs
 

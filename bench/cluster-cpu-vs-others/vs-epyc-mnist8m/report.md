@@ -18,6 +18,7 @@ Runtime footprint (peak RSS on the 200-row _baseline dataset): Weka J48 98 MiB, 
 | Implementation | Train time (median) | min–max | × ./tree | Peak RSS | RSS − footprint | Nodes | Leaves | Depth | Train acc. | Test acc. |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
 | ./tree | 3.25 s | 3.12 s–3.45 s | 1.00× | 74.02 GiB | 74.02 GiB | 2,047 | 1,024 | 10 | 80.77% | 84.51% |
+| XGBoost CPU | 34.9 s | 33.6 s–36.6 s | 10.72× | 68.83 GiB |  | 2,047 | 1,024 | 10 | 80.77% | 84.51% |
 
 **C4.5, grown to depth 10, unpruned (only C4.5's collapse of useless splits)** (`c45_depth10_unpruned`), 1 thread
 

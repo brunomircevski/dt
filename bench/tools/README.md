@@ -18,13 +18,13 @@ It measures training time and peak memory, and records tree size and training an
 | `datasets.toml` | Dataset registry: source CSV, split, subsampling. Add new datasets here. |
 | `prepare.py` | Writes `data/<name>/`: the split as float32 binary (`train.f32`, `train.y.i32`, `meta.json`: read by the adapters and by `./tree`), a CSV with the same values (for users of `./tree`), and CSV plus `.names` for YaDT. Every CSV row is checked to read back as the binary values. Also writes the tiny `_baseline` dataset. A `prefix_of` set (another set's first rows, e.g. `sorel_4m`) gets only `meta.json`: `./tree` reads the parent's `train.f32` with `--rows N`, the adapters the first N rows of the parent's binary files. A `split = "none"` set (the synthetic chess sets) has no test set. |
 | `benchlib.py` | The protocols (the exact settings for every tool), the implementations, the data layout and the data check. |
-| `adapters/` | One program per library (`sklearn_fit.py`, `rpart_fit.R`, `J48Fit.java`). Each loads the binary data, times only the fit, then measures accuracy and prints one JSON line. `./tree` and YaDT are run directly. `rusage.c` is the launcher every measured process runs under. |
+| `adapters/` | One program per library (`sklearn_fit.py`, `rpart_fit.R`, `xgboost_fit.py` for XGBoost on the CPU, `J48Fit.java`). Each loads the binary data, times only the fit, then measures accuracy and prints one JSON line. `./tree` and YaDT are run directly. `rusage.c` is the launcher every measured process runs under. |
 | `run.py` | Checks the data, then runs every case in fresh processes. It measures time inside each tool and memory from outside, and writes `results/<run-id>/`. |
 | `report.py` | Turns results into Markdown tables (single- and multi-thread separate), a per-case CSV and a per-process CSV. It can merge runs from several machines. |
 | `chart.py` | One figure per dataset: training time and peak RSS per tool, single- and multi-thread in separate panels. |
 | `testset_chart.py`, `rows_chart.py`, `runs_chart.py`, `machines_chart.py` | The test-set benchmarks' charts: bars per backend and node, time and memory against rows, every run, several machines, charts in a grid. |
 | `scaling_chart.py` | The thread-scaling chart of `cluster-cpu-scaling`: speed-up over one thread against threads, epyc and dell, HIGGS and MNIST8M, CART and C4.5, plus each run's `scaling.csv` (time, speed-up, efficiency, peak RSS). |
-| `vs_chart.py` | The chart of `cluster-cpu-vs-others` (./tree against scikit-learn, rpart, J48 and YaDT). |
+| `vs_chart.py` | The chart of `cluster-cpu-vs-others` (./tree against scikit-learn, rpart, XGBoost CPU, J48 and YaDT). |
 | `gpu_steps_chart.py` | The chart of `cluster-gpu-vs-others` (./tree against cuML and XGBoost): when each section of each tool's training runs, one lane per section. |
 | `profile_chart.py`, `profile_share_chart.py` | Where the training time goes, from `run.py --profile`. |
 | `merge_runs.py` | Appends extra runs of a case to its run folder. |
@@ -63,7 +63,7 @@ Each protocol is one well-defined piece of work, done with equivalent settings i
 
 | Protocol | ./tree | scikit-learn | rpart | J48 | YaDT |
 |---|---|---|---|---|---|
-| `cart_full`: grown to pure leaves, depth ≤ 30 | `--cart -d 30` | `max_depth=30` | `cp=0, minsplit=2, minbucket=1, maxdepth=30` | | |
+| `cart_full`: grown to pure leaves, depth ≤ 30 | `--cart -d 30` | `max_depth=30` | `cp=-1, minsplit=2, minbucket=1, maxdepth=30` | | |
 | `cart_depth12` | `-d 12` | `max_depth=12` | `maxdepth=12` | | |
 | `cart_alpha`: one tree, pruned at a fixed α | `--cart -d 30 --prune α` | `ccp_alpha=α` | `xval=0`, `prune(cp = α·n / root risk)` | | |
 | `cart_alpha_nodepth`: `cart_alpha` without the depth cap, for ./tree-only benchmarks | `--cart --prune α` | | | | |

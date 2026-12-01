@@ -12,13 +12,14 @@ Runtime footprint (peak RSS on the 200-row _baseline dataset): Weka J48 98 MiB, 
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
 | ./tree | 7.91 s | 7.89 s–7.92 s | 1.00× | 3.49 GiB | 3.48 GiB | 2,029 | 1,015 | 10 | 70.63% | 70.52% |
 | scikit-learn | 216 s | 216 s–217 s | 27.30× | 1.61 GiB | 1.50 GiB | 2,029 | 1,015 | 10 | 70.63% | 70.52% |
-| rpart | 153 s | 149 s–153 s | 19.28× | 8.24 GiB | 8.17 GiB | 1,181 | 591 | 10 | 70.63% | 70.52% |
+| rpart | 155 s | 152 s–157 s | 19.61× | 8.24 GiB | 8.17 GiB | 2,029 | 1,015 | 10 | 70.63% | 70.52% |
 
 **CART, grown to depth 10, no pruning** (`cart_depth10`), 48 threads
 
 | Implementation | Train time (median) | min–max | × ./tree | Peak RSS | RSS − footprint | Nodes | Leaves | Depth | Train acc. | Test acc. |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
 | ./tree | 346 ms | 321 ms–393 ms | 1.00× | 5.64 GiB | 5.64 GiB | 2,029 | 1,015 | 10 | 70.63% | 70.52% |
+| XGBoost CPU | 1.65 s | 1.59 s–1.87 s | 4.76× | 2.54 GiB |  | 2,033 | 1,017 | 10 | 70.62% | 70.51% |
 
 **C4.5, grown to depth 10, unpruned (only C4.5's collapse of useless splits)** (`c45_depth10_unpruned`), 1 thread
 

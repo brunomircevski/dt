@@ -47,6 +47,12 @@
    "c45_depth10_unpruned",
    "j48",
    1
+  ],
+  [
+   "mnist8m",
+   "cart_depth10",
+   "xgb_cpu",
+   48
   ]
  ],
  "protocols": {
@@ -225,6 +231,9 @@
      "depth": 10
     },
     "xgboost": {
+     "depth": 10
+    },
+    "xgb_cpu": {
      "depth": 10
     },
     "tree_cuda": [
@@ -726,6 +735,10 @@
   },
   "xgboost": {
    "label": "XGBoost",
+   "threads": "all"
+  },
+  "xgb_cpu": {
+   "label": "XGBoost CPU",
    "threads": "all"
   }
  },

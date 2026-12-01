@@ -203,6 +203,9 @@
     "xgboost": {
      "depth": 10
     },
+    "xgb_cpu": {
+     "depth": 10
+    },
     "tree_cuda": [
      "--cart",
      "-d",
@@ -702,6 +705,10 @@
   },
   "xgboost": {
    "label": "XGBoost",
+   "threads": "all"
+  },
+  "xgb_cpu": {
+   "label": "XGBoost CPU",
    "threads": "all"
   }
  },

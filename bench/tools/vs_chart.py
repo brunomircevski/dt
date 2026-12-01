@@ -204,8 +204,8 @@ def draw(res, out):
             "all rows and features; epyc (2× AMD EPYC 9255, 48 cores, DDR5-6400)")
     note = ("scikit-learn DecisionTreeClassifier (gini, max_depth 10); rpart (gini, maxdepth 10, cp -1: the full "
             "tree, no competitor or surrogate splits); XGBoost CPU (hist, 256 bins, one round of squared error, eta 1, "
-            "no regularisation: CART's Gini on the bins; MNIST8M one multi-output tree); Weka J48 (-U -M 2, its adapter's depth limit 10); YaDT (-np -m 2 "
-            "-depth 10). The libraries' runs interleaved in a shuffled order. ./tree --multicore and YaDT 48 threads "
+            "no regularisation: CART's Gini on the bins; MNIST8M one multi-output tree, 1,024 cached node histograms); Weka J48 (-U -M 2, its adapter's depth limit 10); YaDT (-np -m 2 "
+            "-depth 10). Each job's runs interleaved in a shuffled order (rpart and XGBoost in a later job than the others). ./tree --multicore and YaDT 48 threads "
             "use both sockets.")
     fig.suptitle(head, x=0.01, y=0.995, ha="left", va="top", fontsize=11.5, color=INK, fontweight="bold")
     width = NOTE_CHARS if len(algos) == 2 else NOTE_CHARS * 12 // 17  # characters per footnote line
