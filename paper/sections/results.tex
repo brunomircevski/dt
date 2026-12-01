@@ -6,7 +6,8 @@ We first verify the accuracy of our CART and C4.5 implementations against establ
 \subsection{Accuracy}
 \label{sec:accuracy}
 % Numbers: bench/cluster-accuracy-pruned/report.csv and BENCHMARK.md (scikit-learn SOREL split, rpart/J48/YaDT notes). Depths 5 and 15 are in the same report.
-All our implementations grow the exact same tree, so Table~\ref{tab:accuracy} reports one column for them alongside existing tools. For CART, our trees match scikit-learn and rpart across datasets, with only a small difference on SOREL 4M due to scikit-learn's minimum split tolerance (Section~\ref{sec:impl}). Histogram-based cuML and XGBoost stay within 0.11 percentage points (pp), showing that binning barely affects test accuracy here. Exact search mainly matters when classical trees must be reproduced identically. For C4.5, our trees match Weka J48 within 0.02\,pp, while YaDT diverges noticeably on HIGGS by choosing a different root split that yields a more CART-like, higher-accuracy tree.
+% rpart there was grown with cp 0, not -1 (Section 4): pruned at alpha 1e-5 both give the same tree (HIGGS 400k rows, depth 8, checked 2026-12-01).
+All our implementations grow the exact same tree, so Table~\ref{tab:accuracy} reports one column for them alongside existing tools. For CART, our trees match scikit-learn across datasets, with only a small difference on SOREL 4M due to its minimum split tolerance (Section~\ref{sec:impl}), and rpart exactly on SUSY and within 0.01\,pp on HIGGS (rpart cannot index the three larger datasets, marked --). Histogram-based cuML and XGBoost stay within 0.11 percentage points (pp), showing that binning barely affects test accuracy here. Exact search mainly matters when classical trees must be reproduced identically. For C4.5, our trees match Weka J48 within 0.02\,pp, while YaDT diverges noticeably on HIGGS by choosing a different root split that yields a more CART-like, higher-accuracy tree.
 
 % bench/cluster-accuracy-pruned/report.csv (one run per case, 2026-11-24/25, ./tree 4de42544, tree code as 7f98876f;
 % YaDT ECBDL/SOREL with 48 threads, 2026-11-26).
@@ -75,9 +76,10 @@ Across servers, memory bandwidth accounts for most of the performance gap on the
 \subsection{Comparison with Existing Libraries}
 \label{sec:libs}
 
-Building on the timings in Table~\ref{tab:time}, Fig.~\ref{fig:libs} focuses on two representative datasets (HIGGS and MNIST8M) to compare our implementations against established libraries in both training time and peak memory usage. It shows that how the split search is organized matters more than how many candidate thresholds it considers. On a single core, \ImplSerialOpt{} grows the same CART trees as scikit-learn 8.8--27$\times$ faster, and C4.5 trees about two orders of magnitude faster than Weka J48. Since these libraries consider the same candidate thresholds, the difference lies in how the search is carried out, including which thresholds it can skip. On the GPU, \ImplGpu{} is 2.4--3.3$\times$ faster than the histogram-based cuML and XGBoost, although it considers every distinct threshold whereas they consider at most 128 or 256 bin edges. The price is memory: keeping every attribute sorted needs about three times the dataset size in RAM on the CPU and twice the dataset size in VRAM on the GPU.
+Building on the timings in Table~\ref{tab:time}, Fig.~\ref{fig:libs} focuses on two representative datasets (HIGGS and MNIST8M) to compare our implementations against established libraries in both training time and peak memory usage. It shows that how the split search is organized matters more than how many candidate thresholds it considers. On a single core, \ImplSerialOpt{} grows the same CART trees as scikit-learn 8.8--27$\times$ faster, and C4.5 trees about two orders of magnitude faster than Weka J48. Since these libraries consider the same candidate thresholds, the difference lies in how the search is carried out, including which thresholds it can skip. Histogram-based libraries, which consider at most 128 or 256 bin edges per attribute instead of every distinct threshold, are also slower: on 48 cores, \ImplParallel{} is 4.8--11$\times$ faster than XGBoost, and on the GPU, \ImplGpu{} is 2.4--3.3$\times$ faster than cuML and XGBoost. The price is memory: keeping every attribute sorted needs about three times the dataset size in RAM on the CPU and twice the dataset size in VRAM on the GPU.
 
-% CPU: bench/cluster-cpu-vs-others/vs-epyc-{higgs,mnist8m} (ours and the libraries in one job);
+% CPU: bench/cluster-cpu-vs-others/vs-epyc-{higgs,mnist8m} (ours and the libraries in one job; rpart cp -1 and
+% XGBoost CPU in jobs 247 and 265, 2026-11-30/12-01: XGBoost 1.673/0.347 = 4.8x, 35.08/3.237 = 10.8x);
 % GPU CART: cluster-gpu-vs-others/one-tree/vs-hopper-{higgs,mnist8m}; GPU C4.5 and Serial Baseline:
 % cluster-<data>/{gpuonly,cuda}-hopper-<data>, simple-epyc-<data>. paper/tools/charts.py libs
 \begin{figure}[tbp]
@@ -87,10 +89,10 @@ Building on the timings in Table~\ref{tab:time}, Fig.~\ref{fig:libs} focuses on 
 \label{fig:libs}
 \end{figure}
 
-The runtime breakdown in Fig.~\ref{fig:gpulibs} shows where this advantage comes from. \ImplGpu{} sorts each attribute while the next one is still being uploaded, so data preparation is largely hidden behind the transfer. Tree growth is also faster. Both approaches read every sample at every level, but a histogram-based method also builds and scans a histogram of every attribute for every node. That cost grows with the number of nodes. A sweep over sorted values, in contrast, costs time in proportion to the number of samples and skips whole blocks of thresholds that cannot win. In the much larger HIGGS tree at depth 30, \ImplGpu{}'s lead therefore widens to 4.2$\times$ over cuML and 24$\times$ over XGBoost.
+The runtime breakdown in Fig.~\ref{fig:gpulibs} shows where this advantage comes from. \ImplGpu{} sorts each attribute while the next one is still being uploaded, so data preparation is largely hidden behind the transfer. Tree growth is also faster. Both approaches read every sample at every level, but a histogram-based method also builds and scans a histogram of every attribute for every node. That cost grows with the number of nodes. A sweep over sorted values, in contrast, costs time in proportion to the number of samples and skips whole blocks of thresholds that cannot win. In the much larger HIGGS tree at depth 30, \ImplGpu{}'s lead therefore widens to 4.6$\times$ over cuML and 25$\times$ over XGBoost.
 
 % bench/cluster-gpu-vs-others/one-tree/vs-hopper-{higgs,mnist8m,higgs-depth30}/results.jsonl
-% (job 789, 2026-11-23, ./tree 7f98876f, 10 runs a tool); paper/tools/charts.py gpulibs
+% (jobs 240 and 248, 2026-11-30, ./tree 6febb630, 10 runs a tool, 20 on HIGGS depth 10); paper/tools/charts.py gpulibs
 \begin{figure}[tbp]
 \centering
 \includegraphics[width=\textwidth]{results-gpulibs.pdf}
@@ -125,7 +127,7 @@ Multicore scaling depends on how much independent work a dataset offers and on m
 \label{fig:scaling}
 \end{figure}
 
-The runtime breakdowns on CHESS in Fig.~\ref{fig:chess} explain why the GPU adds less than its raw computing power would suggest. Because the CHESS tree stays small at any size, these runs isolate the cost per sample. At 10M samples, setup dominates \ImplGpu{}'s time and the GPU is slower than \ImplParallel{}. Once the dataset is large enough to amortize this fixed cost (100M to 2B samples), training time scales nearly linearly with the number of samples on both CPU and GPU. At 2B samples, setup drops to 6\,\% of \ImplGpu{}'s time. Even then, split search (the computation-heavy step) takes only 4\,\% of GPU time and 12\,\% of CPU time. Most of the rest is data movement: partitioning, host--device transfers, and presorting on the H100, and partitioning and presorting on \texttt{epyc}. At this scale, training is limited by memory traffic.
+The runtime breakdowns on CHESS in Fig.~\ref{fig:chess} explain why the GPU adds less than its raw computing power would suggest. Because the CHESS tree stays small at any size, these runs isolate the cost per sample. At 10M samples, setup dominates \ImplGpu{}'s time and the GPU is slower than \ImplParallel{}. Once the dataset is large enough to amortize this fixed cost (from about 1B samples), training time grows linearly with the number of samples on both CPU and GPU (2.1$\times$ from 1B to 2B). At 2B samples, setup drops to 6\,\% of \ImplGpu{}'s time. Even then, split search (the computation-heavy step) takes only 4\,\% of GPU time and 12\,\% of CPU time. Most of the rest is data movement: partitioning, host--device transfers, and presorting on the H100, and partitioning and presorting on \texttt{epyc}. At this scale, training is limited by memory traffic.
 
 % bench/cluster-profiling/{cpu-epyc,gpuonly-hopper,cuda-hopper}-chess_{10m,100m,1b,2b} (profiled runs, CART);
 % paper/tools/charts.py chess
