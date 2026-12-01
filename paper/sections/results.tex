@@ -1,19 +1,19 @@
 \section{Results and Discussion}
 \label{sec:results}
 
-We first verify the accuracy of our CART and C4.5 implementations against established tools. Next, we examine where the speedup comes from, how our GPU engine compares with existing libraries, and when CPU--GPU cooperation outperforms the GPU alone. We then analyze scaling and energy and close with implications and limitations.
+We first verify the accuracy of our CART and C4.5 implementations against established tools. Next, we examine where the speedup comes from, how our GPU engine compares with existing libraries, and when CPU--GPU cooperation outperforms the GPU alone. We then analyze scaling and energy.
 
 \subsection{Accuracy}
 \label{sec:accuracy}
 % Numbers: bench/cluster-accuracy-pruned/report.csv and BENCHMARK.md (scikit-learn SOREL split, rpart/J48/YaDT notes). Depths 5 and 15 are in the same report.
 % rpart there was grown with cp 0, not -1 (Section 4): pruned at alpha 1e-5 both give the same tree (HIGGS 400k rows, depth 8, checked 2026-12-01).
-All our implementations grow the exact same tree, so Table~\ref{tab:accuracy} reports one column for them alongside existing tools. For CART, our trees match scikit-learn across datasets, with only a small difference on SOREL 4M due to its minimum split tolerance (Section~\ref{sec:impl}), and rpart exactly on SUSY and within 0.01\,pp on HIGGS (rpart cannot index the three larger datasets, marked --). Histogram-based cuML and XGBoost stay within 0.11 percentage points (pp), showing that binning barely affects test accuracy here. Exact search mainly matters when classical trees must be reproduced identically. For C4.5, our trees match Weka J48 within 0.02\,pp, while YaDT diverges noticeably on HIGGS by choosing a different root split that yields a more CART-like, higher-accuracy tree.
+All our implementations grow the same tree, so Table~\ref{tab:accuracy} reports one column for them alongside existing tools. For CART, our trees match scikit-learn on all datasets except SOREL 4M, where its minimum split tolerance causes a small difference (Section~\ref{sec:impl}). They match rpart exactly on SUSY and within 0.01 percentage points (pp) on HIGGS. Histogram-based cuML and XGBoost stay within 0.11\,pp, showing that binning barely affects test accuracy here. Exact search mainly matters when classical trees must be reproduced identically. For C4.5, our trees match Weka J48 within 0.02\,pp. YaDT differs noticeably on HIGGS: it chooses a different root split, which leads to a more CART-like tree with higher accuracy.
 
 % bench/cluster-accuracy-pruned/report.csv (one run per case, 2026-11-24/25, ./tree 4de42544, tree code as 7f98876f;
 % YaDT ECBDL/SOREL with 48 threads, 2026-11-26).
 % test_accuracy of each tool, pruned trees only (pruned=True), depth 10 (depths 5, 15, 20 in report.csv).
 \begin{table}[tbp]
-\caption{Test accuracy (\%) of one pruned tree at depth $\le 10$ (CART cost-complexity $\alpha = 10^{-5}$; C4.5 error-based, confidence 0.25).}
+\caption{Test accuracy (\%) of one pruned tree at depth $\le 10$ (CART cost-complexity $\alpha = 10^{-5}$; C4.5 error-based, confidence 0.25, --: did not finish).}
 \label{tab:accuracy}
 \centering
 \footnotesize
@@ -92,21 +92,23 @@ Building on the timings in Table~\ref{tab:time}, Fig.~\ref{fig:libs} focuses on 
 \label{fig:libs}
 \end{figure}
 
-The runtime breakdown in Fig.~\ref{fig:gpulibs} shows where this advantage comes from. \ImplGpu{} sorts each attribute while the next one is still being uploaded, so data preparation is largely hidden behind the transfer. Tree growth is also faster. Both approaches read every sample at every level, but a histogram-based method also builds and scans a histogram of every attribute for every node. That cost grows with the number of nodes. A sweep over sorted values, in contrast, costs time in proportion to the number of samples and skips whole blocks of thresholds that cannot win. In the much larger HIGGS tree at depth 30, \ImplGpu{}'s lead therefore widens to 4.6$\times$ over cuML and 25$\times$ over XGBoost.
+Two differences explain this advantage. First, \ImplGpu{} sorts each attribute while the next one is still being uploaded, so data preparation is largely hidden behind the transfer (Fig.~\ref{fig:gpulibs}), whereas the libraries check or bin their data only after the upload. Second, tree building is faster. Both approaches read every sample at every level, but a histogram-based method also builds and scans a histogram of every attribute for every node. That cost grows with the number of nodes. A sweep over sorted values, in contrast, costs time in proportion to the number of samples and skips whole blocks of thresholds that cannot win. Both libraries are designed mainly for ensembles, where data preparation is shared by many trees. Even so, their tree building alone takes longer than the entire training of \ImplGpu{}: 0.26--0.33\,s against 0.22\,s on HIGGS and 4.5--4.6\,s against 2.3\,s on MNIST8M. In the much larger HIGGS tree at depth 30, \ImplGpu{}'s lead therefore widens to 4.6$\times$ over cuML and 25$\times$ over XGBoost.
 
 % bench/cluster-gpu-vs-others/one-tree/vs-hopper-{higgs,mnist8m,higgs-depth30}/results.jsonl
 % (jobs 240 and 248, 2026-11-30, ./tree 6febb630, 10 runs a tool, 20 on HIGGS depth 10); paper/tools/charts.py gpulibs
+% Libraries' build phases (bench/cluster-gpu-vs-others/summary.csv, "build tree"): HIGGS cuML 0.329 s, XGBoost 0.262 s;
+% MNIST8M cuML 4.58 s, XGBoost 4.52 s; GPU-Only totals 0.218 s and 2.253 s. cuML and XGBoost are no longer drawn in the figure.
 \begin{figure}[tbp]
 \centering
 \includegraphics[width=\textwidth]{results-gpulibs.pdf}
-\caption{Runtime breakdown of one CART tree on HIGGS and MNIST8M (H100). All tools use our fast staged upload, and ratios are relative to \ImplGpu{}.}
+\caption{Runtime breakdown of one CART tree with \ImplGpu{} and \ImplHybrid{} on HIGGS and MNIST8M (H100). Ratios are relative to \ImplGpu{}.}
 \label{fig:gpulibs}
 \end{figure}
 
 \subsection{CPU--GPU Cooperation on Deep Trees}
 \label{sec:deep}
 
-The hybrid scheme targets the first difficulty named in the introduction: deep levels consist of many nodes that are too small to keep the GPU busy. Fig.~\ref{fig:depth} shows that it becomes faster than \ImplGpu{} once such nodes dominate. At depths 5 and 10, few nodes fall below the handoff threshold and \ImplGpu{} is faster everywhere. \ImplHybrid{} breaks even around depth 15--30. Without a depth limit, it is faster in every configuration on both GPUs, by up to 1.8$\times$. On HIGGS at depth 30, overlapping small CPU subtrees with GPU growth already makes \ImplHybrid{} 1.2$\times$ faster than \ImplGpu{} (Fig.~\ref{fig:gpulibs}c). A profile of unrestricted MNIST8M CART on the H100 confirms this mechanism: CPU and GPU work concurrently for 61\,\% of the training time, and host launch and synchronization overhead falls from 14\,\% to 1\,\%. Deep levels, each costing a CPU--GPU round trip, no longer run on the GPU. The gain depends on tree shape as well as depth. Balanced trees such as HIGGS produce many small subtrees to hand off, whereas narrow, deep trees such as SOREL 4M keep most samples in a few large branches on the GPU and gain much less.
+The hybrid scheme targets the first difficulty named in the introduction: deep levels consist of many nodes that are too small to keep the GPU busy. Fig.~\ref{fig:depth} shows that it becomes faster than \ImplGpu{} once such nodes dominate. At depths 5 and 10, few nodes fall below the handoff threshold and \ImplGpu{} is faster everywhere. \ImplHybrid{} breaks even around depth 15--30. Without a depth limit, it is faster in every configuration on both GPUs, by up to 1.8$\times$. On HIGGS at depth 30, overlapping small CPU subtrees with tree building on the GPU already makes \ImplHybrid{} 1.2$\times$ faster than \ImplGpu{} (Fig.~\ref{fig:gpulibs}c). A profile of unrestricted MNIST8M CART on the H100 confirms this mechanism: CPU and GPU work concurrently for 61\,\% of the training time, and host launch and synchronization overhead falls from 14\,\% to 1\,\%. Deep levels, each costing a CPU--GPU round trip, no longer run on the GPU. The gain depends on tree shape as well as depth. Balanced trees such as HIGGS produce many small subtrees to hand off, whereas narrow, deep trees such as SOREL 4M keep most samples in a few large branches on the GPU and gain much less.
 
 % bench/hybrid-vs-gpu-only/{cuda,gpuonly}-{hopper,ampere}-{higgs,mnist8m,sorel_4m} (10 runs a case);
 % paper/tools/charts.py depth_ratio
@@ -159,6 +161,6 @@ On deep trees, the hybrid scheme trades power for time. On unrestricted MNIST8M,
 \subsection{Implications and Limitations}
 \label{sec:implications}
 
-Three lessons follow from these experiments. First, tree induction on large data is limited by memory traffic rather than arithmetic: once split search is efficient, partitioning and data movement dominate at scale (Fig.~\ref{fig:chess}), so further speedups should target them. Second, the best device for a node depends on its size: the GPU excels on large nodes near the root, while fixed overheads favor the CPU on small datasets and small subtrees. Shallow trees are thus best grown on the GPU alone, whereas deep trees benefit from handing small subtrees to the CPU (at about the same energy on MNIST8M). Third, for a single tree, exact sorted sweeps on the GPU can outperform histogram-based libraries by hiding preparation behind upload and avoiding per-node histogram costs. Since test accuracy is nearly identical on our datasets, the choice depends on whether exact top-down splits are required and on available memory.
+Three lessons follow from these experiments. First, tree induction on large data is limited by memory traffic rather than arithmetic: once split search is efficient, partitioning and data movement dominate at scale (Fig.~\ref{fig:chess}), so further speedups should target them. Second, the best device for a node depends on its size: the GPU excels on large nodes near the root, while fixed overheads favor the CPU on small datasets and small subtrees. Shallow trees are thus best grown on the GPU alone, whereas deep trees benefit from handing small subtrees to the CPU (at about the same energy on MNIST8M). Third, for a single tree, sorted sweeps over all thresholds on the GPU can outperform histogram-based libraries by hiding preparation behind upload and avoiding per-node histogram costs. Since test accuracy is nearly identical on our datasets, the choice depends on whether classical top-down splits are required and on available memory.
 
 Our approach also has clear limits. Keeping every attribute sorted costs memory, so the full ECBDL'14 and SOREL-20M training sets had to be subsampled to fit into 80\,GiB of VRAM. Larger datasets would require out-of-core processing or multiple GPUs, as used for evolutionary tree induction on up to a billion samples~\cite{jurczuk2021multigpu}. Our prototype targets CART and C4.5 on numeric attributes without missing values. We also study single trees. In ensembles, where data stays on the device and bins are built once for many trees, the balance between the two kinds of search may differ. Finally, the hybrid results use a handoff threshold chosen by a preliminary sweep for each dataset, GPU server, and depth limit. Other datasets and servers may need a new sweep.

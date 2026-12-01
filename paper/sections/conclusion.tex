@@ -1,6 +1,6 @@
 \section{Conclusion}
 \label{sec:conclusion}
 
-We presented a hybrid CPU--GPU approach to classical exact top-down decision tree induction in which both devices cooperatively grow the same tree. We demonstrated this approach on CART and C4.5. Reducing single-core work and using multicore CPUs provide most of the speedup. The GPU accelerates large nodes near the root, and handing small subtrees to CPU threads overlaps work across devices. On shallow trees, too few nodes are handed off to repay setup costs. Without a depth limit, however, \ImplHybrid{} is up to 1.8$\times$ faster than the GPU alone, at about the same energy on MNIST8M. The GPU-based implementations are the most energy-efficient.
+We presented fast multicore CPU and GPU implementations of classical top-down decision tree induction, using the GPU when the data fits into its memory and the CPU otherwise. We demonstrated them on CART and C4.5. Reducing single-core work and using multicore CPUs provide most of the speedup. The GPU accelerates large nodes near the root. We also explored a hybrid approach in which handing small subtrees to CPU threads overlaps work across devices. On shallow trees, too few nodes are handed off to repay setup costs. On very deep trees, however, \ImplHybrid{} is faster than the GPU alone. The GPU-based implementations are the most energy-efficient.
 
 Natural next steps include supporting regression trees (variance reduction), nominal attributes and missing values, datasets exceeding single-GPU memory, and ensembles (where presorting can be amortized across trees).

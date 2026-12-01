@@ -476,14 +476,14 @@ PHASE_C = {
 
 
 def gpulibs():
-    """One CART tree on the H100: 2+1 layout with HIGGS d<=10 and MNIST8M d<=10 on top and
-    HIGGS d<=30 full-width on bottom using a true broken axis (0..1.15 s | 1.15..38 s).
-    Each tool is a single horizontal bar; concurrent phases are hatched (matching Figs. 6b & 9)."""
+    """One CART tree on the H100 with GPU-Only and Hybrid: three panels in a row (HIGGS d<=10,
+    MNIST8M d<=10, HIGGS d<=30), each tool one horizontal bar of its phases; concurrent phases
+    hatched. cuML and XGBoost are left out (their totals are in Fig. libs; their phases are in
+    bench/cluster-gpu-vs-others/chart.png)."""
     import gpu_steps_chart as G
     from matplotlib.patches import Patch
 
-    tool_order = [("tree_gpu_only", "GPU-Only"), ("tree_cuda", "Hybrid"),
-                  ("cuml", "cuML"), ("xgboost", "XGBoost")]
+    tool_order = [("tree_gpu_only", "GPU-Only"), ("tree_cuda", "Hybrid")]
     order = {k: i for i, (k, _) in enumerate(tool_order)}
     sec_color = {
         "set-up": PHASE_C["setup"],
@@ -494,7 +494,9 @@ def gpulibs():
     }
 
     def load_panel(p):
-        tools = sorted(G.load("hopper", p), key=lambda t: order[t["impl"]])
+        tools = sorted((t for t in G.load("hopper", p) if t["impl"] in order),
+                       key=lambda t: order[t["impl"]])
+        assert [t["impl"] for t in tools] == [k for k, _ in tool_order], p
         USED.extend(False for _ in tools)
         return tools
 
@@ -504,8 +506,7 @@ def gpulibs():
         if t["impl"] == "tree_gpu_only":
             return rf"{tt}\,s"
         r = m / ref
-        rs = f"{r:.2f}" if r < 1 else (f"{r:.0f}" if r >= 10 else f"{r:.1f}")
-        return rf"{tt}\,s ({rs}$\times$)"
+        return rf"{tt}\,s ({r:.2f}$\times$)"
 
     def split_intervals(tool):
         segs, pts = [], set()
@@ -532,10 +533,7 @@ def gpulibs():
         for a, b, active in split_intervals(tool):
             max_x = max(max_x, b)
             w = b - a
-            if len(active) == 1:
-                name = next(iter(active))
-                ax.barh(yi, w, left=a, height=h, color=sec_color[name], lw=0, zorder=2)
-            elif "build" in active and "CPU build" in active:
+            if "build" in active and "CPU build" in active:
                 ax.barh(yi, w, left=a, height=h, fc=PHASE_C["gpu"], ec=PHASE_C["cpu"],
                         hatch=hatch, hatch_linewidth=HW, lw=0, zorder=2)
             elif "upload" in active and "prepare" in active:
@@ -546,25 +544,18 @@ def gpulibs():
                 ax.barh(yi, w, left=a, height=h, color=sec_color[name], lw=0, zorder=2)
         return max_x
 
-    fig = plt.figure(figsize=(FULL, 2.02))
-    outer = fig.add_gridspec(2, 1, height_ratios=[1, 1], hspace=0.52)
-    top_gs = outer[0].subgridspec(1, 2, wspace=0.14)
-    bot_gs = outer[1].subgridspec(1, 2, width_ratios=[0.66, 0.34], wspace=0.05)
-
-    ax_h10 = fig.add_subplot(top_gs[0, 0])
-    ax_m10 = fig.add_subplot(top_gs[0, 1], sharey=ax_h10)
-    ax_bl = fig.add_subplot(bot_gs[0, 0])
-    ax_br = fig.add_subplot(bot_gs[0, 1], sharey=ax_bl)
-
+    fig, axes = plt.subplots(1, 3, figsize=(FULL, 0.95), sharey=True,
+                             gridspec_kw=dict(wspace=0.16))
     for ax, p, title, xhi, ticks in [
-        (ax_h10, "higgs", r"\textbf{(a) HIGGS}, depth $\le$ 10", 0.96, [0, 0.2, 0.4, 0.6, 0.8]),
-        (ax_m10, "mnist8m", r"\textbf{(b) MNIST8M}, depth $\le$ 10", 10.4, [0, 2, 4, 6, 8]),
+        (axes[0], "higgs", r"\textbf{(a) HIGGS}, depth $\le$ 10", 0.56, [0, 0.1, 0.2, 0.3]),
+        (axes[1], "mnist8m", r"\textbf{(b) MNIST8M}, depth $\le$ 10", 3.9, [0, 1, 2]),
+        (axes[2], "higgs-depth30", r"\textbf{(c) HIGGS}, depth $\le$ 30", 1.48, [0, 0.25, 0.5, 0.75, 1.0]),
     ]:
         tools = load_panel(p)
-        ref = next(t["mean"] for t in tools if t["impl"] == "tree_gpu_only")
+        ref = tools[0]["mean"]
         ax.set_xlim(0, xhi)
         for yi, t in enumerate(tools):
-            end_x = draw_bar(ax, yi, t, h=0.58)
+            end_x = draw_bar(ax, yi, t)
             ax.text(end_x + 0.018 * xhi, yi, fmt_total(t, ref), va="center", ha="left",
                     fontsize=FS_ANN, color=INK)
             if yi > 0:
@@ -575,51 +566,18 @@ def gpulibs():
         ax.set_axisbelow(True)
         ax.tick_params(axis="y", length=0)
         ax.set_title(title, pad=2)
-    ax_h10.set_yticks(range(len(tool_order)), [l for _, l in tool_order], fontsize=FS_TICK)
-    ax_m10.tick_params(labelleft=False)
-
-    tools = load_panel("higgs-depth30")
-    ref = next(t["mean"] for t in tools if t["impl"] == "tree_gpu_only")
-    split = 1.15
-    ax_bl.set_xlim(0, split)
-    ax_br.set_xlim(split, 38.0)
-    for yi, t in enumerate(tools):
-        draw_bar(ax_bl, yi, t, h=0.58)
-        draw_bar(ax_br, yi, t, h=0.58)
-        if t["mean"] <= split:
-            ax_bl.text(t["mean"] + 0.02, yi, fmt_total(t, ref), va="center", ha="left",
-                       fontsize=FS_ANN, color=INK)
-        else:
-            ax_br.text(t["mean"] + 0.8, yi, fmt_total(t, ref), va="center", ha="left",
-                       fontsize=FS_ANN, color=INK)
-        if yi > 0:
-            ax_bl.axhline(yi - 0.5, color=GRID, lw=0.4, zorder=0)
-            ax_br.axhline(yi - 0.5, color=GRID, lw=0.4, zorder=0)
-    ax_bl.set_xticks([0, 0.2, 0.4, 0.6, 0.8, 1.0], ["0", "0.2", "0.4", "0.6", "0.8", "1.0"])
-    ax_br.set_xticks([5, 15, 25], ["5", "15", "25"])
-    ax_bl.set_yticks(range(len(tool_order)), [l for _, l in tool_order], fontsize=FS_TICK)
-    ax_bl.set_ylim(len(tool_order) - 0.5, -0.5)
-    ax_br.tick_params(axis="y", length=0, labelleft=False)
-    ax_br.spines["left"].set_visible(False)
-    for ax in (ax_bl, ax_br):
-        ax.grid(axis="x", color=GRID, lw=0.4, zorder=0)
-        ax.set_axisbelow(True)
-        ax.tick_params(axis="y", length=0)
-    d = 0.015
-    ax_bl.plot([1 - d, 1 + d], [-0.05, 0.05], transform=ax_bl.transAxes, color=MUTED, lw=0.7, clip_on=False)
-    ax_br.plot([-d * 2, d * 2], [-0.05, 0.05], transform=ax_br.transAxes, color=MUTED, lw=0.7, clip_on=False)
-    ax_bl.set_title(r"\textbf{(c) HIGGS}, depth $\le$ 30", pad=2)
-    fig.supxlabel("seconds since timer started", fontsize=FS_TEXT, y=-0.02)
+    axes[0].set_yticks(range(len(tool_order)), [l for _, l in tool_order], fontsize=FS_TICK)
+    fig.supxlabel("seconds since timer started", fontsize=FS_TEXT, y=-0.2)
 
     h = [
         Patch(fc=PHASE_C["setup"], lw=0, label="setup"),
         Patch(fc=PHASE_C["transfer"], lw=0, label="upload"),
-        Patch(fc=PHASE_C["presort"], lw=0, label="presort / binning"),
+        Patch(fc=PHASE_C["presort"], lw=0, label="presort"),
         Patch(fc=PHASE_C["gpu"], lw=0, label="build (GPU)"),
         Patch(fc=PHASE_C["cpu"], lw=0, label="subtrees (CPU)"),
         Patch(fc="white", ec=MUTED, hatch="////", hatch_linewidth=HW, lw=0.4, label="concurrent"),
     ]
-    legend_below(fig, h, handlelength=1.1, gap=0.03, ncol=3)
+    legend_below(fig, h, handlelength=1.1, gap=0.03, ncol=6)
     save(fig, "results-gpulibs", final=True)
 
 
