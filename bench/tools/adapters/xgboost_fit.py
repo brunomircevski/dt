@@ -72,9 +72,11 @@ peak_kib = next(int(line.split()[1]) for line in open("/proc/self/status")
 
 tree = json.loads(booster.save_raw("json"))["learner"]["gradient_booster"]["model"]["trees"][0]
 left, right = tree["left_children"], tree["right_children"]
-depth, level = 0, [0]  # the root is node 0; a leaf's children are -1
+# the root is node 0; a leaf has left -1 (a multi-output leaf keeps its value's
+# index in right, so only left tells a leaf)
+depth, level = 0, [0]
 while level:
-    level = [c for n in level for c in (left[n], right[n]) if c != -1]
+    level = [c for n in level if left[n] != -1 for c in (left[n], right[n])]
     depth += bool(level)
 result = {"train_seconds": end - start, "read_seconds": read_seconds,
           "prepare_seconds": binned - start, "build_seconds": end - binned,
