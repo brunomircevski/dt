@@ -10,7 +10,10 @@ xgb_fit): reg:squarederror on the labels (more than 2 classes: one multi-output
 tree on one-hot labels), eta 1, no regularisation, one round, so the split gain is
 n/2 x the drop in Gini impurity; tree_method hist with 256 bins (XGBoost's
 default method; its exact method grows one tree per class on multi-class data).
-max_cached_hist_node keeps its default (the GPU's 128 was only for its memory).
+max_cached_hist_node (how many nodes' histograms XGBoost caches; speed only, the
+tree is the same): 1024 with more than 2 classes, as the accuracy benchmark's CPU
+fits (fit_lib.py); the default 65536 fills the node's 503 GB on MNIST8M depth 10
+(10 targets x 784 features x 256 bins per node). Binary: the default.
 
 One fresh process fits exactly one tree: no warm-up fit before it.
 read_seconds: reading the training rows into NumPy arrays (row-major, the layout
@@ -55,7 +58,7 @@ labels = y.astype(np.float32) if K == 2 else np.eye(K, dtype=np.float32)[y]
 read_seconds = time.perf_counter() - start
 
 params = {"device": "cpu", "tree_method": "hist", "objective": "reg:squarederror",
-          **({"multi_strategy": "multi_output_tree"} if K > 2 else {"base_score": float(y.mean())}),
+          **({"multi_strategy": "multi_output_tree", "max_cached_hist_node": 1024} if K > 2 else {"base_score": float(y.mean())}),
           "eta": 1.0, "lambda": 0.0, "alpha": 0.0, "gamma": 0.0, "min_child_weight": 1.0,
           "max_bin": 256, "subsample": 1.0, "colsample_bytree": 1.0,
           "max_depth": int(args["depth"]), "grow_policy": "depthwise", "nthread": T}
