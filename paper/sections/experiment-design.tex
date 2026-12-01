@@ -54,9 +54,9 @@ Node & CPU & Cores & Clock & RAM & GPU \\
 
 We evaluate all our implementations (Section~\ref{sec:impl}), for both CART and C4.5 to test the approach across different split criteria. To achieve the best performance with \ImplHybrid{}, we set the handoff threshold $m$ to the fastest value from a preliminary sweep for each dataset, server, and depth limit.
 
-To check our trees against reference implementations and place performance in context, we also compare with existing libraries (Table~\ref{tab:compared}). We evaluate training time and memory on HIGGS and MNIST8M, and test accuracy on all five real-world datasets (using the GPU subsamples for ECBDL'14 and SOREL-20M). On the CPU, scikit-learn~\cite{pedregosa2011sklearn}, rpart~\cite{therneau2026rpart}, and XGBoost~\cite{chen2016xgboost} grow CART trees, and Weka J48~\cite{hall2009weka} and YaDT~\cite{ruggieri2004yadt} grow C4.5 trees. All libraries use the same depth limit and minimum leaf size (1 for CART, 2 for C4.5), have pruning disabled except in the accuracy comparison, and otherwise keep their default settings. For rpart, we set the complexity parameter to $-1$ and the minimum split size to 2 so that it grows the full tree. Because J48 provides no depth-limit option, we extended its tree builder to stop at the depth limit.
+To check our trees against reference implementations and place performance in context, we also compare with existing libraries (Table~\ref{tab:compared}). We evaluate training time and memory on HIGGS and MNIST8M, and test accuracy on all five real-world datasets (using the GPU subsamples for ECBDL'14 and SOREL-20M). On the CPU, scikit-learn~\cite{pedregosa2011sklearn} and rpart~\cite{therneau2026rpart} grow CART trees, and Weka J48~\cite{hall2009weka} and YaDT~\cite{ruggieri2004yadt} grow C4.5 trees. All libraries use the same depth limit and minimum leaf size (1 for CART, 2 for C4.5), have pruning disabled except in the accuracy comparison, and otherwise keep their default settings. For rpart, we set the complexity parameter to $-1$ and the minimum split size to 2 so that it grows the full tree. Because J48 provides no depth-limit option, we extended its tree builder to stop at the depth limit.
 
-On the GPU, we compare with cuML~\cite{raschka2020cuml} and XGBoost for CART. Both are configured to grow a single tree from all samples and attributes, and XGBoost uses the same settings on the CPU (48 threads). On MNIST8M, XGBoost keeps fewer node histograms than its default (128 on the GPU, 1,024 on the CPU) to fit in memory, which does not change the tree. For XGBoost, we use squared-error loss on class labels (one-hot-encoded for multiclass datasets), whose split gain is proportional to the decrease in Gini impurity. Both libraries split only at the edges of histogram bins, whereas our implementations consider every threshold.
+On the GPU, we compare with cuML~\cite{raschka2020cuml} and XGBoost~\cite{chen2016xgboost} for CART. Both grow a single tree from all samples and attributes. XGBoost uses unregularized squared-error loss on the class labels (one-hot encoded for multiclass datasets), whose split gain is proportional to the decrease in Gini impurity. Where its default node-histogram cache does not fit in GPU memory, we make it smaller, which does not change the tree. Both libraries split only at the edges of histogram bins, whereas our implementations consider every threshold.
 
 \begin{table}
 \caption{Existing implementations compared with ours. Binning: histogram bins per attribute (the library's default).}
@@ -71,7 +71,7 @@ rpart        & 4.1.27 & CART & single-core CPU                & -- \\
 Weka J48     & 3.8.7  & C4.5 & single-core CPU                & -- \\
 YaDT         & 2.3.0  & C4.5 & single-core and multicore CPU  & -- \\
 cuML         & 26.10  & CART & GPU                            & 128 \\
-XGBoost      & 3.4.1  & CART & multicore CPU and GPU          & 256 \\
+XGBoost      & 3.4.1  & CART & GPU                            & 256 \\
 \bottomrule
 \end{tabular}
 \end{table}

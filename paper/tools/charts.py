@@ -635,9 +635,8 @@ def libs():
         ("Hybrid", "gpu", "tree_cuda", C, None),
         ("scikit-learn", "cpu", "sklearn", C, None),
         ("rpart", "cpu", "rpart", C, None),
-        ("XGBoost CPU", "cpu", "xgb_cpu", C, 48),
         ("cuML", "gpu", "cuml", C, None),
-        ("XGBoost GPU", "gpu", "xgboost", C, None),
+        ("XGBoost", "gpu", "xgboost", C, None),
     ]
     c45_groups = [
         ("Serial Baseline", "simple", "tree_simple", Q, None),
