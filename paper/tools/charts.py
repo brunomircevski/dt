@@ -201,8 +201,30 @@ def save(fig, name, copy=None, width=FULL, final=True):
 
 
 # ---------------------------------------------------------------- scaling
+def spread(ys, gap):
+    """Label heights at least gap apart, each as near its own y as it can be (pairs that are too
+    close are pushed apart about their middle, repeatedly)."""
+    order = sorted(range(len(ys)), key=lambda i: ys[i])
+    y = [ys[i] for i in order]
+    for _ in range(200):
+        for k in range(1, len(y)):
+            short = gap - (y[k] - y[k - 1])
+            if short > 1e-9:
+                y[k - 1] -= short / 2
+                y[k] += short / 2
+    out = [0.0] * len(ys)
+    for k, i in enumerate(order):
+        out[i] = y[k]
+    return out
+
+
+SOREL_C = "#0B2E4F"  # third series in a CPU chart (navy; OKLab dE >= 18 to CPU_C and MNIST_C, about 18 under simulated CVD)
+
+
 def scaling_final():
-    sets = [("higgs", "o", "HIGGS", CPU_C), ("mnist8m", "s", "MNIST8M", MNIST_C)]  # dark filled / light hollow, as H100 / A100 in depth_ratio
+    # dark filled / light hollow / navy filled; end labels: speedup at 48 threads
+    sets = [("higgs", "o", "HIGGS", CPU_C, True), ("mnist8m", "s", "MNIST8M", MNIST_C, False),
+            ("sorel", "^", "SOREL-20M", SOREL_C, True)]
     fig, axes = plt.subplots(1, 2, figsize=(FULL, 1.42), sharey=True, gridspec_kw={"wspace": 0.06})
     for ax, (node, title) in zip(axes, [("epyc", r"\textbf{epyc}: 2 $\times$ EPYC 9255"),
                                         ("dell", r"\textbf{dell}: 2 $\times$ Xeon Gold 6542Y")]):
@@ -210,23 +232,22 @@ def scaling_final():
         ax.text(12, 15.5, "ideal", fontsize=FS_ANN, color=MUTED, rotation=30, ha="center")
         ax.axvline(24, color=MUTED, lw=0.7, ls=(0, (1.5, 1.5)), zorder=1)
         ax.text(25, 1.5, "2nd socket $\\rightarrow$", fontsize=FS_ANN, color=MUTED, va="bottom")
-        labels = []  # [speed-up at 48 threads, text, colour]: placed together below, apart
-        for ds, m, dl, c in sets:
+        ends, texts, colours = [], [], []
+        for ds, m, dl, c, filled in sets:
             f = RES / "cluster-cpu-scaling" / f"cpu-{node}-{ds}" / "scaling.csv"
             USED.append(B.rows_out_of_date([], json.load(open(f.parent / "machine.json"))))
             for algo, ls in [("cart", "-"), ("c45", "--")]:
                 r = [x for x in csv.DictReader(open(f)) if x["protocol"] == PROTO[algo]]
                 t = [int(x["threads"]) for x in r]
                 sp = [float(x["speedup"]) for x in r]
-                ax.plot(t, sp, ls=ls, color=c, lw=0.9, marker=m, ms=2.4, mfc="white" if ds == "mnist8m" else c,
+                ax.plot(t, sp, ls=ls, color=c, lw=0.9, marker=m, ms=2.4, mfc=c if filled else "white",
                         mew=0.6, markevery=[0, 3, 7, 13])
-                labels.append([sp[-1], rf"{sp[-1]:.0f}$\times$ ({100 * sp[-1] / 48:.0f}\%)", c])
-        labels.sort()
-        for i in range(1, len(labels)):  # at least one label's height apart
-            labels[i][0] = max(labels[i][0], labels[i - 1][0] + 3.6)
-        for y, text, c in labels:
-            ax.annotate(text, (49.5, y), fontsize=FS_ANN, color=TEXT_ON.get(c, c), va="center")
-        ax.set_xlim(0, 62)
+                ends.append(sp[-1])
+                texts.append(rf"{sp[-1]:.0f}$\times$")
+                colours.append(TEXT_ON.get(c, c))
+        for y, text, c in zip(spread(ends, 3.4), texts, colours):
+            ax.annotate(text, (49.5, y), fontsize=FS_ANN, color=c, va="center")
+        ax.set_xlim(0, 56)
         ax.set_ylim(0, 48)
         ax.set_xticks([1, 8, 16, 24, 32, 40, 48])
         ax.set_yticks([0, 10, 20, 30, 40])
@@ -234,8 +255,8 @@ def scaling_final():
         ax.grid(color=GRID, lw=0.3, zorder=0)
     axes[0].set_ylabel("speedup over 1 thread")
     fig.supxlabel("threads", fontsize=FS_TEXT, y=-0.04)
-    h = [Line2D([], [], color=c, lw=0.9, marker=m, ms=2.5, mfc="white" if ds == "mnist8m" else c, mew=0.6, label=dl)
-         for ds, m, dl, c in sets]
+    h = [Line2D([], [], color=c, lw=0.9, marker=m, ms=2.5, mfc=c if filled else "white", mew=0.6, label=dl)
+         for ds, m, dl, c, filled in sets]
     h += [Line2D([], [], color=MUTED, lw=0.9, ls="-", label="CART"),
           Line2D([], [], color=MUTED, lw=0.9, ls="--", label="C4.5")]
     legend_below(fig, h, handlelength=1.8, gap=0.03)

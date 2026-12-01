@@ -31,7 +31,8 @@
 # -k KINDS: comma-separated, default all of
 #   gpu        --hybrid and --gpu on hopper and ampere, every dataset that fits in 80 GB
 #   cpu        --multicore, 48 threads on both sockets, epyc1 and dell4
-#   scaling    the same at 1 (--serial), 2, 4, 8, ..., 48 threads, HIGGS and MNIST8M (cluster-cpu-scaling)
+#   scaling    the same at 1 (--serial), 2, 4, 8, ..., 48 threads, HIGGS and MNIST8M (cluster-cpu-scaling;
+#              SOREL-20M ran later in parts, and epyc again after evict_cache.py: see its BENCHMARK.md)
 #   serial     --serial, one thread
 #   simple     --simple, one thread
 #   vs         ./tree (--serial, --multicore), scikit-learn, rpart (not MNIST8M), YaDT (1 and 48

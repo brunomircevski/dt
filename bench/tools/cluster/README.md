@@ -162,6 +162,11 @@ cluster-cpu-vs-others (`vs-epyc-<data>-<tool>-<algorithm>`, superseded by
 `vs-epyc-<data>`) and the Airline folders of cluster-profiling (its data is
 gone; the chart has left it out since b9395c7f).
 
+Thread scaling after this rerun (see [cluster-cpu-scaling](../../cluster-cpu-scaling/BENCHMARK.md)): SOREL-20M on
+2026-11-30/12-01 in parts on dell2–4 (jobs 231–264), and on epyc the three datasets again on
+2026-12-01 (jobs 272–519, epyc1 and epyc2), each job running `evict_cache.py` first: other jobs'
+page cache fragmented the memory, and SOREL-20M, which fills a NUMA node, stalled in compaction.
+
 To add runs later (e.g. 5 more, to 10), run the same command into a fresh
 clone's empty bench and append its folders with `bench/tools/merge_runs.py`.
 

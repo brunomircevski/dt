@@ -43,6 +43,9 @@ Table~\ref{tab:time} compares training times across our five implementations at 
 % one-thread runs 81bf6e6c 2026-11-19/20, --simple full ECBDL/SOREL topped up to
 % 10 runs 2026-11-21/26) and {gpuonly,cuda}-hopper-<data>
 % (7f98876f, job 789, 2026-11-23, GPU setup timed).
+% Serial Opt. and Parallel CPU on HIGGS, MNIST8M and SOREL-20M: the 1- and 48-thread points of
+% bench/cluster-cpu-scaling/cpu-epyc-<data>/scaling.csv (81bf6e6c, page cache evicted first,
+% 2026-12-01), so that the table and Fig. scaling are the same runs.
 % Chess 1B: bench/cluster-chess/{simple,serial,cpu}-epyc-chess_1b, {gpuonly,cuda}-hopper-chess_1b (10 runs).
 \begin{table}[tbp]
 \caption{Mean training time (s) for one unpruned tree at depth $\le 10$. CPU runs use \texttt{epyc}, and GPU runs use \texttt{hopper} (H100). Means of 10 runs per cell.}
@@ -60,11 +63,11 @@ Dataset
   & \hdr{Serial\\Base.} & \hdr{Serial\\Opt.} & \hdr{Parallel\\CPU} & \hdr{GPU-\\Only} & \hdr{Hybrid} \\
 \midrule
 SUSY          & 70.3   & 2.61 & 0.179 & 0.154 & 0.262 & 76.9   & 2.49 & 0.184 & 0.172 & 0.272 \\
-HIGGS         & 237    & 7.89 & 0.348 & 0.221 & 0.329 & 259    & 7.42 & 0.366 & 0.243 & 0.349 \\
+HIGGS         & 237    & 7.81 & 0.357 & 0.221 & 0.329 & 259    & 7.40 & 0.388 & 0.243 & 0.349 \\
 ECBDL'14      & 5,914  & 316  & 9.21  & --    & --    & 6,969  & 323  & 9.73  & --    & --    \\
 \quad 15M     & 2,316  & 148  & 4.47  & 2.83  & 2.94  & 2,628  & 149  & 4.73  & 2.86  & 2.97  \\
-MNIST8M       & 1,896  & 115  & 3.26  & 2.25  & 2.38  & 1,980  & 114  & 3.39  & 2.25  & 2.36  \\
-SOREL-20M     & 12,527 & 608  & 15.1  & --    & --    & 12,903 & 591  & 15.5  & --    & --    \\
+MNIST8M       & 1,896  & 115  & 3.16  & 2.25  & 2.38  & 1,980  & 114  & 3.35  & 2.25  & 2.36  \\
+SOREL-20M     & 12,527 & 605  & 15.1  & --    & --    & 12,903 & 589  & 15.5  & --    & --    \\
 \quad 4M      & 2,939  & 177  & 5.00  & 2.95  & 3.05  & 3,127  & 173  & 5.04  & 3.29  & 3.35  \\
 CHESS 1B      & 922    & 39.0 & 1.63  & 0.741 & 0.841 & 1,039  & 42.2 & 1.98  & 0.792 & 0.893 \\
 \bottomrule
@@ -117,13 +120,13 @@ The hybrid scheme targets the first difficulty named in the introduction: deep l
 \subsection{Scaling in Threads and Samples}
 \label{sec:scaling}
 
-Multicore scaling depends on how much independent work a dataset offers and on memory bandwidth (Fig.~\ref{fig:scaling}). MNIST8M, with 784 attributes, keeps 48 threads busy and reaches a 33--35$\times$ speedup on \texttt{epyc}, and wider datasets such as SOREL-20M scale even further, up to 40$\times$ in Table~\ref{tab:time}. HIGGS has only 28 attributes and finishes in a third of a second on 48 threads, so there is less work to share and the speedup stops at 19--23$\times$. On \texttt{dell}, scaling falls behind from 8 threads onward, consistent with its lower memory bandwidth.
+Multicore scaling depends on how much independent work a dataset offers and on memory bandwidth (Fig.~\ref{fig:scaling}). MNIST8M, with 784 attributes, keeps 48 threads busy and reaches a 34--36$\times$ speedup on \texttt{epyc}, and SOREL-20M, with 2,381 attributes, scales even further, to 38--40$\times$. HIGGS has only 28 attributes and finishes in under 0.4\,s on 48 threads, so there is less work to share and the speedup stops at 19--22$\times$. On \texttt{dell}, scaling falls behind beyond a few threads, consistent with its lower memory bandwidth.
 
-% bench/cluster-cpu-scaling/cpu-{epyc,dell}-{higgs,mnist8m}/scaling.csv; paper/tools/charts.py scaling_final
+% bench/cluster-cpu-scaling/cpu-{epyc,dell}-{higgs,mnist8m,sorel}/scaling.csv; paper/tools/charts.py scaling_final
 \begin{figure}[tbp]
 \centering
 \includegraphics[width=\textwidth]{results-scaling.pdf}
-\caption{Speedup of \ImplParallel{} over \ImplSerialOpt{} on HIGGS and MNIST8M. End labels give speedup and parallel efficiency at 48 threads.}
+\caption{Speedup of \ImplParallel{} over \ImplSerialOpt{} on HIGGS, MNIST8M, and SOREL-20M. End labels give the speedup at 48 threads.}
 \label{fig:scaling}
 \end{figure}
 

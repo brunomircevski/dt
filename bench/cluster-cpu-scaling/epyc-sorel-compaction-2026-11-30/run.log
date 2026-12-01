@@ -1,0 +1,1120 @@
+
+##### part p1 (epyc1)
+log: bench/cluster-cpu-scaling/cpu-epyc-sorel/parts/p1/run.log, job 227 on epyc1, started 2026-11-30 13:39:43
+
+=== 13:39:43  1/3 machine check
+CPUs allocated: 48 (0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47), SLURM_JOB_CPUS_PER_NODE=48
+CPU governor: performance 
+load average: 18.91 4.59 1.53
+free memory per NUMA node: node 0 152 GiB, node 1 198 GiB
+CPU order (the threads take them from the first): CPU, NUMA node, socket, core
+0:0/0/0 1:0/0/1 2:0/0/2 3:0/0/3 4:0/0/4 5:0/0/5 6:0/0/6 7:0/0/7 8:0/0/8 9:0/0/9 10:0/0/10 11:0/0/11 12:0/0/12 13:0/0/13 14:0/0/14 15:0/0/15 16:0/0/16 17:0/0/17 18:0/0/18 19:0/0/19 20:0/0/20 21:0/0/21 22:0/0/22 23:0/0/23 24:1/1/24 25:1/1/25 26:1/1/26 27:1/1/27 28:1/1/28 29:1/1/29 30:1/1/30 31:1/1/31 32:1/1/32 33:1/1/33 34:1/1/34 35:1/1/35 36:1/1/36 37:1/1/37 38:1/1/38 39:1/1/39 40:1/1/40 41:1/1/41 42:1/1/42 43:1/1/43 44:1/1/44 45:1/1/45 46:1/1/46 47:1/1/47
+code: 81bf6e6c8979 (from submit.sh: hopper has no git)
+runs per case: 1
+
+=== 13:39:43  2/3 benchmark: sorel, cart_depth10,c45_depth10_unpruned, tree, threads 1,2,4,8,12,16,20,24,28,32,36,40,44,48 (of 48), 1 run(s) per case
+28 cases, 29 processes:
+  sorel | cart_depth10 | tree | 1
+  sorel | cart_depth10 | tree | 2
+  sorel | cart_depth10 | tree | 4
+  sorel | cart_depth10 | tree | 8
+  sorel | cart_depth10 | tree | 12
+  sorel | cart_depth10 | tree | 16
+  sorel | cart_depth10 | tree | 20
+  sorel | cart_depth10 | tree | 24
+  sorel | cart_depth10 | tree | 28
+  sorel | cart_depth10 | tree | 32
+  sorel | cart_depth10 | tree | 36
+  sorel | cart_depth10 | tree | 40
+  sorel | cart_depth10 | tree | 44
+  sorel | cart_depth10 | tree | 48
+  sorel | c45_depth10_unpruned | tree | 1
+  sorel | c45_depth10_unpruned | tree | 2
+  sorel | c45_depth10_unpruned | tree | 4
+  sorel | c45_depth10_unpruned | tree | 8
+  sorel | c45_depth10_unpruned | tree | 12
+  sorel | c45_depth10_unpruned | tree | 16
+  sorel | c45_depth10_unpruned | tree | 20
+  sorel | c45_depth10_unpruned | tree | 24
+  sorel | c45_depth10_unpruned | tree | 28
+  sorel | c45_depth10_unpruned | tree | 32
+  sorel | c45_depth10_unpruned | tree | 36
+  sorel | c45_depth10_unpruned | tree | 40
+  sorel | c45_depth10_unpruned | tree | 44
+  sorel | c45_depth10_unpruned | tree | 48
+checking the data (SHA-256 of every file, every CSV row against the binary files):
+  _baseline: identical in every format (0 s)
+  sorel: identical in every format (0 s)
+every CPU busy for 10 s before the first run (untimed)
+28 cases x 1 run(s), then 1 footprint run(s) x 1: 29 processes. Time left is shown once every case has run once.
+[1/29] 13:39:54 run 1/1: CART ./tree, 8 threads, sorel ...
+    ok: train 85.75 s, peak 347,738 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 7m14s, elapsed 7m24s
+[2/29] 13:47:09 run 1/1: C4.5 ./tree, 1 thread, sorel ...
+    ok: train 626.9 s, peak 362,448 MiB, 379 nodes, depth 10, train acc 81.73% | process 14m05s, elapsed 21m30s
+[3/29] 14:01:15 run 1/1: CART ./tree, 36 threads, sorel ...
+    ok: train 19.99 s, peak 352,229 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 7m56s, elapsed 29m26s
+[4/29] 14:09:11 run 1/1: C4.5 ./tree, 8 threads, sorel ...
+    ok: train 86.97 s, peak 357,499 MiB, 379 nodes, depth 10, train acc 81.73% | process 8m57s, elapsed 38m24s
+[5/29] 14:18:09 run 1/1: CART ./tree, 16 threads, sorel ...
+    ok: train 44.51 s, peak 349,264 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 7m27s, elapsed 45m51s
+[6/29] 14:25:36 run 1/1: CART ./tree, 1 thread, sorel ...
+    ok: train 635.1 s, peak 346,272 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 19m19s, elapsed 1h05m
+[7/29] 14:44:56 run 1/1: CART ./tree, 24 threads, sorel ...
+    ok: train 33.64 s, peak 350,596 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 7m35s, elapsed 1h12m
+[8/29] 14:52:31 run 1/1: C4.5 ./tree, 24 threads, sorel ...
+    ok: train 35.63 s, peak 360,255 MiB, 379 nodes, depth 10, train acc 81.73% | process 7m41s, elapsed 1h20m
+[9/29] 15:00:13 run 1/1: C4.5 ./tree, 16 threads, sorel ...
+    ok: train 46.23 s, peak 358,958 MiB, 379 nodes, depth 10, train acc 81.73% | process 7m51s, elapsed 1h28m
+[10/29] 15:08:04 run 1/1: C4.5 ./tree, 12 threads, sorel ...
+    ok: train 62.49 s, peak 358,294 MiB, 379 nodes, depth 10, train acc 81.73% | process 7m08s, elapsed 1h35m
+[11/29] 15:15:13 run 1/1: C4.5 ./tree, 32 threads, sorel ...
+    ok: train 24.75 s, peak 361,410 MiB, 379 nodes, depth 10, train acc 81.73% | process 6m08s, elapsed 1h41m
+[12/29] 15:21:22 run 1/1: C4.5 ./tree, 40 threads, sorel ...
+    ok: train 18.19 s, peak 362,628 MiB, 379 nodes, depth 10, train acc 81.73% | process 3m28s, elapsed 1h45m
+[13/29] 15:24:51 run 1/1: CART ./tree, 12 threads, sorel ...
+    ok: train 59.65 s, peak 348,556 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 4m03s, elapsed 1h49m
+[14/29] 15:28:55 run 1/1: CART ./tree, 4 threads, sorel ...
+    ok: train 151.5 s, peak 346,953 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 6m31s, elapsed 1h55m
+[15/29] 15:35:26 run 1/1: C4.5 ./tree, 28 threads, sorel ...
+    ok: train 28.5 s, peak 360,770 MiB, 379 nodes, depth 10, train acc 81.73% | process 7m26s, elapsed 2h03m
+[16/29] 15:42:53 run 1/1: CART ./tree, 20 threads, sorel ...
+    ok: train 37.46 s, peak 349,801 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 8m44s, elapsed 2h11m
+[17/29] 15:51:37 run 1/1: CART ./tree, 40 threads, sorel ...
+    ok: train 18.94 s, peak 352,458 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 8m38s, elapsed 2h20m
+[18/29] 16:00:16 run 1/1: C4.5 ./tree, 20 threads, sorel ...
+    ok: train 39.34 s, peak 359,684 MiB, 379 nodes, depth 10, train acc 81.73% | process 9m00s, elapsed 2h29m
+[19/29] 16:09:16 run 1/1: CART ./tree, 32 threads, sorel ...
+    ok: train 23.25 s, peak 351,892 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 5m44s, elapsed 2h35m
+[20/29] 16:15:00 run 1/1: C4.5 ./tree, 44 threads, sorel ...
+    ok: train 16.86 s, peak 363,058 MiB, 379 nodes, depth 10, train acc 81.73% | process 6m01s, elapsed 2h41m
+[21/29] 16:21:02 run 1/1: C4.5 ./tree, 2 threads, sorel ...
+    ok: train 304.2 s, peak 356,318 MiB, 379 nodes, depth 10, train acc 81.73% | process 10m35s, elapsed 2h51m
+[22/29] 16:31:37 run 1/1: C4.5 ./tree, 4 threads, sorel ...
+    ok: train 156.5 s, peak 356,706 MiB, 379 nodes, depth 10, train acc 81.73% | process 10m20s, elapsed 3h02m
+[23/29] 16:41:58 run 1/1: CART ./tree, 28 threads, sorel ...
+    ok: train 26.89 s, peak 351,010 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 6m56s, elapsed 3h09m
+[24/29] 16:48:54 run 1/1: CART ./tree, 2 threads, sorel ...
+    ok: train 294.9 s, peak 346,563 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 12m12s, elapsed 3h21m
+[25/29] 17:01:07 run 1/1: CART ./tree, 48 threads, sorel ...
+    ok: train 15.16 s, peak 353,614 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 4m23s, elapsed 3h25m
+[26/29] 17:05:30 run 1/1: C4.5 ./tree, 36 threads, sorel ...
+    ok: train 20.57 s, peak 361,782 MiB, 379 nodes, depth 10, train acc 81.73% | process 6m11s, elapsed 3h31m
+[27/29] 17:11:42 run 1/1: CART ./tree, 44 threads, sorel ...
+    ok: train 16.44 s, peak 353,209 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 7m16s, elapsed 3h39m
+[28/29] 17:18:58 run 1/1: C4.5 ./tree, 48 threads, sorel ...
+    ok: train 15.43 s, peak 363,250 MiB, 379 nodes, depth 10, train acc 81.73% | process 7m44s, elapsed 3h46m, about 0m00s left
+runtime footprint of each tool (200-row _baseline dataset):
+[29/29] 17:26:43 footprint: CART ./tree, 1 thread, _baseline ...
+    ok: train 0.0005 s, peak 6 MiB, 53 nodes, depth 7 | process 0m00s, elapsed 3h46m, about 0m00s left
+results: /home/bmircevski/dt-final/bench/cluster-cpu-scaling/cpu-epyc-sorel/parts/p1/results.jsonl
+
+=== 17:26:43  3/3 tables and CSV files
+done 2026-11-30 17:26:43
+
+##### part p2 (epyc2)
+log: bench/cluster-cpu-scaling/cpu-epyc-sorel/parts/p2/run.log, job 229 on epyc2, started 2026-11-30 13:39:43
+
+=== 13:39:43  1/3 machine check
+CPUs allocated: 48 (0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47), SLURM_JOB_CPUS_PER_NODE=48
+CPU governor: performance 
+load average: 18.91 4.59 1.53
+free memory per NUMA node: node 0 197 GiB, node 1 225 GiB
+CPU order (the threads take them from the first): CPU, NUMA node, socket, core
+0:0/0/0 1:0/0/1 2:0/0/2 3:0/0/3 4:0/0/4 5:0/0/5 6:0/0/6 7:0/0/7 8:0/0/8 9:0/0/9 10:0/0/10 11:0/0/11 12:0/0/12 13:0/0/13 14:0/0/14 15:0/0/15 16:0/0/16 17:0/0/17 18:0/0/18 19:0/0/19 20:0/0/20 21:0/0/21 22:0/0/22 23:0/0/23 24:1/1/24 25:1/1/25 26:1/1/26 27:1/1/27 28:1/1/28 29:1/1/29 30:1/1/30 31:1/1/31 32:1/1/32 33:1/1/33 34:1/1/34 35:1/1/35 36:1/1/36 37:1/1/37 38:1/1/38 39:1/1/39 40:1/1/40 41:1/1/41 42:1/1/42 43:1/1/43 44:1/1/44 45:1/1/45 46:1/1/46 47:1/1/47
+code: 81bf6e6c8979 (from submit.sh: hopper has no git)
+runs per case: 1
+
+=== 13:39:43  2/3 benchmark: sorel, cart_depth10,c45_depth10_unpruned, tree, threads 1,2,4,8,12,16,20,24,28,32,36,40,44,48 (of 48), 1 run(s) per case
+28 cases, 29 processes:
+  sorel | cart_depth10 | tree | 1
+  sorel | cart_depth10 | tree | 2
+  sorel | cart_depth10 | tree | 4
+  sorel | cart_depth10 | tree | 8
+  sorel | cart_depth10 | tree | 12
+  sorel | cart_depth10 | tree | 16
+  sorel | cart_depth10 | tree | 20
+  sorel | cart_depth10 | tree | 24
+  sorel | cart_depth10 | tree | 28
+  sorel | cart_depth10 | tree | 32
+  sorel | cart_depth10 | tree | 36
+  sorel | cart_depth10 | tree | 40
+  sorel | cart_depth10 | tree | 44
+  sorel | cart_depth10 | tree | 48
+  sorel | c45_depth10_unpruned | tree | 1
+  sorel | c45_depth10_unpruned | tree | 2
+  sorel | c45_depth10_unpruned | tree | 4
+  sorel | c45_depth10_unpruned | tree | 8
+  sorel | c45_depth10_unpruned | tree | 12
+  sorel | c45_depth10_unpruned | tree | 16
+  sorel | c45_depth10_unpruned | tree | 20
+  sorel | c45_depth10_unpruned | tree | 24
+  sorel | c45_depth10_unpruned | tree | 28
+  sorel | c45_depth10_unpruned | tree | 32
+  sorel | c45_depth10_unpruned | tree | 36
+  sorel | c45_depth10_unpruned | tree | 40
+  sorel | c45_depth10_unpruned | tree | 44
+  sorel | c45_depth10_unpruned | tree | 48
+checking the data (SHA-256 of every file, every CSV row against the binary files):
+  _baseline: identical in every format (0 s)
+  sorel: identical in every format (0 s)
+every CPU busy for 10 s before the first run (untimed)
+28 cases x 1 run(s), then 1 footprint run(s) x 1: 29 processes. Time left is shown once every case has run once.
+[1/29] 13:39:54 run 1/1: CART ./tree, 8 threads, sorel ...
+    ok: train 87.21 s, peak 347,743 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 9m01s, elapsed 9m11s
+[2/29] 13:48:56 run 1/1: C4.5 ./tree, 1 thread, sorel ...
+    ok: train 621.3 s, peak 362,448 MiB, 379 nodes, depth 10, train acc 81.73% | process 13m07s, elapsed 22m19s
+[3/29] 14:02:04 run 1/1: CART ./tree, 36 threads, sorel ...
+    ok: train 19.32 s, peak 352,203 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 7m25s, elapsed 29m44s
+[4/29] 14:09:29 run 1/1: C4.5 ./tree, 8 threads, sorel ...
+    ok: train 85.41 s, peak 357,444 MiB, 379 nodes, depth 10, train acc 81.73% | process 8m38s, elapsed 38m23s
+[5/29] 14:18:08 run 1/1: CART ./tree, 16 threads, sorel ...
+    ok: train 43.15 s, peak 349,157 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 6m47s, elapsed 45m10s
+[6/29] 14:24:55 run 1/1: CART ./tree, 1 thread, sorel ...
+    ok: train 630.1 s, peak 346,272 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 19m06s, elapsed 1h04m
+[7/29] 14:44:02 run 1/1: CART ./tree, 24 threads, sorel ...
+    ok: train 32.35 s, peak 350,468 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 7m00s, elapsed 1h11m
+[8/29] 14:51:03 run 1/1: C4.5 ./tree, 24 threads, sorel ...
+    ok: train 34.35 s, peak 360,277 MiB, 379 nodes, depth 10, train acc 81.73% | process 7m07s, elapsed 1h18m
+[9/29] 14:58:11 run 1/1: C4.5 ./tree, 16 threads, sorel ...
+    ok: train 45.03 s, peak 358,907 MiB, 379 nodes, depth 10, train acc 81.73% | process 8m23s, elapsed 1h26m
+[10/29] 15:06:34 run 1/1: C4.5 ./tree, 12 threads, sorel ...
+    ok: train 60.45 s, peak 358,232 MiB, 379 nodes, depth 10, train acc 81.73% | process 7m24s, elapsed 1h34m
+[11/29] 15:13:59 run 1/1: C4.5 ./tree, 32 threads, sorel ...
+    ok: train 23.83 s, peak 361,425 MiB, 379 nodes, depth 10, train acc 81.73% | process 6m33s, elapsed 1h40m
+[12/29] 15:20:33 run 1/1: C4.5 ./tree, 40 threads, sorel ...
+    ok: train 17.97 s, peak 362,446 MiB, 379 nodes, depth 10, train acc 81.73% | process 4m03s, elapsed 1h44m
+[13/29] 15:24:36 run 1/1: CART ./tree, 12 threads, sorel ...
+    ok: train 57.64 s, peak 348,533 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 4m01s, elapsed 1h48m
+[14/29] 15:28:38 run 1/1: CART ./tree, 4 threads, sorel ...
+    ok: train 149.9 s, peak 346,953 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 6m31s, elapsed 1h55m
+[15/29] 15:35:10 run 1/1: C4.5 ./tree, 28 threads, sorel ...
+    ok: train 27.63 s, peak 360,753 MiB, 379 nodes, depth 10, train acc 81.73% | process 6m51s, elapsed 2h02m
+[16/29] 15:42:01 run 1/1: CART ./tree, 20 threads, sorel ...
+    ok: train 36.3 s, peak 349,829 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 8m58s, elapsed 2h11m
+[17/29] 15:51:00 run 1/1: CART ./tree, 40 threads, sorel ...
+    ok: train 17.18 s, peak 352,615 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 8m43s, elapsed 2h19m
+[18/29] 15:59:44 run 1/1: C4.5 ./tree, 20 threads, sorel ...
+    ok: train 37.97 s, peak 359,623 MiB, 379 nodes, depth 10, train acc 81.73% | process 9m00s, elapsed 2h28m
+[19/29] 16:08:44 run 1/1: CART ./tree, 32 threads, sorel ...
+    ok: train 22.06 s, peak 351,556 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 8m15s, elapsed 2h37m
+[20/29] 16:17:00 run 1/1: C4.5 ./tree, 44 threads, sorel ...
+    ok: train 16.25 s, peak 363,175 MiB, 379 nodes, depth 10, train acc 81.73% | process 5m45s, elapsed 2h43m
+[21/29] 16:22:45 run 1/1: C4.5 ./tree, 2 threads, sorel ...
+    ok: train 302.1 s, peak 356,313 MiB, 379 nodes, depth 10, train acc 81.73% | process 10m43s, elapsed 2h53m
+[22/29] 16:33:29 run 1/1: C4.5 ./tree, 4 threads, sorel ...
+    ok: train 155.7 s, peak 356,705 MiB, 379 nodes, depth 10, train acc 81.73% | process 11m06s, elapsed 3h04m
+[23/29] 16:44:36 run 1/1: CART ./tree, 28 threads, sorel ...
+    ok: train 26.21 s, peak 351,087 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 8m58s, elapsed 3h13m
+[24/29] 16:53:34 run 1/1: CART ./tree, 2 threads, sorel ...
+    ok: train 294.2 s, peak 346,563 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 11m53s, elapsed 3h25m
+[25/29] 17:05:28 run 1/1: CART ./tree, 48 threads, sorel ...
+    ok: train 14.99 s, peak 353,833 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 5m57s, elapsed 3h31m
+[26/29] 17:11:26 run 1/1: C4.5 ./tree, 36 threads, sorel ...
+    ok: train 19.91 s, peak 361,973 MiB, 379 nodes, depth 10, train acc 81.73% | process 6m46s, elapsed 3h38m
+[27/29] 17:18:12 run 1/1: CART ./tree, 44 threads, sorel ...
+    ok: train 15.79 s, peak 353,205 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 6m37s, elapsed 3h45m
+[28/29] 17:24:50 run 1/1: C4.5 ./tree, 48 threads, sorel ...
+    ok: train 15.47 s, peak 363,325 MiB, 379 nodes, depth 10, train acc 81.73% | process 7m26s, elapsed 3h52m, about 0m00s left
+runtime footprint of each tool (200-row _baseline dataset):
+[29/29] 17:32:17 footprint: CART ./tree, 1 thread, _baseline ...
+    ok: train 0.0005 s, peak 6 MiB, 53 nodes, depth 7 | process 0m00s, elapsed 3h52m, about 0m00s left
+results: /home/bmircevski/dt-final/bench/cluster-cpu-scaling/cpu-epyc-sorel/parts/p2/results.jsonl
+
+=== 17:32:17  3/3 tables and CSV files
+done 2026-11-30 17:32:17
+
+##### part p3 (epyc1)
+log: bench/cluster-cpu-scaling/cpu-epyc-sorel/parts/p3/run.log, job 228 on epyc1, started 2026-11-30 17:27:14
+
+=== 17:27:14  1/3 machine check
+CPUs allocated: 48 (0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47), SLURM_JOB_CPUS_PER_NODE=48
+CPU governor: performance 
+load average: 47.78 46.73 38.39
+free memory per NUMA node: node 0 183 GiB, node 1 198 GiB
+CPU order (the threads take them from the first): CPU, NUMA node, socket, core
+0:0/0/0 1:0/0/1 2:0/0/2 3:0/0/3 4:0/0/4 5:0/0/5 6:0/0/6 7:0/0/7 8:0/0/8 9:0/0/9 10:0/0/10 11:0/0/11 12:0/0/12 13:0/0/13 14:0/0/14 15:0/0/15 16:0/0/16 17:0/0/17 18:0/0/18 19:0/0/19 20:0/0/20 21:0/0/21 22:0/0/22 23:0/0/23 24:1/1/24 25:1/1/25 26:1/1/26 27:1/1/27 28:1/1/28 29:1/1/29 30:1/1/30 31:1/1/31 32:1/1/32 33:1/1/33 34:1/1/34 35:1/1/35 36:1/1/36 37:1/1/37 38:1/1/38 39:1/1/39 40:1/1/40 41:1/1/41 42:1/1/42 43:1/1/43 44:1/1/44 45:1/1/45 46:1/1/46 47:1/1/47
+code: 81bf6e6c8979 (from submit.sh: hopper has no git)
+runs per case: 1
+
+=== 17:27:14  2/3 benchmark: sorel, cart_depth10,c45_depth10_unpruned, tree, threads 1,2,4,8,12,16,20,24,28,32,36,40,44,48 (of 48), 1 run(s) per case
+28 cases, 29 processes:
+  sorel | cart_depth10 | tree | 1
+  sorel | cart_depth10 | tree | 2
+  sorel | cart_depth10 | tree | 4
+  sorel | cart_depth10 | tree | 8
+  sorel | cart_depth10 | tree | 12
+  sorel | cart_depth10 | tree | 16
+  sorel | cart_depth10 | tree | 20
+  sorel | cart_depth10 | tree | 24
+  sorel | cart_depth10 | tree | 28
+  sorel | cart_depth10 | tree | 32
+  sorel | cart_depth10 | tree | 36
+  sorel | cart_depth10 | tree | 40
+  sorel | cart_depth10 | tree | 44
+  sorel | cart_depth10 | tree | 48
+  sorel | c45_depth10_unpruned | tree | 1
+  sorel | c45_depth10_unpruned | tree | 2
+  sorel | c45_depth10_unpruned | tree | 4
+  sorel | c45_depth10_unpruned | tree | 8
+  sorel | c45_depth10_unpruned | tree | 12
+  sorel | c45_depth10_unpruned | tree | 16
+  sorel | c45_depth10_unpruned | tree | 20
+  sorel | c45_depth10_unpruned | tree | 24
+  sorel | c45_depth10_unpruned | tree | 28
+  sorel | c45_depth10_unpruned | tree | 32
+  sorel | c45_depth10_unpruned | tree | 36
+  sorel | c45_depth10_unpruned | tree | 40
+  sorel | c45_depth10_unpruned | tree | 44
+  sorel | c45_depth10_unpruned | tree | 48
+checking the data (SHA-256 of every file, every CSV row against the binary files):
+  _baseline: identical in every format (1 s)
+  sorel: identical in every format (0 s)
+every CPU busy for 10 s before the first run (untimed)
+28 cases x 1 run(s), then 1 footprint run(s) x 1: 29 processes. Time left is shown once every case has run once.
+[1/29] 17:27:27 run 1/1: CART ./tree, 8 threads, sorel ...
+    ok: train 83.4 s, peak 347,770 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 7m47s, elapsed 7m57s
+[2/29] 17:35:14 run 1/1: C4.5 ./tree, 1 thread, sorel ...
+    ok: train 620.3 s, peak 362,448 MiB, 379 nodes, depth 10, train acc 81.73% | process 16m04s, elapsed 24m01s
+[3/29] 17:51:19 run 1/1: CART ./tree, 36 threads, sorel ...
+    ok: train 20.6 s, peak 351,958 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 2m00s, elapsed 26m02s
+[4/29] 17:53:20 run 1/1: C4.5 ./tree, 8 threads, sorel ...
+    ok: train 85.99 s, peak 357,513 MiB, 379 nodes, depth 10, train acc 81.73% | process 3m08s, elapsed 29m10s
+[5/29] 17:56:28 run 1/1: CART ./tree, 16 threads, sorel ...
+    ok: train 43.92 s, peak 349,324 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 2m24s, elapsed 31m35s
+[6/29] 17:58:53 run 1/1: CART ./tree, 1 thread, sorel ...
+    ok: train 629.9 s, peak 346,272 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 13m39s, elapsed 45m14s
+[7/29] 18:12:32 run 1/1: CART ./tree, 24 threads, sorel ...
+    ok: train 33.01 s, peak 350,453 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 7m28s, elapsed 52m42s
+[8/29] 18:20:00 run 1/1: C4.5 ./tree, 24 threads, sorel ...
+    ok: train 35.11 s, peak 360,229 MiB, 379 nodes, depth 10, train acc 81.73% | process 6m13s, elapsed 58m56s
+[9/29] 18:26:14 run 1/1: C4.5 ./tree, 16 threads, sorel ...
+    ok: train 45.64 s, peak 359,034 MiB, 379 nodes, depth 10, train acc 81.73% | process 4m16s, elapsed 1h03m
+[10/29] 18:30:30 run 1/1: C4.5 ./tree, 12 threads, sorel ...
+    ok: train 61.69 s, peak 358,304 MiB, 379 nodes, depth 10, train acc 81.73% | process 3m57s, elapsed 1h07m
+[11/29] 18:34:28 run 1/1: C4.5 ./tree, 32 threads, sorel ...
+    ok: train 23.55 s, peak 361,421 MiB, 379 nodes, depth 10, train acc 81.73% | process 3m11s, elapsed 1h10m
+[12/29] 18:37:40 run 1/1: C4.5 ./tree, 40 threads, sorel ...
+    ok: train 18.14 s, peak 362,308 MiB, 379 nodes, depth 10, train acc 81.73% | process 4m58s, elapsed 1h15m
+[13/29] 18:42:38 run 1/1: CART ./tree, 12 threads, sorel ...
+    ok: train 58.63 s, peak 348,528 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 8m13s, elapsed 1h23m
+[14/29] 18:50:52 run 1/1: CART ./tree, 4 threads, sorel ...
+    ok: train 150.4 s, peak 346,953 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 9m53s, elapsed 1h33m
+[15/29] 19:00:45 run 1/1: C4.5 ./tree, 28 threads, sorel ...
+    ok: train 27.71 s, peak 360,910 MiB, 379 nodes, depth 10, train acc 81.73% | process 7m33s, elapsed 1h41m
+[16/29] 19:08:19 run 1/1: CART ./tree, 20 threads, sorel ...
+    ok: train 37.24 s, peak 349,843 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 8m06s, elapsed 1h49m
+[17/29] 19:16:26 run 1/1: CART ./tree, 40 threads, sorel ...
+    ok: train 18 s, peak 352,912 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 5m37s, elapsed 1h54m
+[18/29] 19:22:03 run 1/1: C4.5 ./tree, 20 threads, sorel ...
+    ok: train 38.62 s, peak 359,714 MiB, 379 nodes, depth 10, train acc 81.73% | process 5m00s, elapsed 1h59m
+[19/29] 19:27:04 run 1/1: CART ./tree, 32 threads, sorel ...
+    ok: train 22.95 s, peak 351,820 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 6m38s, elapsed 2h06m
+[20/29] 19:33:43 run 1/1: C4.5 ./tree, 44 threads, sorel ...
+    ok: train 16.43 s, peak 363,011 MiB, 379 nodes, depth 10, train acc 81.73% | process 7m21s, elapsed 2h13m
+[21/29] 19:41:05 run 1/1: C4.5 ./tree, 2 threads, sorel ...
+    ok: train 302.6 s, peak 356,315 MiB, 379 nodes, depth 10, train acc 81.73% | process 12m41s, elapsed 2h26m
+[22/29] 19:53:47 run 1/1: C4.5 ./tree, 4 threads, sorel ...
+    ok: train 155.8 s, peak 356,705 MiB, 379 nodes, depth 10, train acc 81.73% | process 8m45s, elapsed 2h35m
+[23/29] 20:02:32 run 1/1: CART ./tree, 28 threads, sorel ...
+    ok: train 26.43 s, peak 351,072 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 5m38s, elapsed 2h40m
+[24/29] 20:08:11 run 1/1: CART ./tree, 2 threads, sorel ...
+    ok: train 293.6 s, peak 346,558 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 7m12s, elapsed 2h48m
+[25/29] 20:15:24 run 1/1: CART ./tree, 48 threads, sorel ...
+    ok: train 15.07 s, peak 353,825 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 2m34s, elapsed 2h50m
+[26/29] 20:17:59 run 1/1: C4.5 ./tree, 36 threads, sorel ...
+    ok: train 20.8 s, peak 362,074 MiB, 379 nodes, depth 10, train acc 81.73% | process 2m11s, elapsed 2h52m
+[27/29] 20:20:10 run 1/1: CART ./tree, 44 threads, sorel ...
+    ok: train 16.29 s, peak 353,074 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 4m53s, elapsed 2h57m
+[28/29] 20:25:03 run 1/1: C4.5 ./tree, 48 threads, sorel ...
+    ok: train 15.49 s, peak 363,239 MiB, 379 nodes, depth 10, train acc 81.73% | process 6m55s, elapsed 3h04m, about 0m00s left
+runtime footprint of each tool (200-row _baseline dataset):
+[29/29] 20:31:58 footprint: CART ./tree, 1 thread, _baseline ...
+    ok: train 0.0005 s, peak 6 MiB, 53 nodes, depth 7 | process 0m00s, elapsed 3h04m, about 0m00s left
+results: /home/bmircevski/dt-final/bench/cluster-cpu-scaling/cpu-epyc-sorel/parts/p3/results.jsonl
+
+=== 20:31:59  3/3 tables and CSV files
+done 2026-11-30 20:31:59
+
+##### part p4 (epyc2)
+log: bench/cluster-cpu-scaling/cpu-epyc-sorel/parts/p4/run.log, job 230 on epyc2, started 2026-11-30 17:39:35
+
+=== 17:39:35  1/3 machine check
+CPUs allocated: 48 (0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47), SLURM_JOB_CPUS_PER_NODE=48
+CPU governor: performance 
+load average: 25.72 20.85 28.59
+free memory per NUMA node: node 0 207 GiB, node 1 225 GiB
+CPU order (the threads take them from the first): CPU, NUMA node, socket, core
+0:0/0/0 1:0/0/1 2:0/0/2 3:0/0/3 4:0/0/4 5:0/0/5 6:0/0/6 7:0/0/7 8:0/0/8 9:0/0/9 10:0/0/10 11:0/0/11 12:0/0/12 13:0/0/13 14:0/0/14 15:0/0/15 16:0/0/16 17:0/0/17 18:0/0/18 19:0/0/19 20:0/0/20 21:0/0/21 22:0/0/22 23:0/0/23 24:1/1/24 25:1/1/25 26:1/1/26 27:1/1/27 28:1/1/28 29:1/1/29 30:1/1/30 31:1/1/31 32:1/1/32 33:1/1/33 34:1/1/34 35:1/1/35 36:1/1/36 37:1/1/37 38:1/1/38 39:1/1/39 40:1/1/40 41:1/1/41 42:1/1/42 43:1/1/43 44:1/1/44 45:1/1/45 46:1/1/46 47:1/1/47
+code: 81bf6e6c8979 (from submit.sh: hopper has no git)
+runs per case: 1
+
+=== 17:39:35  2/3 benchmark: sorel, cart_depth10,c45_depth10_unpruned, tree, threads 1,2,4,8,12,16,20,24,28,32,36,40,44,48 (of 48), 1 run(s) per case
+28 cases, 29 processes:
+  sorel | cart_depth10 | tree | 1
+  sorel | cart_depth10 | tree | 2
+  sorel | cart_depth10 | tree | 4
+  sorel | cart_depth10 | tree | 8
+  sorel | cart_depth10 | tree | 12
+  sorel | cart_depth10 | tree | 16
+  sorel | cart_depth10 | tree | 20
+  sorel | cart_depth10 | tree | 24
+  sorel | cart_depth10 | tree | 28
+  sorel | cart_depth10 | tree | 32
+  sorel | cart_depth10 | tree | 36
+  sorel | cart_depth10 | tree | 40
+  sorel | cart_depth10 | tree | 44
+  sorel | cart_depth10 | tree | 48
+  sorel | c45_depth10_unpruned | tree | 1
+  sorel | c45_depth10_unpruned | tree | 2
+  sorel | c45_depth10_unpruned | tree | 4
+  sorel | c45_depth10_unpruned | tree | 8
+  sorel | c45_depth10_unpruned | tree | 12
+  sorel | c45_depth10_unpruned | tree | 16
+  sorel | c45_depth10_unpruned | tree | 20
+  sorel | c45_depth10_unpruned | tree | 24
+  sorel | c45_depth10_unpruned | tree | 28
+  sorel | c45_depth10_unpruned | tree | 32
+  sorel | c45_depth10_unpruned | tree | 36
+  sorel | c45_depth10_unpruned | tree | 40
+  sorel | c45_depth10_unpruned | tree | 44
+  sorel | c45_depth10_unpruned | tree | 48
+checking the data (SHA-256 of every file, every CSV row against the binary files):
+  _baseline: identical in every format (0 s)
+  sorel: identical in every format (0 s)
+every CPU busy for 10 s before the first run (untimed)
+28 cases x 1 run(s), then 1 footprint run(s) x 1: 29 processes. Time left is shown once every case has run once.
+[1/29] 17:39:47 run 1/1: CART ./tree, 8 threads, sorel ...
+    ok: train 81.28 s, peak 347,715 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 6m27s, elapsed 6m37s
+[2/29] 17:46:14 run 1/1: C4.5 ./tree, 1 thread, sorel ...
+    ok: train 618.9 s, peak 362,448 MiB, 379 nodes, depth 10, train acc 81.73% | process 13m07s, elapsed 19m45s
+[3/29] 17:59:22 run 1/1: CART ./tree, 36 threads, sorel ...
+    ok: train 19.57 s, peak 352,007 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 3m10s, elapsed 22m55s
+[4/29] 18:02:32 run 1/1: C4.5 ./tree, 8 threads, sorel ...
+    ok: train 84.17 s, peak 357,509 MiB, 379 nodes, depth 10, train acc 81.73% | process 6m02s, elapsed 28m57s
+[5/29] 18:08:34 run 1/1: CART ./tree, 16 threads, sorel ...
+    ok: train 43.14 s, peak 349,296 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 6m40s, elapsed 35m38s
+[6/29] 18:15:15 run 1/1: CART ./tree, 1 thread, sorel ...
+    ok: train 629.6 s, peak 346,272 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 18m42s, elapsed 54m21s
+[7/29] 18:33:58 run 1/1: CART ./tree, 24 threads, sorel ...
+    ok: train 31.9 s, peak 350,375 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 3m20s, elapsed 57m41s
+[8/29] 18:37:19 run 1/1: C4.5 ./tree, 24 threads, sorel ...
+    ok: train 34.05 s, peak 360,504 MiB, 379 nodes, depth 10, train acc 81.73% | process 4m23s, elapsed 1h02m
+[9/29] 18:41:42 run 1/1: C4.5 ./tree, 16 threads, sorel ...
+    ok: train 44.72 s, peak 359,071 MiB, 379 nodes, depth 10, train acc 81.73% | process 8m41s, elapsed 1h10m
+[10/29] 18:50:24 run 1/1: C4.5 ./tree, 12 threads, sorel ...
+    ok: train 59.98 s, peak 358,295 MiB, 379 nodes, depth 10, train acc 81.73% | process 8m18s, elapsed 1h19m
+[11/29] 18:58:43 run 1/1: C4.5 ./tree, 32 threads, sorel ...
+    ok: train 22.99 s, peak 361,299 MiB, 379 nodes, depth 10, train acc 81.73% | process 6m38s, elapsed 1h25m
+[12/29] 19:05:21 run 1/1: C4.5 ./tree, 40 threads, sorel ...
+    ok: train 17.78 s, peak 362,173 MiB, 379 nodes, depth 10, train acc 81.73% | process 7m20s, elapsed 1h33m
+[13/29] 19:12:42 run 1/1: CART ./tree, 12 threads, sorel ...
+    ok: train 57.23 s, peak 348,560 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 8m20s, elapsed 1h41m
+[14/29] 19:21:03 run 1/1: CART ./tree, 4 threads, sorel ...
+    ok: train 149.5 s, peak 346,953 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 5m47s, elapsed 1h47m
+[15/29] 19:26:50 run 1/1: C4.5 ./tree, 28 threads, sorel ...
+    ok: train 26.91 s, peak 360,843 MiB, 379 nodes, depth 10, train acc 81.73% | process 6m31s, elapsed 1h53m
+[16/29] 19:33:22 run 1/1: CART ./tree, 20 threads, sorel ...
+    ok: train 36.22 s, peak 349,931 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 7m27s, elapsed 2h01m
+[17/29] 19:40:50 run 1/1: CART ./tree, 40 threads, sorel ...
+    ok: train 17.47 s, peak 352,633 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 6m45s, elapsed 2h07m
+[18/29] 19:47:35 run 1/1: C4.5 ./tree, 20 threads, sorel ...
+    ok: train 37.93 s, peak 359,774 MiB, 379 nodes, depth 10, train acc 81.73% | process 6m21s, elapsed 2h14m
+[19/29] 19:53:57 run 1/1: CART ./tree, 32 threads, sorel ...
+    ok: train 22.23 s, peak 351,632 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 6m22s, elapsed 2h20m
+[20/29] 20:00:19 run 1/1: C4.5 ./tree, 44 threads, sorel ...
+    ok: train 16.25 s, peak 363,048 MiB, 379 nodes, depth 10, train acc 81.73% | process 5m35s, elapsed 2h26m
+[21/29] 20:05:54 run 1/1: C4.5 ./tree, 2 threads, sorel ...
+    ok: train 303 s, peak 356,315 MiB, 379 nodes, depth 10, train acc 81.73% | process 8m31s, elapsed 2h34m
+[22/29] 20:14:26 run 1/1: C4.5 ./tree, 4 threads, sorel ...
+    ok: train 155.3 s, peak 356,705 MiB, 379 nodes, depth 10, train acc 81.73% | process 4m59s, elapsed 2h39m
+[23/29] 20:19:26 run 1/1: CART ./tree, 28 threads, sorel ...
+    ok: train 26.27 s, peak 351,232 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 4m37s, elapsed 2h44m
+[24/29] 20:24:03 run 1/1: CART ./tree, 2 threads, sorel ...
+    ok: train 293.4 s, peak 346,560 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 11m11s, elapsed 2h55m
+[25/29] 20:35:15 run 1/1: CART ./tree, 48 threads, sorel ...
+    ok: train 14.99 s, peak 353,590 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 6m23s, elapsed 3h02m
+[26/29] 20:41:39 run 1/1: C4.5 ./tree, 36 threads, sorel ...
+    ok: train 20.05 s, peak 361,857 MiB, 379 nodes, depth 10, train acc 81.73% | process 6m59s, elapsed 3h09m
+[27/29] 20:48:39 run 1/1: CART ./tree, 44 threads, sorel ...
+    ok: train 15.92 s, peak 353,400 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 4m11s, elapsed 3h13m
+[28/29] 20:52:50 run 1/1: C4.5 ./tree, 48 threads, sorel ...
+    ok: train 15.4 s, peak 363,613 MiB, 379 nodes, depth 10, train acc 81.73% | process 2m57s, elapsed 3h16m, about 0m00s left
+runtime footprint of each tool (200-row _baseline dataset):
+[29/29] 20:55:48 footprint: CART ./tree, 1 thread, _baseline ...
+    ok: train 0.0005 s, peak 6 MiB, 53 nodes, depth 7 | process 0m00s, elapsed 3h16m, about 0m00s left
+results: /home/bmircevski/dt-final/bench/cluster-cpu-scaling/cpu-epyc-sorel/parts/p4/results.jsonl
+
+=== 20:55:48  3/3 tables and CSV files
+done 2026-11-30 20:55:48
+
+##### part p5 (epyc1)
+log: bench/cluster-cpu-scaling/cpu-epyc-sorel/parts/p5/run.log, job 245 on epyc1, started 2026-11-30 20:32:30
+
+=== 20:32:30  1/3 machine check
+CPUs allocated: 48 (0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47), SLURM_JOB_CPUS_PER_NODE=48
+CPU governor: performance 
+load average: 45.75 45.05 33.96
+free memory per NUMA node: node 0 191 GiB, node 1 198 GiB
+CPU order (the threads take them from the first): CPU, NUMA node, socket, core
+0:0/0/0 1:0/0/1 2:0/0/2 3:0/0/3 4:0/0/4 5:0/0/5 6:0/0/6 7:0/0/7 8:0/0/8 9:0/0/9 10:0/0/10 11:0/0/11 12:0/0/12 13:0/0/13 14:0/0/14 15:0/0/15 16:0/0/16 17:0/0/17 18:0/0/18 19:0/0/19 20:0/0/20 21:0/0/21 22:0/0/22 23:0/0/23 24:1/1/24 25:1/1/25 26:1/1/26 27:1/1/27 28:1/1/28 29:1/1/29 30:1/1/30 31:1/1/31 32:1/1/32 33:1/1/33 34:1/1/34 35:1/1/35 36:1/1/36 37:1/1/37 38:1/1/38 39:1/1/39 40:1/1/40 41:1/1/41 42:1/1/42 43:1/1/43 44:1/1/44 45:1/1/45 46:1/1/46 47:1/1/47
+code: 81bf6e6c8979 (from submit.sh: hopper has no git)
+runs per case: 1
+
+=== 20:32:30  2/3 benchmark: sorel, cart_depth10,c45_depth10_unpruned, tree, threads 1,2,4,8,12,16,20,24,28,32,36,40,44,48 (of 48), 1 run(s) per case
+28 cases, 29 processes:
+  sorel | cart_depth10 | tree | 1
+  sorel | cart_depth10 | tree | 2
+  sorel | cart_depth10 | tree | 4
+  sorel | cart_depth10 | tree | 8
+  sorel | cart_depth10 | tree | 12
+  sorel | cart_depth10 | tree | 16
+  sorel | cart_depth10 | tree | 20
+  sorel | cart_depth10 | tree | 24
+  sorel | cart_depth10 | tree | 28
+  sorel | cart_depth10 | tree | 32
+  sorel | cart_depth10 | tree | 36
+  sorel | cart_depth10 | tree | 40
+  sorel | cart_depth10 | tree | 44
+  sorel | cart_depth10 | tree | 48
+  sorel | c45_depth10_unpruned | tree | 1
+  sorel | c45_depth10_unpruned | tree | 2
+  sorel | c45_depth10_unpruned | tree | 4
+  sorel | c45_depth10_unpruned | tree | 8
+  sorel | c45_depth10_unpruned | tree | 12
+  sorel | c45_depth10_unpruned | tree | 16
+  sorel | c45_depth10_unpruned | tree | 20
+  sorel | c45_depth10_unpruned | tree | 24
+  sorel | c45_depth10_unpruned | tree | 28
+  sorel | c45_depth10_unpruned | tree | 32
+  sorel | c45_depth10_unpruned | tree | 36
+  sorel | c45_depth10_unpruned | tree | 40
+  sorel | c45_depth10_unpruned | tree | 44
+  sorel | c45_depth10_unpruned | tree | 48
+checking the data (SHA-256 of every file, every CSV row against the binary files):
+  _baseline: identical in every format (0 s)
+  sorel: identical in every format (0 s)
+every CPU busy for 10 s before the first run (untimed)
+28 cases x 1 run(s), then 1 footprint run(s) x 1: 29 processes. Time left is shown once every case has run once.
+[1/29] 20:32:41 run 1/1: CART ./tree, 8 threads, sorel ...
+    ok: train 82.4 s, peak 347,759 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 7m09s, elapsed 7m19s
+[2/29] 20:39:50 run 1/1: C4.5 ./tree, 1 thread, sorel ...
+    ok: train 618.6 s, peak 362,448 MiB, 379 nodes, depth 10, train acc 81.73% | process 17m41s, elapsed 25m01s
+[3/29] 20:57:32 run 1/1: CART ./tree, 36 threads, sorel ...
+    ok: train 19.28 s, peak 351,982 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 3m52s, elapsed 28m53s
+[4/29] 21:01:25 run 1/1: C4.5 ./tree, 8 threads, sorel ...
+    ok: train 85.53 s, peak 357,508 MiB, 379 nodes, depth 10, train acc 81.73% | process 7m48s, elapsed 36m42s
+[5/29] 21:09:14 run 1/1: CART ./tree, 16 threads, sorel ...
+    ok: train 44.29 s, peak 349,214 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 6m12s, elapsed 42m55s
+[6/29] 21:15:27 run 1/1: CART ./tree, 1 thread, sorel ...
+    ok: train 628.9 s, peak 346,272 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 17m17s, elapsed 1h00m
+[7/29] 21:32:45 run 1/1: CART ./tree, 24 threads, sorel ...
+    ok: train 32.83 s, peak 350,648 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 5m57s, elapsed 1h06m
+[8/29] 21:38:43 run 1/1: C4.5 ./tree, 24 threads, sorel ...
+    ok: train 34.85 s, peak 360,194 MiB, 379 nodes, depth 10, train acc 81.73% | process 6m08s, elapsed 1h12m
+[9/29] 21:44:51 run 1/1: C4.5 ./tree, 16 threads, sorel ...
+    ok: train 45.38 s, peak 359,025 MiB, 379 nodes, depth 10, train acc 81.73% | process 5m33s, elapsed 1h17m
+[10/29] 21:50:24 run 1/1: C4.5 ./tree, 12 threads, sorel ...
+    ok: train 61.35 s, peak 358,206 MiB, 379 nodes, depth 10, train acc 81.73% | process 7m13s, elapsed 1h25m
+[11/29] 21:57:38 run 1/1: C4.5 ./tree, 32 threads, sorel ...
+    ok: train 23.27 s, peak 361,320 MiB, 379 nodes, depth 10, train acc 81.73% | process 7m04s, elapsed 1h32m
+[12/29] 22:04:42 run 1/1: C4.5 ./tree, 40 threads, sorel ...
+    ok: train 18.27 s, peak 362,310 MiB, 379 nodes, depth 10, train acc 81.73% | process 5m03s, elapsed 1h37m
+[13/29] 22:09:46 run 1/1: CART ./tree, 12 threads, sorel ...
+    ok: train 58.64 s, peak 348,499 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 7m36s, elapsed 1h44m
+[14/29] 22:17:22 run 1/1: CART ./tree, 4 threads, sorel ...
+    ok: train 150.2 s, peak 346,953 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 6m40s, elapsed 1h51m
+[15/29] 22:24:02 run 1/1: C4.5 ./tree, 28 threads, sorel ...
+    ok: train 27.87 s, peak 360,820 MiB, 379 nodes, depth 10, train acc 81.73% | process 3m25s, elapsed 1h54m
+[16/29] 22:27:28 run 1/1: CART ./tree, 20 threads, sorel ...
+    ok: train 36.84 s, peak 349,947 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 3m07s, elapsed 1h58m
+[17/29] 22:30:36 run 1/1: CART ./tree, 40 threads, sorel ...
+    ok: train 17.58 s, peak 352,931 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 3m08s, elapsed 2h01m
+[18/29] 22:33:45 run 1/1: C4.5 ./tree, 20 threads, sorel ...
+    ok: train 38.81 s, peak 359,802 MiB, 379 nodes, depth 10, train acc 81.73% | process 2m22s, elapsed 2h03m
+[19/29] 22:36:08 run 1/1: CART ./tree, 32 threads, sorel ...
+    ok: train 22.67 s, peak 351,789 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 6m53s, elapsed 2h10m
+[20/29] 22:43:01 run 1/1: C4.5 ./tree, 44 threads, sorel ...
+    ok: train 16.6 s, peak 362,950 MiB, 379 nodes, depth 10, train acc 81.73% | process 8m01s, elapsed 2h18m
+[21/29] 22:51:03 run 1/1: C4.5 ./tree, 2 threads, sorel ...
+    ok: train 302.9 s, peak 356,318 MiB, 379 nodes, depth 10, train acc 81.73% | process 12m22s, elapsed 2h30m
+[22/29] 23:03:26 run 1/1: C4.5 ./tree, 4 threads, sorel ...
+    ok: train 155.9 s, peak 356,706 MiB, 379 nodes, depth 10, train acc 81.73% | process 9m30s, elapsed 2h40m
+[23/29] 23:12:56 run 1/1: CART ./tree, 28 threads, sorel ...
+    ok: train 26.48 s, peak 350,994 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 2m21s, elapsed 2h42m
+[24/29] 23:15:18 run 1/1: CART ./tree, 2 threads, sorel ...
+    ok: train 293.8 s, peak 346,563 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 6m57s, elapsed 2h49m
+[25/29] 23:22:15 run 1/1: CART ./tree, 48 threads, sorel ...
+    ok: train 15.19 s, peak 353,710 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 7m15s, elapsed 2h56m
+[26/29] 23:29:31 run 1/1: C4.5 ./tree, 36 threads, sorel ...
+    ok: train 20.39 s, peak 361,727 MiB, 379 nodes, depth 10, train acc 81.73% | process 7m25s, elapsed 3h04m
+[27/29] 23:36:56 run 1/1: CART ./tree, 44 threads, sorel ...
+    ok: train 16.2 s, peak 353,012 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 6m12s, elapsed 3h10m
+[28/29] 23:43:08 run 1/1: C4.5 ./tree, 48 threads, sorel ...
+    ok: train 15.55 s, peak 363,107 MiB, 379 nodes, depth 10, train acc 81.73% | process 5m57s, elapsed 3h16m, about 0m00s left
+runtime footprint of each tool (200-row _baseline dataset):
+[29/29] 23:49:06 footprint: CART ./tree, 1 thread, _baseline ...
+    ok: train 0.0005 s, peak 6 MiB, 53 nodes, depth 7 | process 0m00s, elapsed 3h16m, about 0m00s left
+results: /home/bmircevski/dt-final/bench/cluster-cpu-scaling/cpu-epyc-sorel/parts/p5/results.jsonl
+
+=== 23:49:07  3/3 tables and CSV files
+done 2026-11-30 23:49:07
+
+##### part p6 (epyc2)
+log: bench/cluster-cpu-scaling/cpu-epyc-sorel/parts/p6/run.log, job 246 on epyc2, started 2026-11-30 20:56:19
+
+=== 20:56:19  1/3 machine check
+CPUs allocated: 48 (0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47), SLURM_JOB_CPUS_PER_NODE=48
+CPU governor: performance 
+load average: 47.98 44.40 34.95
+free memory per NUMA node: node 0 211 GiB, node 1 225 GiB
+CPU order (the threads take them from the first): CPU, NUMA node, socket, core
+0:0/0/0 1:0/0/1 2:0/0/2 3:0/0/3 4:0/0/4 5:0/0/5 6:0/0/6 7:0/0/7 8:0/0/8 9:0/0/9 10:0/0/10 11:0/0/11 12:0/0/12 13:0/0/13 14:0/0/14 15:0/0/15 16:0/0/16 17:0/0/17 18:0/0/18 19:0/0/19 20:0/0/20 21:0/0/21 22:0/0/22 23:0/0/23 24:1/1/24 25:1/1/25 26:1/1/26 27:1/1/27 28:1/1/28 29:1/1/29 30:1/1/30 31:1/1/31 32:1/1/32 33:1/1/33 34:1/1/34 35:1/1/35 36:1/1/36 37:1/1/37 38:1/1/38 39:1/1/39 40:1/1/40 41:1/1/41 42:1/1/42 43:1/1/43 44:1/1/44 45:1/1/45 46:1/1/46 47:1/1/47
+code: 81bf6e6c8979 (from submit.sh: hopper has no git)
+runs per case: 1
+
+=== 20:56:19  2/3 benchmark: sorel, cart_depth10,c45_depth10_unpruned, tree, threads 1,2,4,8,12,16,20,24,28,32,36,40,44,48 (of 48), 1 run(s) per case
+28 cases, 29 processes:
+  sorel | cart_depth10 | tree | 1
+  sorel | cart_depth10 | tree | 2
+  sorel | cart_depth10 | tree | 4
+  sorel | cart_depth10 | tree | 8
+  sorel | cart_depth10 | tree | 12
+  sorel | cart_depth10 | tree | 16
+  sorel | cart_depth10 | tree | 20
+  sorel | cart_depth10 | tree | 24
+  sorel | cart_depth10 | tree | 28
+  sorel | cart_depth10 | tree | 32
+  sorel | cart_depth10 | tree | 36
+  sorel | cart_depth10 | tree | 40
+  sorel | cart_depth10 | tree | 44
+  sorel | cart_depth10 | tree | 48
+  sorel | c45_depth10_unpruned | tree | 1
+  sorel | c45_depth10_unpruned | tree | 2
+  sorel | c45_depth10_unpruned | tree | 4
+  sorel | c45_depth10_unpruned | tree | 8
+  sorel | c45_depth10_unpruned | tree | 12
+  sorel | c45_depth10_unpruned | tree | 16
+  sorel | c45_depth10_unpruned | tree | 20
+  sorel | c45_depth10_unpruned | tree | 24
+  sorel | c45_depth10_unpruned | tree | 28
+  sorel | c45_depth10_unpruned | tree | 32
+  sorel | c45_depth10_unpruned | tree | 36
+  sorel | c45_depth10_unpruned | tree | 40
+  sorel | c45_depth10_unpruned | tree | 44
+  sorel | c45_depth10_unpruned | tree | 48
+checking the data (SHA-256 of every file, every CSV row against the binary files):
+  _baseline: identical in every format (0 s)
+  sorel: identical in every format (0 s)
+every CPU busy for 10 s before the first run (untimed)
+28 cases x 1 run(s), then 1 footprint run(s) x 1: 29 processes. Time left is shown once every case has run once.
+[1/29] 20:56:30 run 1/1: CART ./tree, 8 threads, sorel ...
+    ok: train 83.89 s, peak 347,763 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 3m41s, elapsed 3m51s
+[2/29] 21:00:11 run 1/1: C4.5 ./tree, 1 thread, sorel ...
+    ok: train 617.6 s, peak 362,448 MiB, 379 nodes, depth 10, train acc 81.73% | process 17m15s, elapsed 21m07s
+[3/29] 21:17:27 run 1/1: CART ./tree, 36 threads, sorel ...
+    ok: train 20.18 s, peak 352,055 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 7m15s, elapsed 28m23s
+[4/29] 21:24:43 run 1/1: C4.5 ./tree, 8 threads, sorel ...
+    ok: train 85.04 s, peak 357,473 MiB, 379 nodes, depth 10, train acc 81.73% | process 6m34s, elapsed 34m57s
+[5/29] 21:31:17 run 1/1: CART ./tree, 16 threads, sorel ...
+    ok: train 42.65 s, peak 349,329 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 5m23s, elapsed 40m20s
+[6/29] 21:36:41 run 1/1: CART ./tree, 1 thread, sorel ...
+    ok: train 628.4 s, peak 346,272 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 16m48s, elapsed 57m09s
+[7/29] 21:53:29 run 1/1: CART ./tree, 24 threads, sorel ...
+    ok: train 31.88 s, peak 350,754 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 7m15s, elapsed 1h04m
+[8/29] 22:00:44 run 1/1: C4.5 ./tree, 24 threads, sorel ...
+    ok: train 33.72 s, peak 360,191 MiB, 379 nodes, depth 10, train acc 81.73% | process 7m16s, elapsed 1h11m
+[9/29] 22:08:01 run 1/1: C4.5 ./tree, 16 threads, sorel ...
+    ok: train 44.57 s, peak 359,121 MiB, 379 nodes, depth 10, train acc 81.73% | process 6m34s, elapsed 1h18m
+[10/29] 22:14:35 run 1/1: C4.5 ./tree, 12 threads, sorel ...
+    ok: train 59.83 s, peak 358,124 MiB, 379 nodes, depth 10, train acc 81.73% | process 6m03s, elapsed 1h24m
+[11/29] 22:20:38 run 1/1: C4.5 ./tree, 32 threads, sorel ...
+    ok: train 22.88 s, peak 361,201 MiB, 379 nodes, depth 10, train acc 81.73% | process 2m47s, elapsed 1h27m
+[12/29] 22:23:25 run 1/1: C4.5 ./tree, 40 threads, sorel ...
+    ok: train 17.77 s, peak 362,368 MiB, 379 nodes, depth 10, train acc 81.73% | process 2m58s, elapsed 1h30m
+[13/29] 22:26:24 run 1/1: CART ./tree, 12 threads, sorel ...
+    ok: train 57 s, peak 348,521 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 3m45s, elapsed 1h33m
+[14/29] 22:30:10 run 1/1: CART ./tree, 4 threads, sorel ...
+    ok: train 149.3 s, peak 346,953 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 5m25s, elapsed 1h39m
+[15/29] 22:35:35 run 1/1: C4.5 ./tree, 28 threads, sorel ...
+    ok: train 26.62 s, peak 360,919 MiB, 379 nodes, depth 10, train acc 81.73% | process 6m59s, elapsed 1h46m
+[16/29] 22:42:35 run 1/1: CART ./tree, 20 threads, sorel ...
+    ok: train 35.94 s, peak 349,829 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 7m49s, elapsed 1h54m
+[17/29] 22:50:24 run 1/1: CART ./tree, 40 threads, sorel ...
+    ok: train 17.9 s, peak 352,589 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 7m13s, elapsed 2h01m
+[18/29] 22:57:38 run 1/1: C4.5 ./tree, 20 threads, sorel ...
+    ok: train 37.82 s, peak 359,565 MiB, 379 nodes, depth 10, train acc 81.73% | process 5m06s, elapsed 2h06m
+[19/29] 23:02:44 run 1/1: CART ./tree, 32 threads, sorel ...
+    ok: train 22.4 s, peak 351,877 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 5m13s, elapsed 2h11m
+[20/29] 23:07:58 run 1/1: C4.5 ./tree, 44 threads, sorel ...
+    ok: train 16.42 s, peak 362,973 MiB, 379 nodes, depth 10, train acc 81.73% | process 3m34s, elapsed 2h15m
+[21/29] 23:11:33 run 1/1: C4.5 ./tree, 2 threads, sorel ...
+    ok: train 302.4 s, peak 356,314 MiB, 379 nodes, depth 10, train acc 81.73% | process 7m05s, elapsed 2h22m
+[22/29] 23:18:39 run 1/1: C4.5 ./tree, 4 threads, sorel ...
+    ok: train 154.8 s, peak 356,705 MiB, 379 nodes, depth 10, train acc 81.73% | process 8m45s, elapsed 2h31m
+[23/29] 23:27:24 run 1/1: CART ./tree, 28 threads, sorel ...
+    ok: train 25.7 s, peak 351,203 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 7m30s, elapsed 2h38m
+[24/29] 23:34:55 run 1/1: CART ./tree, 2 threads, sorel ...
+    ok: train 292.5 s, peak 346,559 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 11m42s, elapsed 2h50m
+[25/29] 23:46:37 run 1/1: CART ./tree, 48 threads, sorel ...
+    ok: train 15.09 s, peak 353,266 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 6m29s, elapsed 2h56m
+[26/29] 23:53:06 run 1/1: C4.5 ./tree, 36 threads, sorel ...
+    ok: train 19.93 s, peak 361,732 MiB, 379 nodes, depth 10, train acc 81.73% | process 3m22s, elapsed 3h00m
+[27/29] 23:56:29 run 1/1: CART ./tree, 44 threads, sorel ...
+    ok: train 15.78 s, peak 353,093 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 2m16s, elapsed 3h02m
+[28/29] 23:58:45 run 1/1: C4.5 ./tree, 48 threads, sorel ...
+    ok: train 15.54 s, peak 363,532 MiB, 379 nodes, depth 10, train acc 81.73% | process 5m49s, elapsed 3h08m, about 0m00s left
+runtime footprint of each tool (200-row _baseline dataset):
+[29/29] 00:04:35 footprint: CART ./tree, 1 thread, _baseline ...
+    ok: train 0.0005 s, peak 6 MiB, 53 nodes, depth 7 | process 0m00s, elapsed 3h08m, about 0m00s left
+results: /home/bmircevski/dt-final/bench/cluster-cpu-scaling/cpu-epyc-sorel/parts/p6/results.jsonl
+
+=== 00:04:35  3/3 tables and CSV files
+done 2026-12-01 00:04:35
+
+##### part p7 (epyc1)
+log: bench/cluster-cpu-scaling/cpu-epyc-sorel/parts/p7/run.log, job 253 on epyc1, started 2026-12-01 01:34:19
+
+=== 01:34:19  1/3 machine check
+CPUs allocated: 48 (0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47), SLURM_JOB_CPUS_PER_NODE=48
+CPU governor: performance 
+load average: 19.63 5.52 2.53
+free memory per NUMA node: node 0 219 GiB, node 1 251 GiB
+CPU order (the threads take them from the first): CPU, NUMA node, socket, core
+0:0/0/0 1:0/0/1 2:0/0/2 3:0/0/3 4:0/0/4 5:0/0/5 6:0/0/6 7:0/0/7 8:0/0/8 9:0/0/9 10:0/0/10 11:0/0/11 12:0/0/12 13:0/0/13 14:0/0/14 15:0/0/15 16:0/0/16 17:0/0/17 18:0/0/18 19:0/0/19 20:0/0/20 21:0/0/21 22:0/0/22 23:0/0/23 24:1/1/24 25:1/1/25 26:1/1/26 27:1/1/27 28:1/1/28 29:1/1/29 30:1/1/30 31:1/1/31 32:1/1/32 33:1/1/33 34:1/1/34 35:1/1/35 36:1/1/36 37:1/1/37 38:1/1/38 39:1/1/39 40:1/1/40 41:1/1/41 42:1/1/42 43:1/1/43 44:1/1/44 45:1/1/45 46:1/1/46 47:1/1/47
+code: 81bf6e6c8979 (from submit.sh: hopper has no git)
+runs per case: 1
+
+=== 01:34:19  2/3 benchmark: sorel, cart_depth10,c45_depth10_unpruned, tree, threads 1,2,4,8,12,16,20,24,28,32,36,40,44,48 (of 48), 1 run(s) per case
+28 cases, 29 processes:
+  sorel | cart_depth10 | tree | 1
+  sorel | cart_depth10 | tree | 2
+  sorel | cart_depth10 | tree | 4
+  sorel | cart_depth10 | tree | 8
+  sorel | cart_depth10 | tree | 12
+  sorel | cart_depth10 | tree | 16
+  sorel | cart_depth10 | tree | 20
+  sorel | cart_depth10 | tree | 24
+  sorel | cart_depth10 | tree | 28
+  sorel | cart_depth10 | tree | 32
+  sorel | cart_depth10 | tree | 36
+  sorel | cart_depth10 | tree | 40
+  sorel | cart_depth10 | tree | 44
+  sorel | cart_depth10 | tree | 48
+  sorel | c45_depth10_unpruned | tree | 1
+  sorel | c45_depth10_unpruned | tree | 2
+  sorel | c45_depth10_unpruned | tree | 4
+  sorel | c45_depth10_unpruned | tree | 8
+  sorel | c45_depth10_unpruned | tree | 12
+  sorel | c45_depth10_unpruned | tree | 16
+  sorel | c45_depth10_unpruned | tree | 20
+  sorel | c45_depth10_unpruned | tree | 24
+  sorel | c45_depth10_unpruned | tree | 28
+  sorel | c45_depth10_unpruned | tree | 32
+  sorel | c45_depth10_unpruned | tree | 36
+  sorel | c45_depth10_unpruned | tree | 40
+  sorel | c45_depth10_unpruned | tree | 44
+  sorel | c45_depth10_unpruned | tree | 48
+checking the data (SHA-256 of every file, every CSV row against the binary files):
+  _baseline: identical in every format (0 s)
+  sorel: identical in every format (0 s)
+every CPU busy for 10 s before the first run (untimed)
+28 cases x 1 run(s), then 1 footprint run(s) x 1: 29 processes. Time left is shown once every case has run once.
+[1/29] 01:34:31 run 1/1: CART ./tree, 8 threads, sorel ...
+    ok: train 87.55 s, peak 347,770 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 8m43s, elapsed 8m53s
+[2/29] 01:43:15 run 1/1: C4.5 ./tree, 1 thread, sorel ...
+    ok: train 657 s, peak 362,448 MiB, 379 nodes, depth 10, train acc 81.73% | process 20m00s, elapsed 28m54s
+[3/29] 02:03:15 run 1/1: CART ./tree, 36 threads, sorel ...
+    ok: train 20.21 s, peak 351,977 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 6m12s, elapsed 35m07s
+[4/29] 02:09:28 run 1/1: C4.5 ./tree, 8 threads, sorel ...
+    ok: train 89.22 s, peak 357,497 MiB, 379 nodes, depth 10, train acc 81.73% | process 7m04s, elapsed 42m12s
+[5/29] 02:16:33 run 1/1: CART ./tree, 16 threads, sorel ...
+    ok: train 46.5 s, peak 349,268 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 7m42s, elapsed 49m55s
+[6/29] 02:24:16 run 1/1: CART ./tree, 1 thread, sorel ...
+    ok: train 658.7 s, peak 346,272 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 19m42s, elapsed 1h09m
+[7/29] 02:43:59 run 1/1: CART ./tree, 24 threads, sorel ...
+    ok: train 34.91 s, peak 350,375 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 3m33s, elapsed 1h13m
+[8/29] 02:47:33 run 1/1: C4.5 ./tree, 24 threads, sorel ...
+    ok: train 36.94 s, peak 360,071 MiB, 379 nodes, depth 10, train acc 81.73% | process 3m55s, elapsed 1h17m
+[9/29] 02:51:28 run 1/1: C4.5 ./tree, 16 threads, sorel ...
+    ok: train 48.47 s, peak 359,032 MiB, 379 nodes, depth 10, train acc 81.73% | process 4m08s, elapsed 1h21m
+[10/29] 02:55:37 run 1/1: C4.5 ./tree, 12 threads, sorel ...
+    ok: train 65.02 s, peak 358,281 MiB, 379 nodes, depth 10, train acc 81.73% | process 4m30s, elapsed 1h25m
+[11/29] 03:00:07 run 1/1: C4.5 ./tree, 32 threads, sorel ...
+    ok: train 24.55 s, peak 361,308 MiB, 379 nodes, depth 10, train acc 81.73% | process 7m14s, elapsed 1h33m
+[12/29] 03:07:22 run 1/1: C4.5 ./tree, 40 threads, sorel ...
+    ok: train 17.91 s, peak 362,373 MiB, 379 nodes, depth 10, train acc 81.73% | process 5m48s, elapsed 1h38m
+[13/29] 03:13:10 run 1/1: CART ./tree, 12 threads, sorel ...
+    ok: train 61.77 s, peak 348,373 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 6m03s, elapsed 1h44m
+[14/29] 03:19:14 run 1/1: CART ./tree, 4 threads, sorel ...
+    ok: train 161.1 s, peak 346,953 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 6m05s, elapsed 1h50m
+[15/29] 03:25:20 run 1/1: C4.5 ./tree, 28 threads, sorel ...
+    ok: train 28.7 s, peak 360,979 MiB, 379 nodes, depth 10, train acc 81.73% | process 2m47s, elapsed 1h53m
+[16/29] 03:28:07 run 1/1: CART ./tree, 20 threads, sorel ...
+    ok: train 36.71 s, peak 349,943 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 2m17s, elapsed 1h56m
+[17/29] 03:30:24 run 1/1: CART ./tree, 40 threads, sorel ...
+    ok: train 17.3 s, peak 352,486 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 1m57s, elapsed 1h58m
+[18/29] 03:32:22 run 1/1: C4.5 ./tree, 20 threads, sorel ...
+    ok: train 38.62 s, peak 359,486 MiB, 379 nodes, depth 10, train acc 81.73% | process 2m19s, elapsed 2h00m
+[19/29] 03:34:41 run 1/1: CART ./tree, 32 threads, sorel ...
+    ok: train 22.47 s, peak 351,508 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 5m55s, elapsed 2h06m
+[20/29] 03:40:37 run 1/1: C4.5 ./tree, 44 threads, sorel ...
+    ok: train 16.43 s, peak 363,159 MiB, 379 nodes, depth 10, train acc 81.73% | process 6m35s, elapsed 2h12m
+[21/29] 03:47:13 run 1/1: C4.5 ./tree, 2 threads, sorel ...
+    ok: train 301.5 s, peak 356,313 MiB, 379 nodes, depth 10, train acc 81.73% | process 10m23s, elapsed 2h23m
+[22/29] 03:57:36 run 1/1: C4.5 ./tree, 4 threads, sorel ...
+    ok: train 156.7 s, peak 356,706 MiB, 379 nodes, depth 10, train acc 81.73% | process 7m45s, elapsed 2h31m
+[23/29] 04:05:22 run 1/1: CART ./tree, 28 threads, sorel ...
+    ok: train 26.18 s, peak 351,328 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 2m06s, elapsed 2h33m
+[24/29] 04:07:29 run 1/1: CART ./tree, 2 threads, sorel ...
+    ok: train 294.3 s, peak 346,563 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 7m05s, elapsed 2h40m
+[25/29] 04:14:35 run 1/1: CART ./tree, 48 threads, sorel ...
+    ok: train 15.2 s, peak 353,856 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 5m32s, elapsed 2h45m
+[26/29] 04:20:07 run 1/1: C4.5 ./tree, 36 threads, sorel ...
+    ok: train 20.31 s, peak 362,120 MiB, 379 nodes, depth 10, train acc 81.73% | process 5m38s, elapsed 2h51m
+[27/29] 04:25:46 run 1/1: CART ./tree, 44 threads, sorel ...
+    ok: train 16.1 s, peak 353,492 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 5m46s, elapsed 2h57m
+[28/29] 04:31:32 run 1/1: C4.5 ./tree, 48 threads, sorel ...
+    ok: train 15.55 s, peak 363,775 MiB, 379 nodes, depth 10, train acc 81.73% | process 5m40s, elapsed 3h02m, about 0m00s left
+runtime footprint of each tool (200-row _baseline dataset):
+[29/29] 04:37:12 footprint: CART ./tree, 1 thread, _baseline ...
+    ok: train 0.0005 s, peak 6 MiB, 53 nodes, depth 7 | process 0m00s, elapsed 3h02m, about 0m00s left
+results: /home/bmircevski/dt-final/bench/cluster-cpu-scaling/cpu-epyc-sorel/parts/p7/results.jsonl
+
+=== 04:37:13  3/3 tables and CSV files
+done 2026-12-01 04:37:13
+
+##### part p8 (epyc2)
+log: bench/cluster-cpu-scaling/cpu-epyc-sorel/parts/p8/run.log, job 257 on epyc2, started 2026-12-01 00:05:06
+
+=== 00:05:06  1/3 machine check
+CPUs allocated: 48 (0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47), SLURM_JOB_CPUS_PER_NODE=48
+CPU governor: performance 
+load average: 48.00 45.51 34.84
+free memory per NUMA node: node 0 213 GiB, node 1 225 GiB
+CPU order (the threads take them from the first): CPU, NUMA node, socket, core
+0:0/0/0 1:0/0/1 2:0/0/2 3:0/0/3 4:0/0/4 5:0/0/5 6:0/0/6 7:0/0/7 8:0/0/8 9:0/0/9 10:0/0/10 11:0/0/11 12:0/0/12 13:0/0/13 14:0/0/14 15:0/0/15 16:0/0/16 17:0/0/17 18:0/0/18 19:0/0/19 20:0/0/20 21:0/0/21 22:0/0/22 23:0/0/23 24:1/1/24 25:1/1/25 26:1/1/26 27:1/1/27 28:1/1/28 29:1/1/29 30:1/1/30 31:1/1/31 32:1/1/32 33:1/1/33 34:1/1/34 35:1/1/35 36:1/1/36 37:1/1/37 38:1/1/38 39:1/1/39 40:1/1/40 41:1/1/41 42:1/1/42 43:1/1/43 44:1/1/44 45:1/1/45 46:1/1/46 47:1/1/47
+code: 81bf6e6c8979 (from submit.sh: hopper has no git)
+runs per case: 1
+
+=== 00:05:06  2/3 benchmark: sorel, cart_depth10,c45_depth10_unpruned, tree, threads 1,2,4,8,12,16,20,24,28,32,36,40,44,48 (of 48), 1 run(s) per case
+28 cases, 29 processes:
+  sorel | cart_depth10 | tree | 1
+  sorel | cart_depth10 | tree | 2
+  sorel | cart_depth10 | tree | 4
+  sorel | cart_depth10 | tree | 8
+  sorel | cart_depth10 | tree | 12
+  sorel | cart_depth10 | tree | 16
+  sorel | cart_depth10 | tree | 20
+  sorel | cart_depth10 | tree | 24
+  sorel | cart_depth10 | tree | 28
+  sorel | cart_depth10 | tree | 32
+  sorel | cart_depth10 | tree | 36
+  sorel | cart_depth10 | tree | 40
+  sorel | cart_depth10 | tree | 44
+  sorel | cart_depth10 | tree | 48
+  sorel | c45_depth10_unpruned | tree | 1
+  sorel | c45_depth10_unpruned | tree | 2
+  sorel | c45_depth10_unpruned | tree | 4
+  sorel | c45_depth10_unpruned | tree | 8
+  sorel | c45_depth10_unpruned | tree | 12
+  sorel | c45_depth10_unpruned | tree | 16
+  sorel | c45_depth10_unpruned | tree | 20
+  sorel | c45_depth10_unpruned | tree | 24
+  sorel | c45_depth10_unpruned | tree | 28
+  sorel | c45_depth10_unpruned | tree | 32
+  sorel | c45_depth10_unpruned | tree | 36
+  sorel | c45_depth10_unpruned | tree | 40
+  sorel | c45_depth10_unpruned | tree | 44
+  sorel | c45_depth10_unpruned | tree | 48
+checking the data (SHA-256 of every file, every CSV row against the binary files):
+  _baseline: identical in every format (0 s)
+  sorel: identical in every format (0 s)
+every CPU busy for 10 s before the first run (untimed)
+28 cases x 1 run(s), then 1 footprint run(s) x 1: 29 processes. Time left is shown once every case has run once.
+[1/29] 00:05:17 run 1/1: CART ./tree, 8 threads, sorel ...
+    ok: train 80.57 s, peak 347,751 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 4m21s, elapsed 4m31s
+[2/29] 00:09:39 run 1/1: C4.5 ./tree, 1 thread, sorel ...
+    ok: train 617.5 s, peak 362,448 MiB, 379 nodes, depth 10, train acc 81.73% | process 14m58s, elapsed 19m30s
+[3/29] 00:24:37 run 1/1: CART ./tree, 36 threads, sorel ...
+    ok: train 19.43 s, peak 351,984 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 2m51s, elapsed 22m21s
+[4/29] 00:27:29 run 1/1: C4.5 ./tree, 8 threads, sorel ...
+    ok: train 84.08 s, peak 357,494 MiB, 379 nodes, depth 10, train acc 81.73% | process 6m25s, elapsed 28m47s
+[5/29] 00:33:54 run 1/1: CART ./tree, 16 threads, sorel ...
+    ok: train 42.67 s, peak 349,264 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 2m23s, elapsed 31m10s
+[6/29] 00:36:18 run 1/1: CART ./tree, 1 thread, sorel ...
+    ok: train 627.7 s, peak 346,272 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 12m29s, elapsed 43m39s
+[7/29] 00:48:47 run 1/1: CART ./tree, 24 threads, sorel ...
+    ok: train 31.96 s, peak 350,279 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 2m21s, elapsed 46m01s
+[8/29] 00:51:09 run 1/1: C4.5 ./tree, 24 threads, sorel ...
+    ok: train 33.96 s, peak 360,378 MiB, 379 nodes, depth 10, train acc 81.73% | process 6m32s, elapsed 52m33s
+[9/29] 00:57:41 run 1/1: C4.5 ./tree, 16 threads, sorel ...
+    ok: train 44.53 s, peak 358,928 MiB, 379 nodes, depth 10, train acc 81.73% | process 6m46s, elapsed 59m20s
+[10/29] 01:04:28 run 1/1: C4.5 ./tree, 12 threads, sorel ...
+    ok: train 59.77 s, peak 358,204 MiB, 379 nodes, depth 10, train acc 81.73% | process 6m58s, elapsed 1h06m
+[11/29] 01:11:27 run 1/1: C4.5 ./tree, 32 threads, sorel ...
+    ok: train 22.54 s, peak 361,476 MiB, 379 nodes, depth 10, train acc 81.73% | process 3m55s, elapsed 1h10m
+[12/29] 01:15:22 run 1/1: C4.5 ./tree, 40 threads, sorel ...
+    ok: train 17.63 s, peak 362,313 MiB, 379 nodes, depth 10, train acc 81.73% | process 3m09s, elapsed 1h13m
+[13/29] 01:18:31 run 1/1: CART ./tree, 12 threads, sorel ...
+    ok: train 57.1 s, peak 348,558 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 2m38s, elapsed 1h16m
+[14/29] 01:21:10 run 1/1: CART ./tree, 4 threads, sorel ...
+    ok: train 149.5 s, peak 346,953 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 5m33s, elapsed 1h21m
+[15/29] 01:26:43 run 1/1: C4.5 ./tree, 28 threads, sorel ...
+    ok: train 26.98 s, peak 360,807 MiB, 379 nodes, depth 10, train acc 81.73% | process 6m15s, elapsed 1h27m
+[16/29] 01:32:59 run 1/1: CART ./tree, 20 threads, sorel ...
+    ok: train 35.82 s, peak 349,932 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 7m27s, elapsed 1h35m
+[17/29] 01:40:26 run 1/1: CART ./tree, 40 threads, sorel ...
+    ok: train 17.48 s, peak 352,888 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 7m23s, elapsed 1h42m
+[18/29] 01:47:50 run 1/1: C4.5 ./tree, 20 threads, sorel ...
+    ok: train 37.75 s, peak 359,790 MiB, 379 nodes, depth 10, train acc 81.73% | process 5m55s, elapsed 1h48m
+[19/29] 01:53:46 run 1/1: CART ./tree, 32 threads, sorel ...
+    ok: train 21.88 s, peak 351,616 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 4m59s, elapsed 1h53m
+[20/29] 01:58:46 run 1/1: C4.5 ./tree, 44 threads, sorel ...
+    ok: train 16.29 s, peak 362,861 MiB, 379 nodes, depth 10, train acc 81.73% | process 3m54s, elapsed 1h57m
+[21/29] 02:02:40 run 1/1: C4.5 ./tree, 2 threads, sorel ...
+    ok: train 302.1 s, peak 356,314 MiB, 379 nodes, depth 10, train acc 81.73% | process 8m59s, elapsed 2h06m
+[22/29] 02:11:39 run 1/1: C4.5 ./tree, 4 threads, sorel ...
+    ok: train 155 s, peak 356,705 MiB, 379 nodes, depth 10, train acc 81.73% | process 8m25s, elapsed 2h14m
+[23/29] 02:20:05 run 1/1: CART ./tree, 28 threads, sorel ...
+    ok: train 26.01 s, peak 351,026 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 6m47s, elapsed 2h21m
+[24/29] 02:26:53 run 1/1: CART ./tree, 2 threads, sorel ...
+    ok: train 293.4 s, peak 346,560 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 12m14s, elapsed 2h34m
+[25/29] 02:39:08 run 1/1: CART ./tree, 48 threads, sorel ...
+    ok: train 14.89 s, peak 353,583 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 3m12s, elapsed 2h37m
+[26/29] 02:42:20 run 1/1: C4.5 ./tree, 36 threads, sorel ...
+    ok: train 19.86 s, peak 361,793 MiB, 379 nodes, depth 10, train acc 81.73% | process 1m59s, elapsed 2h39m
+[27/29] 02:44:20 run 1/1: CART ./tree, 44 threads, sorel ...
+    ok: train 15.97 s, peak 353,119 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 3m13s, elapsed 2h42m
+[28/29] 02:47:33 run 1/1: C4.5 ./tree, 48 threads, sorel ...
+    ok: train 15.42 s, peak 363,534 MiB, 379 nodes, depth 10, train acc 81.73% | process 3m32s, elapsed 2h45m, about 0m00s left
+runtime footprint of each tool (200-row _baseline dataset):
+[29/29] 02:51:06 footprint: CART ./tree, 1 thread, _baseline ...
+    ok: train 0.0005 s, peak 6 MiB, 53 nodes, depth 7 | process 0m00s, elapsed 2h45m, about 0m00s left
+results: /home/bmircevski/dt-final/bench/cluster-cpu-scaling/cpu-epyc-sorel/parts/p8/results.jsonl
+
+=== 02:51:06  3/3 tables and CSV files
+done 2026-12-01 02:51:06
+
+##### part p9 (epyc1)
+log: bench/cluster-cpu-scaling/cpu-epyc-sorel/parts/p9/run.log, job 261 on epyc1, started 2026-12-01 04:37:44
+
+=== 04:37:44  1/3 machine check
+CPUs allocated: 48 (0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47), SLURM_JOB_CPUS_PER_NODE=48
+CPU governor: performance 
+load average: 45.69 45.42 36.69
+free memory per NUMA node: node 0 220 GiB, node 1 251 GiB
+CPU order (the threads take them from the first): CPU, NUMA node, socket, core
+0:0/0/0 1:0/0/1 2:0/0/2 3:0/0/3 4:0/0/4 5:0/0/5 6:0/0/6 7:0/0/7 8:0/0/8 9:0/0/9 10:0/0/10 11:0/0/11 12:0/0/12 13:0/0/13 14:0/0/14 15:0/0/15 16:0/0/16 17:0/0/17 18:0/0/18 19:0/0/19 20:0/0/20 21:0/0/21 22:0/0/22 23:0/0/23 24:1/1/24 25:1/1/25 26:1/1/26 27:1/1/27 28:1/1/28 29:1/1/29 30:1/1/30 31:1/1/31 32:1/1/32 33:1/1/33 34:1/1/34 35:1/1/35 36:1/1/36 37:1/1/37 38:1/1/38 39:1/1/39 40:1/1/40 41:1/1/41 42:1/1/42 43:1/1/43 44:1/1/44 45:1/1/45 46:1/1/46 47:1/1/47
+code: 81bf6e6c8979 (from submit.sh: hopper has no git)
+runs per case: 1
+
+=== 04:37:44  2/3 benchmark: sorel, cart_depth10,c45_depth10_unpruned, tree, threads 1,2,4,8,12,16,20,24,28,32,36,40,44,48 (of 48), 1 run(s) per case
+28 cases, 29 processes:
+  sorel | cart_depth10 | tree | 1
+  sorel | cart_depth10 | tree | 2
+  sorel | cart_depth10 | tree | 4
+  sorel | cart_depth10 | tree | 8
+  sorel | cart_depth10 | tree | 12
+  sorel | cart_depth10 | tree | 16
+  sorel | cart_depth10 | tree | 20
+  sorel | cart_depth10 | tree | 24
+  sorel | cart_depth10 | tree | 28
+  sorel | cart_depth10 | tree | 32
+  sorel | cart_depth10 | tree | 36
+  sorel | cart_depth10 | tree | 40
+  sorel | cart_depth10 | tree | 44
+  sorel | cart_depth10 | tree | 48
+  sorel | c45_depth10_unpruned | tree | 1
+  sorel | c45_depth10_unpruned | tree | 2
+  sorel | c45_depth10_unpruned | tree | 4
+  sorel | c45_depth10_unpruned | tree | 8
+  sorel | c45_depth10_unpruned | tree | 12
+  sorel | c45_depth10_unpruned | tree | 16
+  sorel | c45_depth10_unpruned | tree | 20
+  sorel | c45_depth10_unpruned | tree | 24
+  sorel | c45_depth10_unpruned | tree | 28
+  sorel | c45_depth10_unpruned | tree | 32
+  sorel | c45_depth10_unpruned | tree | 36
+  sorel | c45_depth10_unpruned | tree | 40
+  sorel | c45_depth10_unpruned | tree | 44
+  sorel | c45_depth10_unpruned | tree | 48
+checking the data (SHA-256 of every file, every CSV row against the binary files):
+  _baseline: identical in every format (0 s)
+  sorel: identical in every format (0 s)
+every CPU busy for 10 s before the first run (untimed)
+28 cases x 1 run(s), then 1 footprint run(s) x 1: 29 processes. Time left is shown once every case has run once.
+[1/29] 04:37:55 run 1/1: CART ./tree, 8 threads, sorel ...
+    ok: train 82.05 s, peak 347,750 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 6m46s, elapsed 6m56s
+[2/29] 04:44:41 run 1/1: C4.5 ./tree, 1 thread, sorel ...
+    ok: train 623.8 s, peak 362,448 MiB, 379 nodes, depth 10, train acc 81.73% | process 13m27s, elapsed 20m23s
+[3/29] 04:58:09 run 1/1: CART ./tree, 36 threads, sorel ...
+    ok: train 19.98 s, peak 352,174 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 3m26s, elapsed 23m49s
+[4/29] 05:01:35 run 1/1: C4.5 ./tree, 8 threads, sorel ...
+    ok: train 85.01 s, peak 357,524 MiB, 379 nodes, depth 10, train acc 81.73% | process 7m04s, elapsed 30m54s
+[5/29] 05:08:40 run 1/1: CART ./tree, 16 threads, sorel ...
+    ok: train 43.65 s, peak 349,356 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 6m26s, elapsed 37m21s
+[6/29] 05:15:06 run 1/1: CART ./tree, 1 thread, sorel ...
+    ok: train 632 s, peak 346,272 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 16m39s, elapsed 54m00s
+[7/29] 05:31:45 run 1/1: CART ./tree, 24 threads, sorel ...
+    ok: train 31.88 s, peak 350,377 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 3m40s, elapsed 57m40s
+[8/29] 05:35:26 run 1/1: C4.5 ./tree, 24 threads, sorel ...
+    ok: train 33.85 s, peak 360,282 MiB, 379 nodes, depth 10, train acc 81.73% | process 2m14s, elapsed 59m55s
+[9/29] 05:37:40 run 1/1: C4.5 ./tree, 16 threads, sorel ...
+    ok: train 44.32 s, peak 358,910 MiB, 379 nodes, depth 10, train acc 81.73% | process 2m25s, elapsed 1h02m
+[10/29] 05:40:05 run 1/1: C4.5 ./tree, 12 threads, sorel ...
+    ok: train 59.28 s, peak 358,288 MiB, 379 nodes, depth 10, train acc 81.73% | process 4m01s, elapsed 1h06m
+[11/29] 05:44:07 run 1/1: C4.5 ./tree, 32 threads, sorel ...
+    ok: train 23.19 s, peak 361,207 MiB, 379 nodes, depth 10, train acc 81.73% | process 3m19s, elapsed 1h09m
+[12/29] 05:47:26 run 1/1: C4.5 ./tree, 40 threads, sorel ...
+    ok: train 17.65 s, peak 362,332 MiB, 379 nodes, depth 10, train acc 81.73% | process 3m17s, elapsed 1h12m
+[13/29] 05:50:44 run 1/1: CART ./tree, 12 threads, sorel ...
+    ok: train 56.72 s, peak 348,523 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 3m02s, elapsed 1h16m
+[14/29] 05:53:47 run 1/1: CART ./tree, 4 threads, sorel ...
+    ok: train 148.3 s, peak 346,953 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 4m12s, elapsed 1h20m
+[15/29] 05:58:00 run 1/1: C4.5 ./tree, 28 threads, sorel ...
+    ok: train 26.44 s, peak 360,899 MiB, 379 nodes, depth 10, train acc 81.73% | process 2m06s, elapsed 1h22m
+[16/29] 06:00:06 run 1/1: CART ./tree, 20 threads, sorel ...
+    ok: train 35.72 s, peak 349,896 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 2m16s, elapsed 1h24m
+[17/29] 06:02:23 run 1/1: CART ./tree, 40 threads, sorel ...
+    ok: train 17.5 s, peak 352,591 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 1m57s, elapsed 1h26m
+[18/29] 06:04:20 run 1/1: C4.5 ./tree, 20 threads, sorel ...
+    ok: train 37.5 s, peak 359,582 MiB, 379 nodes, depth 10, train acc 81.73% | process 2m17s, elapsed 1h28m
+[19/29] 06:06:38 run 1/1: CART ./tree, 32 threads, sorel ...
+    ok: train 22.43 s, peak 351,731 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 2m02s, elapsed 1h30m
+[20/29] 06:08:41 run 1/1: C4.5 ./tree, 44 threads, sorel ...
+    ok: train 16.37 s, peak 362,946 MiB, 379 nodes, depth 10, train acc 81.73% | process 1m56s, elapsed 1h32m
+[21/29] 06:10:37 run 1/1: C4.5 ./tree, 2 threads, sorel ...
+    ok: train 299.6 s, peak 356,315 MiB, 379 nodes, depth 10, train acc 81.73% | process 6m47s, elapsed 1h39m
+[22/29] 06:17:24 run 1/1: C4.5 ./tree, 4 threads, sorel ...
+    ok: train 153.7 s, peak 356,705 MiB, 379 nodes, depth 10, train acc 81.73% | process 4m18s, elapsed 1h43m
+[23/29] 06:21:42 run 1/1: CART ./tree, 28 threads, sorel ...
+    ok: train 25.61 s, peak 351,293 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 2m06s, elapsed 1h46m
+[24/29] 06:23:48 run 1/1: CART ./tree, 2 threads, sorel ...
+    ok: train 289.9 s, peak 346,559 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 6m38s, elapsed 1h52m
+[25/29] 06:30:27 run 1/1: CART ./tree, 48 threads, sorel ...
+    ok: train 15.11 s, peak 353,415 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 1m54s, elapsed 1h54m
+[26/29] 06:32:22 run 1/1: C4.5 ./tree, 36 threads, sorel ...
+    ok: train 20.25 s, peak 361,841 MiB, 379 nodes, depth 10, train acc 81.73% | process 2m00s, elapsed 1h56m
+[27/29] 06:34:22 run 1/1: CART ./tree, 44 threads, sorel ...
+    ok: train 15.97 s, peak 353,412 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 1m55s, elapsed 1h58m
+[28/29] 06:36:18 run 1/1: C4.5 ./tree, 48 threads, sorel ...
+    ok: train 15.59 s, peak 363,458 MiB, 379 nodes, depth 10, train acc 81.73% | process 1m55s, elapsed 2h00m, about 0m00s left
+runtime footprint of each tool (200-row _baseline dataset):
+[29/29] 06:38:13 footprint: CART ./tree, 1 thread, _baseline ...
+    ok: train 0.0004 s, peak 6 MiB, 53 nodes, depth 7 | process 0m00s, elapsed 2h00m, about 0m00s left
+results: /home/bmircevski/dt-final/bench/cluster-cpu-scaling/cpu-epyc-sorel/parts/p9/results.jsonl
+
+=== 06:38:13  3/3 tables and CSV files
+done 2026-12-01 06:38:13
+
+##### part p10 (epyc2)
+log: bench/cluster-cpu-scaling/cpu-epyc-sorel/parts/p10/run.log, job 262 on epyc2, started 2026-12-01 03:12:49
+
+=== 03:12:49  1/3 machine check
+CPUs allocated: 48 (0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47), SLURM_JOB_CPUS_PER_NODE=48
+CPU governor: performance 
+load average: 30.99 15.97 17.11
+free memory per NUMA node: node 0 212 GiB, node 1 225 GiB
+CPU order (the threads take them from the first): CPU, NUMA node, socket, core
+0:0/0/0 1:0/0/1 2:0/0/2 3:0/0/3 4:0/0/4 5:0/0/5 6:0/0/6 7:0/0/7 8:0/0/8 9:0/0/9 10:0/0/10 11:0/0/11 12:0/0/12 13:0/0/13 14:0/0/14 15:0/0/15 16:0/0/16 17:0/0/17 18:0/0/18 19:0/0/19 20:0/0/20 21:0/0/21 22:0/0/22 23:0/0/23 24:1/1/24 25:1/1/25 26:1/1/26 27:1/1/27 28:1/1/28 29:1/1/29 30:1/1/30 31:1/1/31 32:1/1/32 33:1/1/33 34:1/1/34 35:1/1/35 36:1/1/36 37:1/1/37 38:1/1/38 39:1/1/39 40:1/1/40 41:1/1/41 42:1/1/42 43:1/1/43 44:1/1/44 45:1/1/45 46:1/1/46 47:1/1/47
+code: 81bf6e6c8979 (from submit.sh: hopper has no git)
+runs per case: 1
+
+=== 03:12:49  2/3 benchmark: sorel, cart_depth10,c45_depth10_unpruned, tree, threads 1,2,4,8,12,16,20,24,28,32,36,40,44,48 (of 48), 1 run(s) per case
+28 cases, 29 processes:
+  sorel | cart_depth10 | tree | 1
+  sorel | cart_depth10 | tree | 2
+  sorel | cart_depth10 | tree | 4
+  sorel | cart_depth10 | tree | 8
+  sorel | cart_depth10 | tree | 12
+  sorel | cart_depth10 | tree | 16
+  sorel | cart_depth10 | tree | 20
+  sorel | cart_depth10 | tree | 24
+  sorel | cart_depth10 | tree | 28
+  sorel | cart_depth10 | tree | 32
+  sorel | cart_depth10 | tree | 36
+  sorel | cart_depth10 | tree | 40
+  sorel | cart_depth10 | tree | 44
+  sorel | cart_depth10 | tree | 48
+  sorel | c45_depth10_unpruned | tree | 1
+  sorel | c45_depth10_unpruned | tree | 2
+  sorel | c45_depth10_unpruned | tree | 4
+  sorel | c45_depth10_unpruned | tree | 8
+  sorel | c45_depth10_unpruned | tree | 12
+  sorel | c45_depth10_unpruned | tree | 16
+  sorel | c45_depth10_unpruned | tree | 20
+  sorel | c45_depth10_unpruned | tree | 24
+  sorel | c45_depth10_unpruned | tree | 28
+  sorel | c45_depth10_unpruned | tree | 32
+  sorel | c45_depth10_unpruned | tree | 36
+  sorel | c45_depth10_unpruned | tree | 40
+  sorel | c45_depth10_unpruned | tree | 44
+  sorel | c45_depth10_unpruned | tree | 48
+checking the data (SHA-256 of every file, every CSV row against the binary files):
+  _baseline: identical in every format (0 s)
+  sorel: identical in every format (0 s)
+every CPU busy for 10 s before the first run (untimed)
+28 cases x 1 run(s), then 1 footprint run(s) x 1: 29 processes. Time left is shown once every case has run once.
+[1/29] 03:13:00 run 1/1: CART ./tree, 8 threads, sorel ...
+    ok: train 81.26 s, peak 347,768 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 7m43s, elapsed 7m53s
+[2/29] 03:20:43 run 1/1: C4.5 ./tree, 1 thread, sorel ...
+    ok: train 617 s, peak 362,448 MiB, 379 nodes, depth 10, train acc 81.73% | process 15m50s, elapsed 23m43s
+[3/29] 03:36:33 run 1/1: CART ./tree, 36 threads, sorel ...
+    ok: train 19.02 s, peak 352,111 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 5m56s, elapsed 29m39s
+[4/29] 03:42:30 run 1/1: C4.5 ./tree, 8 threads, sorel ...
+    ok: train 84.04 s, peak 357,503 MiB, 379 nodes, depth 10, train acc 81.73% | process 6m48s, elapsed 36m28s
+[5/29] 03:49:18 run 1/1: CART ./tree, 16 threads, sorel ...
+    ok: train 42.58 s, peak 349,221 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 5m27s, elapsed 41m55s
+[6/29] 03:54:46 run 1/1: CART ./tree, 1 thread, sorel ...
+    ok: train 626.7 s, peak 346,272 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 16m32s, elapsed 58m27s
+[7/29] 04:11:18 run 1/1: CART ./tree, 24 threads, sorel ...
+    ok: train 32.01 s, peak 350,702 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 3m16s, elapsed 1h01m
+[8/29] 04:14:35 run 1/1: C4.5 ./tree, 24 threads, sorel ...
+    ok: train 33.82 s, peak 360,317 MiB, 379 nodes, depth 10, train acc 81.73% | process 6m09s, elapsed 1h07m
+[9/29] 04:20:44 run 1/1: C4.5 ./tree, 16 threads, sorel ...
+    ok: train 44.73 s, peak 358,870 MiB, 379 nodes, depth 10, train acc 81.73% | process 5m49s, elapsed 1h13m
+[10/29] 04:26:34 run 1/1: C4.5 ./tree, 12 threads, sorel ...
+    ok: train 59.58 s, peak 358,235 MiB, 379 nodes, depth 10, train acc 81.73% | process 6m30s, elapsed 1h20m
+[11/29] 04:33:04 run 1/1: C4.5 ./tree, 32 threads, sorel ...
+    ok: train 22.93 s, peak 361,406 MiB, 379 nodes, depth 10, train acc 81.73% | process 4m44s, elapsed 1h24m
+[12/29] 04:37:49 run 1/1: C4.5 ./tree, 40 threads, sorel ...
+    ok: train 17.6 s, peak 362,402 MiB, 379 nodes, depth 10, train acc 81.73% | process 5m46s, elapsed 1h30m
+[13/29] 04:43:36 run 1/1: CART ./tree, 12 threads, sorel ...
+    ok: train 56.92 s, peak 348,479 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 4m10s, elapsed 1h34m
+[14/29] 04:47:46 run 1/1: CART ./tree, 4 threads, sorel ...
+    ok: train 149.3 s, peak 346,953 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 4m13s, elapsed 1h39m
+[15/29] 04:52:00 run 1/1: C4.5 ./tree, 28 threads, sorel ...
+    ok: train 26.65 s, peak 360,951 MiB, 379 nodes, depth 10, train acc 81.73% | process 2m06s, elapsed 1h41m
+[16/29] 04:54:07 run 1/1: CART ./tree, 20 threads, sorel ...
+    ok: train 35.79 s, peak 349,988 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 2m16s, elapsed 1h43m
+[17/29] 04:56:23 run 1/1: CART ./tree, 40 threads, sorel ...
+    ok: train 17.11 s, peak 352,561 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 1m57s, elapsed 1h45m
+[18/29] 04:58:21 run 1/1: C4.5 ./tree, 20 threads, sorel ...
+    ok: train 37.25 s, peak 359,488 MiB, 379 nodes, depth 10, train acc 81.73% | process 3m43s, elapsed 1h49m
+[19/29] 05:02:04 run 1/1: CART ./tree, 32 threads, sorel ...
+    ok: train 22.13 s, peak 351,402 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 6m14s, elapsed 1h55m
+[20/29] 05:08:20 run 1/1: C4.5 ./tree, 44 threads, sorel ...
+    ok: train 16.3 s, peak 362,776 MiB, 379 nodes, depth 10, train acc 81.73% | process 6m10s, elapsed 2h01m
+[21/29] 05:14:30 run 1/1: C4.5 ./tree, 2 threads, sorel ...
+    ok: train 300.5 s, peak 356,315 MiB, 379 nodes, depth 10, train acc 81.73% | process 10m41s, elapsed 2h12m
+[22/29] 05:25:12 run 1/1: C4.5 ./tree, 4 threads, sorel ...
+    ok: train 153.9 s, peak 356,706 MiB, 379 nodes, depth 10, train acc 81.73% | process 4m18s, elapsed 2h16m
+[23/29] 05:29:30 run 1/1: CART ./tree, 28 threads, sorel ...
+    ok: train 25.73 s, peak 350,936 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 2m06s, elapsed 2h18m
+[24/29] 05:31:36 run 1/1: CART ./tree, 2 threads, sorel ...
+    ok: train 292.3 s, peak 346,560 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 8m08s, elapsed 2h26m
+[25/29] 05:39:44 run 1/1: CART ./tree, 48 threads, sorel ...
+    ok: train 14.92 s, peak 353,400 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 3m10s, elapsed 2h30m
+[26/29] 05:42:55 run 1/1: C4.5 ./tree, 36 threads, sorel ...
+    ok: train 20.01 s, peak 361,860 MiB, 379 nodes, depth 10, train acc 81.73% | process 2m34s, elapsed 2h32m
+[27/29] 05:45:30 run 1/1: CART ./tree, 44 threads, sorel ...
+    ok: train 15.71 s, peak 353,194 MiB, 1,767 nodes, depth 10, train acc 91.98% | process 3m07s, elapsed 2h35m
+[28/29] 05:48:38 run 1/1: C4.5 ./tree, 48 threads, sorel ...
+    ok: train 15.44 s, peak 363,366 MiB, 379 nodes, depth 10, train acc 81.73% | process 3m13s, elapsed 2h39m, about 0m00s left
+runtime footprint of each tool (200-row _baseline dataset):
+[29/29] 05:51:51 footprint: CART ./tree, 1 thread, _baseline ...
+    ok: train 0.0005 s, peak 6 MiB, 53 nodes, depth 7 | process 0m00s, elapsed 2h39m, about 0m00s left
+results: /home/bmircevski/dt-final/bench/cluster-cpu-scaling/cpu-epyc-sorel/parts/p10/results.jsonl
+
+=== 05:51:51  3/3 tables and CSV files
+done 2026-12-01 05:51:52

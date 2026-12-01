@@ -82,8 +82,17 @@ def summarise(cases):
     return [p for p in B.PROTOCOLS if p in out], out
 
 
+def hostnames(hosts):
+    """{"dell2", "dell3", "dell4"} -> "dell2,3,4" (every host the panel's runs used)."""
+    hosts = sorted(h for h in hosts if h)
+    stem = hosts[0].rstrip("0123456789") if hosts else ""
+    if all(h.rstrip("0123456789") == stem for h in hosts):
+        return stem + ",".join(h[len(stem):] for h in hosts)
+    return "/".join(hosts)
+
+
 NODES = [("epyc", "epyc1"), ("dell", "dell4")]  # the default host, else machine.json's
-DATASETS = [("higgs", "#2a78d6", "o"), ("mnist8m", "#eb6834", "s")]
+DATASETS = [("higgs", "#2a78d6", "o"), ("mnist8m", "#eb6834", "s"), ("sorel", "#1f9e5a", "^")]
 STYLE = {"cart_depth10": ("CART", "-", True), "c45_depth10_unpruned": ("C4.5", "--", False)}
 FIELDS = ["protocol", "threads", "runs", "time_mean", "time_min", "time_max", "speedup",
           "efficiency", "peak_rss_mean", "nodes", "test_accuracy", "train_accuracy", "same_tree"]
@@ -125,6 +134,11 @@ def runs_note(data):
     return what + (f" ({'; '.join(rest)}: the 2026-11-15 rerun, not yet redone)" if rest else "")
 
 
+def secs(t):
+    """3 significant digits with trailing zeros (7.40 s), but whole seconds from 100 s on (1021 s, not 1.02e+03 s)."""
+    return f"{t:.0f}" if t >= 100 else f"{t:#.3g}"
+
+
 def figure(data, out):
     fig, axes = plt.subplots(1, 2, figsize=(12, 5.6), sharey=True)
     stale = {key: B.rows_out_of_date([r for pts in series.values() for p in pts for r in p["rows"]], machine)
@@ -139,12 +153,14 @@ def figure(data, out):
         ax.axvline(half + 0.5, color=MUTED, linewidth=0.8, linestyle=(0, (1, 3)), zorder=0)
         ax.text(half + 1.5, 1.5, "2nd socket \u2192", fontsize=8.5, color=MUTED, va="bottom")
         machine = None
+        hosts = set()
         ends = []
         lines = []
         for dataset, color, marker in DATASETS:
             if (node, dataset) not in data:
                 continue
             series, machine = data[(node, dataset)]
+            hosts |= {q["host"] for q in machine.get("parts", [])} or {machine.get("host")}
             old = stale[(node, dataset)]
             color = faded(color) if old else color
             one = []
@@ -157,7 +173,7 @@ def figure(data, out):
                 ax.plot(t, sp, linestyle=ls, color=color, linewidth=1.8, marker=marker, markersize=5,
                         markerfacecolor=color if filled else "white", markeredgewidth=1.2, zorder=3)
                 ends.append((sp[-1], t[-1], MUTED if old else color, f"{sp[-1]:.0f}\u00d7 ({100 * points[-1]['efficiency']:.0f}%)"))
-                one.append(f"{algo} {points[0]['time_mean']:.3g} s \u2192 {points[-1]['time_mean']:.3g} s")
+                one.append(f"{algo} {secs(points[0]['time_mean'])} s \u2192 {secs(points[-1]['time_mean'])} s")
             lines.append(("⚠ out of date · " if old else "") + f"{NAMES.get(dataset, dataset)}: " + ", ".join(one))
         # end labels, pushed apart where they would overlap
         placed = []
@@ -175,7 +191,7 @@ def figure(data, out):
             ax.spines[side].set_visible(False)
         ax.tick_params(colors=MUTED, labelsize=8.5)
         cpu = B.hardware(machine)["cpu"] if machine else "?"
-        ax.set_title(f"{(machine or {}).get('host') or host}: {cpu}", loc="left", fontsize=10.5, color=INK, fontweight="bold")
+        ax.set_title(f"{hostnames(hosts) or host}: {cpu}", loc="left", fontsize=10.5, color=INK, fontweight="bold")
         ax.text(0.01, 0.99, "1 thread \u2192 48 threads:\n" + "\n".join(lines), transform=ax.transAxes,
                 fontsize=8, color=INK, va="top", linespacing=1.4,
                 bbox=dict(facecolor="white", edgecolor=GRID, boxstyle="round,pad=0.4"))
@@ -185,7 +201,7 @@ def figure(data, out):
     handles += [Line2D([], [], color=MUTED, linewidth=1.8, linestyle=ls, marker="o", markersize=5,
                        markerfacecolor=MUTED if filled else "white", label=algo)
                 for algo, ls, filled in STYLE.values()]
-    fig.legend(handles=handles, loc="upper right", bbox_to_anchor=(0.99, 0.985), ncol=4, frameon=False,
+    fig.legend(handles=handles, loc="upper right", bbox_to_anchor=(0.99, 0.985), ncol=len(handles), frameon=False,
                fontsize=9.5)
     fig.suptitle("./tree thread scaling: depth \u2264 10, no pruning", x=0.06, y=0.975, ha="left",
                  fontsize=12.5, color=INK, fontweight="bold")
