@@ -1,5 +1,9 @@
-% References for main.tex. Checked against Crossref, CRAN, arXiv and Google
-% Patents on 2026-11-27, except the page ranges of the NIPS and VLDB papers.
+% References for main.tex (splncs04). Checked against Crossref, CRAN, arXiv,
+% Google Patents, NeurIPS proceedings and VLDB on 2026-12-01.
+% Conventions: titles in Title Case (the style sentence-cases them); acronyms
+% and proper nouns braced; proceedings as "Proceedings of the ... (ACRONYM)"
+% without publisher or address; books and edited volumes with publisher and
+% address; DOIs where they exist; preprints/software/patents via howpublished.
 
 @book{breiman1984cart,
   author    = {Breiman, Leo and Friedman, Jerome H. and Olshen, Richard A. and Stone, Charles J.},
@@ -31,11 +35,10 @@
 @inproceedings{mehta1996sliq,
   author    = {Mehta, Manish and Agrawal, Rakesh and Rissanen, Jorma},
   title     = {{SLIQ}: A Fast Scalable Classifier for Data Mining},
-  booktitle = {Advances in Database Technology -- EDBT'96},
+  booktitle = {Proceedings of the 5th International Conference on Extending Database Technology (EDBT)},
   series    = {LNCS},
   volume    = {1057},
   pages     = {18--32},
-  publisher = {Springer},
   year      = {1996},
   doi       = {10.1007/BFb0014141}
 }
@@ -61,7 +64,7 @@
 
 @inproceedings{ruggieri2004yadt,
   author    = {Ruggieri, Salvatore},
-  title     = {{YaDT}: Yet another Decision Tree builder},
+  title     = {{YaDT}: Yet Another Decision Tree Builder},
   booktitle = {Proceedings of the 16th IEEE International Conference on Tools with Artificial Intelligence (ICTAI)},
   pages     = {260--265},
   year      = {2004},
@@ -100,17 +103,17 @@
 }
 
 @misc{therneau2026rpart,
-  author = {Therneau, Terry and Atkinson, Beth},
-  title  = {rpart: Recursive Partitioning and Regression Trees},
-  note   = {{R} package version 4.1.27},
-  year   = {2026},
-  url    = {https://CRAN.R-project.org/package=rpart}
+  author       = {Therneau, Terry and Atkinson, Beth},
+  title        = {{rpart}: Recursive Partitioning and Regression Trees},
+  howpublished = {{R} package version 4.1.27},
+  year         = {2026},
+  url          = {https://CRAN.R-project.org/package=rpart}
 }
 
 @inproceedings{liao2013cudatree,
   author    = {Liao, Yisheng and Rubinsteyn, Alex and Power, Russell and Li, Jinyang},
   title     = {Learning Random Forests on the {GPU}},
-  booktitle = {Big Learning Workshop, NIPS},
+  booktitle = {NIPS Workshop on Big Learning: Advances in Algorithms and Data Management},
   year      = {2013},
   url       = {https://hgpu.org/?p=11070}
 }
@@ -129,9 +132,8 @@
 @inproceedings{chen2016xgboost,
   author    = {Chen, Tianqi and Guestrin, Carlos},
   title     = {{XGBoost}: A Scalable Tree Boosting System},
-  booktitle = {Proceedings of the 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining},
+  booktitle = {Proceedings of the 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining (KDD)},
   pages     = {785--794},
-  publisher = {ACM},
   year      = {2016},
   doi       = {10.1145/2939672.2939785}
 }
@@ -139,16 +141,16 @@
 @inproceedings{ke2017lightgbm,
   author    = {Ke, Guolin and Meng, Qi and Finley, Thomas and Wang, Taifeng and Chen, Wei and Ma, Weidong and Ye, Qiwei and Liu, Tie-Yan},
   title     = {{LightGBM}: A Highly Efficient Gradient Boosting Decision Tree},
-  booktitle = {Advances in Neural Information Processing Systems 30},
+  booktitle = {Advances in Neural Information Processing Systems 30 (NIPS)},
   pages     = {3146--3154},
   year      = {2017}
 }
 
 @misc{zhang2017lightgbmgpu,
-  author = {Zhang, Huan and Si, Si and Hsieh, Cho-Jui},
-  title  = {{GPU}-acceleration for Large-scale Tree Boosting},
-  note   = {arXiv:1706.08359},
-  year   = {2017}
+  author       = {Zhang, Huan and Si, Si and Hsieh, Cho-Jui},
+  title        = {{GPU}-Acceleration for Large-Scale Tree Boosting},
+  howpublished = {arXiv:1706.08359},
+  year         = {2017}
 }
 
 @article{baldi2014higgs,
@@ -178,124 +180,123 @@
   editor    = {Bottou, L{\'e}on and Chapelle, Olivier and DeCoste, Dennis and Weston, Jason},
   pages     = {301--320},
   publisher = {MIT Press},
+  address   = {Cambridge, MA},
   year      = {2007}
 }
 
 @misc{harang2020sorel,
-  author = {Harang, Richard and Rudd, Ethan M.},
-  title  = {{SOREL-20M}: A Large Scale Benchmark Dataset for Malicious {PE} Detection},
-  note   = {arXiv:2012.07634},
-  year   = {2020}
+  author       = {Harang, Richard and Rudd, Ethan M.},
+  title        = {{SOREL-20M}: A Large-Scale Benchmark Dataset for Malicious {PE} Detection},
+  howpublished = {arXiv:2012.07634},
+  year         = {2020}
 }
 
 @article{strnad2016gpu,
-  author    = {Strnad, Damjan and Nerat, Andrej},
-  title     = {Parallel construction of classification trees on a {GPU}},
-  journal   = {Concurrency and Computation: Practice and Experience},
-  volume    = {28},
-  number    = {5},
-  pages     = {1417--1436},
-  year      = {2016},
-  doi       = {10.1002/cpe.3660}
+  author  = {Strnad, Damjan and Nerat, Andrej},
+  title   = {Parallel Construction of Classification Trees on a {GPU}},
+  journal = {Concurrency and Computation: Practice and Experience},
+  volume  = {28},
+  number  = {5},
+  pages   = {1417--1436},
+  year    = {2016},
+  doi     = {10.1002/cpe.3660}
 }
 
 @article{lo2014cudt,
-  author    = {Lo, Win-Tsung and Chang, Yue-Shan and Sheu, Ruey-Kai and Chiu, Chun-Chieh and Yuan, Shyan-Ming},
-  title     = {{CUDT}: A {CUDA} Based Decision Tree Algorithm},
-  journal   = {The Scientific World Journal},
-  volume    = {2014},
-  pages     = {745640},
-  year      = {2014},
-  doi       = {10.1155/2014/745640}
+  author  = {Lo, Win-Tsung and Chang, Yue-Shan and Sheu, Ruey-Kai and Chiu, Chun-Chieh and Yuan, Shyan-Ming},
+  title   = {{CUDT}: A {CUDA} Based Decision Tree Algorithm},
+  journal = {The Scientific World Journal},
+  volume  = {2014},
+  pages   = {745640},
+  year    = {2014},
+  doi     = {10.1155/2014/745640}
 }
 
 @article{nasridinov2014gpu,
-  author    = {Nasridinov, Aziz and Lee, Yangsun and Park, Young-Ho},
-  title     = {Decision tree construction on {GPU}: ubiquitous parallel computing approach},
-  journal   = {Computing},
-  volume    = {96},
-  number    = {5},
-  pages     = {403--413},
-  year      = {2014},
-  doi       = {10.1007/s00607-013-0343-z}
+  author  = {Nasridinov, Aziz and Lee, Yangsun and Park, Young-Ho},
+  title   = {Decision Tree Construction on {GPU}: Ubiquitous Parallel Computing Approach},
+  journal = {Computing},
+  volume  = {96},
+  number  = {5},
+  pages   = {403--413},
+  year    = {2014},
+  doi     = {10.1007/s00607-013-0343-z}
 }
 
 @article{srivastava1999parallel,
-  author    = {Srivastava, Anurag and Han, Eui-Hong and Kumar, Vipin and Singh, Vineet},
-  title     = {Parallel Formulations of Decision-Tree Classification Algorithms},
-  journal   = {Data Mining and Knowledge Discovery},
-  volume    = {3},
-  number    = {3},
-  pages     = {237--261},
-  year      = {1999},
-  doi       = {10.1023/A:1009832825273}
+  author  = {Srivastava, Anurag and Han, Eui-Hong and Kumar, Vipin and Singh, Vineet},
+  title   = {Parallel Formulations of Decision-Tree Classification Algorithms},
+  journal = {Data Mining and Knowledge Discovery},
+  volume  = {3},
+  number  = {3},
+  pages   = {237--261},
+  year    = {1999},
+  doi     = {10.1023/A:1009832825273}
 }
 
 @article{aldinucci2014fastflow,
-  author    = {Aldinucci, Marco and Ruggieri, Salvatore and Torquati, Massimo},
-  title     = {Decision tree building on multi-core using {FastFlow}},
-  journal   = {Concurrency and Computation: Practice and Experience},
-  volume    = {26},
-  number    = {3},
-  pages     = {800--820},
-  year      = {2014},
-  doi       = {10.1002/cpe.3063}
+  author  = {Aldinucci, Marco and Ruggieri, Salvatore and Torquati, Massimo},
+  title   = {Decision Tree Building on Multi-Core Using {FastFlow}},
+  journal = {Concurrency and Computation: Practice and Experience},
+  volume  = {26},
+  number  = {3},
+  pages   = {800--820},
+  year    = {2014},
+  doi     = {10.1002/cpe.3063}
 }
 
 @inproceedings{abuzaid2016yggdrasil,
   author    = {Abuzaid, Firas and Bradley, Joseph K. and Liang, Feynman T. and Feng, Andrew and Yang, Lee and Zaharia, Matei and Talwalkar, Ameet S.},
   title     = {Yggdrasil: An Optimized System for Training Deep Decision Trees at Scale},
-  booktitle = {Advances in Neural Information Processing Systems 29 (NIPS 2016)},
+  booktitle = {Advances in Neural Information Processing Systems 29 (NIPS)},
   pages     = {3817--3825},
   year      = {2016}
 }
 
 @article{mitchell2017xgboostgpu,
-  author    = {Mitchell, Rory and Frank, Eibe},
-  title     = {Accelerating the {XGBoost} algorithm using {GPU} computing},
-  journal   = {PeerJ Computer Science},
-  volume    = {3},
-  pages     = {e127},
-  year      = {2017},
-  doi       = {10.7717/peerj-cs.127}
+  author  = {Mitchell, Rory and Frank, Eibe},
+  title   = {Accelerating the {XGBoost} Algorithm Using {GPU} Computing},
+  journal = {PeerJ Computer Science},
+  volume  = {3},
+  pages   = {e127},
+  year    = {2017},
+  doi     = {10.7717/peerj-cs.127}
 }
 
 @article{wen2019thundergbm,
-  author    = {Wen, Zeyi and Shi, Jiashuai and He, Bingsheng and Chen, Jian and Ramamohanarao, Kotagiri and Li, Qinbin},
-  title     = {Exploiting {GPUs} for Efficient Gradient Boosting Decision Tree Training},
-  journal   = {IEEE Transactions on Parallel and Distributed Systems},
-  volume    = {30},
-  number    = {12},
-  pages     = {2706--2717},
-  year      = {2019},
-  doi       = {10.1109/TPDS.2019.2920131}
+  author  = {Wen, Zeyi and Shi, Jiashuai and He, Bingsheng and Chen, Jian and Ramamohanarao, Kotagiri and Li, Qinbin},
+  title   = {Exploiting {GPUs} for Efficient Gradient Boosting Decision Tree Training},
+  journal = {IEEE Transactions on Parallel and Distributed Systems},
+  volume  = {30},
+  number  = {12},
+  pages   = {2706--2717},
+  year    = {2019},
+  doi     = {10.1109/TPDS.2019.2920131}
 }
 
 @article{costa2023survey,
-  author    = {Costa, Vin{\'\i}cius G. and Pedreira, Carlos E.},
-  title     = {Recent advances in decision trees: an updated survey},
-  journal   = {Artificial Intelligence Review},
-  volume    = {56},
-  number    = {5},
-  pages     = {4765--4800},
-  year      = {2023},
-  doi       = {10.1007/s10462-022-10275-5}
+  author  = {Costa, Vin{\'\i}cius G. and Pedreira, Carlos E.},
+  title   = {Recent Advances in Decision Trees: An Updated Survey},
+  journal = {Artificial Intelligence Review},
+  volume  = {56},
+  number  = {5},
+  pages   = {4765--4800},
+  year    = {2023},
+  doi     = {10.1007/s10462-022-10275-5}
 }
 
 @misc{ioannou2025patent,
   author       = {Ioannou, Nikolas and Parnell, Thomas and Anghel, Andreea and Papandreou, Nikolaos and Pozidis, Charalampos},
   title        = {Training Decision Tree-Based Predictive Models},
   howpublished = {US Patent 12,423,589 B2},
-  note         = {Filed 2020-12-04},
-  year         = {2025},
-  url          = {https://patents.google.com/patent/US12423589B2}
+  year         = {2025}
 }
 
 @misc{anghel2019bfdn,
-  author = {Anghel, Andreea and Ioannou, Nikolas and Parnell, Thomas and Papandreou, Nikolaos and Mendler-D{\"u}nner, Celestine and Pozidis, Haris},
-  title  = {Breadth-first, Depth-next Training of Random Forests},
-  note   = {arXiv:1910.06853},
-  year   = {2019}
+  author       = {Anghel, Andreea and Ioannou, Nikolas and Parnell, Thomas and Papandreou, Nikolaos and Mendler-D{\"u}nner, Celestine and Pozidis, Haris},
+  title        = {Breadth-first, Depth-next Training of Random Forests},
+  howpublished = {arXiv:1910.06853},
+  year         = {2019}
 }
 
 @book{kretowski2019edt,
@@ -310,23 +311,23 @@
 }
 
 @article{jurczuk2017gpu,
-  author    = {Jurczuk, Krzysztof and Czajkowski, Marcin and Kretowski, Marek},
-  title     = {Evolutionary induction of a decision tree for large-scale data: a {GPU}-based approach},
-  journal   = {Soft Computing},
-  volume    = {21},
-  number    = {24},
-  pages     = {7363--7379},
-  year      = {2017},
-  doi       = {10.1007/s00500-016-2280-1}
+  author  = {Jurczuk, Krzysztof and Czajkowski, Marcin and Kretowski, Marek},
+  title   = {Evolutionary Induction of a Decision Tree for Large-Scale Data: A {GPU}-Based Approach},
+  journal = {Soft Computing},
+  volume  = {21},
+  number  = {24},
+  pages   = {7363--7379},
+  year    = {2017},
+  doi     = {10.1007/s00500-016-2280-1}
 }
 
 @article{jurczuk2021multigpu,
-  author    = {Jurczuk, Krzysztof and Czajkowski, Marcin and Kretowski, Marek},
-  title     = {Multi-{GPU} approach to global induction of classification trees for large-scale data mining},
-  journal   = {Applied Intelligence},
-  volume    = {51},
-  number    = {8},
-  pages     = {5683--5700},
-  year      = {2021},
-  doi       = {10.1007/s10489-020-01952-5}
+  author  = {Jurczuk, Krzysztof and Czajkowski, Marcin and Kretowski, Marek},
+  title   = {Multi-{GPU} Approach to Global Induction of Classification Trees for Large-Scale Data Mining},
+  journal = {Applied Intelligence},
+  volume  = {51},
+  number  = {8},
+  pages   = {5683--5700},
+  year    = {2021},
+  doi     = {10.1007/s10489-020-01952-5}
 }
