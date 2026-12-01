@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """One run of a GPU tree library against ./tree: one fresh process that loads
 the data, does the library's start-up and grows exactly one CART tree under the
-timer, with every step timed; then (EVAL=1) evaluates it. No warm-up, no forest.
+timer, with every step timed; then (EVAL=1) evaluates it. No warm-up. TREES=10:
+10 identical trees in the same fit instead (the libraries' best case,
+cluster-gpu-vs-others/identical-forest).
 Appends one JSON line to OUT and saves the test predictions. bench/tools/run.py runs
 it (impls cuml, xgboost), interleaved with ./tree's runs.
 
@@ -12,7 +14,11 @@ it (impls cuml, xgboost), interleaved with ./tree's runs.
              with more than 2 classes one multi-output tree on the one-hot
              labels, whose summed squared error is Gini too). The only case: no
              GPU library grows C4.5 trees.
-    TREES    1 (the only value; kept for run.py's command line)
+    TREES    1, or more: that many identical trees in one fit (all rows, all
+             features, no bootstrap, so each is the one tree): cuML n_estimators
+             with n_streams CUML_STREAMS (default 4, cuML's default; 1 for one
+             tree), XGBoost num_parallel_tree in one boosting round. EVAL also
+             checks that every tree gives the same output on every test row.
     DEPTH    depth limit (default 10)
 
 The same for every tool, ./tree included:
@@ -31,7 +37,7 @@ The same for every tool, ./tree included:
              (quantile sketch and binning on the GPU), then the raw device copy
              is freed (on MNIST8M it does not fit next to the tree's histograms);
     build    cuML: fit_forest (its binning, then the tree; one C++ call);
-             XGBoost: train, one round.
+             XGBoost: train, one round (TREES > 1: one round of num_parallel_tree).
   EVAL=1   (default) training and test accuracy, test predictions, nodes, depth,
            root split. Not timed.
 
@@ -39,9 +45,10 @@ Every library: depth <= DEPTH, binary splits on <= thresholds, all features, all
 rows (no bootstrap, no feature sampling), no pruning, its default number of
 histogram bins (cuML 128, XGBoost 256).
 
-Environment: EVAL (1), GPU_MEMORY (1: sample nvidia-smi every 20 ms; run.py
-passes 0 and samples from outside), UPLOADER (bench/tools/.tools/libuploader.so),
-TREE_GIT_DESCRIBE (the commit, recorded in every row).
+Environment: EVAL (1), CUML_STREAMS (4: cuML's streams when TREES > 1),
+GPU_MEMORY (1: sample nvidia-smi every 20 ms; run.py passes 0 and samples from
+outside), UPLOADER (bench/tools/.tools/libuploader.so), TREE_GIT_DESCRIBE (the
+commit, recorded in every row).
 """
 import ctypes, glob, json, os, socket, subprocess, sys, threading, time
 from pathlib import Path
@@ -164,7 +171,7 @@ class Uploader:
 
 # ------------------------------------------------------------------ libraries
 
-def cuml_fit(dev, depth, classes, timer):
+def cuml_fit(dev, depth, classes, timer, trees, streams):
     from cuml.ensemble import RandomForestClassifier
 
     class Timed(RandomForestClassifier):
@@ -179,10 +186,10 @@ def cuml_fit(dev, depth, classes, timer):
             timer("build", "build tree")
             return result
 
-    model = Timed(n_estimators=1, bootstrap=False, max_samples=1.0, max_features=1.0,
+    model = Timed(n_estimators=trees, bootstrap=False, max_samples=1.0, max_features=1.0,
                   split_criterion="gini", max_depth=depth, max_leaves=-1, n_bins=BINS["cuml"],
                   min_samples_leaf=1, min_samples_split=2, min_impurity_decrease=0.0,
-                  n_streams=1, random_state=0, output_type="numpy")
+                  n_streams=streams, random_state=0, output_type="numpy")
     X, y = dev.pop("X"), dev.pop("y")
     model.fit(X, y)
     timer("finish", "fit's end")  # whatever fit() does after _fit_forest()
@@ -206,7 +213,7 @@ def xgb_labels(y, classes):
     return y.astype(np.float32) if classes == 2 else np.eye(classes, dtype=np.float32)[y]
 
 
-def xgb_fit(dev, depth, classes, timer, base_score):
+def xgb_fit(dev, depth, classes, timer, base_score, trees):
     # reg:squarederror, lambda 0, eta 1, one round: on 0/1 labels the split gain
     # is n/2 x the drop in Gini impurity, the CART split on 256 bins. More than 2
     # classes: one multi-output tree; at most 128 nodes' histograms cached (the
@@ -222,7 +229,8 @@ def xgb_fit(dev, depth, classes, timer, base_score):
     params = {"device": "cuda", "tree_method": "hist", "objective": "reg:squarederror", **multi,
               "eta": 1.0, "lambda": 0.0, "alpha": 0.0, "gamma": 0.0, "min_child_weight": 1.0,
               **({"base_score": base_score} if classes == 2 else {}), "max_bin": BINS["xgboost"],
-              "subsample": 1.0, "colsample_bytree": 1.0, "max_depth": depth, "grow_policy": "depthwise"}
+              "subsample": 1.0, "colsample_bytree": 1.0, "max_depth": depth, "grow_policy": "depthwise",
+              **({"num_parallel_tree": trees} if trees > 1 else {})}
     booster = xgb.train(params, dtrain, num_boost_round=1)
     timer("build", "build tree")
     return booster
@@ -241,6 +249,22 @@ def xgb_info(booster, X, y, Xt):
     return acc, pred, nodes, d, f"f{tree['split_indices'][0]} < {tree['split_conditions'][0]:.7g}"
 
 
+def identical_trees(model, Xt):
+    """TREES > 1: does every tree give exactly tree 0's output on every test row?
+    Returns that, the check used and the model's number of trees
+    (treelite's per-tree prediction; XGBoost's multi-output trees, which treelite
+    may not read: their JSON compared instead)."""
+    import treelite
+    try:
+        tl = model.as_treelite() if hasattr(model, "as_treelite") else treelite.frontend.from_xgboost(model)
+        per = treelite.gtil.predict_per_tree(tl, np.ascontiguousarray(Xt, dtype=np.float32))
+        return bool((per == per[:, :1]).all()), "treelite per-tree output", int(per.shape[1])
+    except Exception:  # noqa: BLE001
+        trees = json.loads(model.save_raw("json"))["learner"]["gradient_booster"]["model"]["trees"]
+        same = lambda t: {k: v for k, v in t.items() if k != "id"}
+        return all(same(t) == same(trees[0]) for t in trees), "XGBoost JSON trees", len(trees)
+
+
 def cpu_list():
     cpus, ranges = sorted(os.sched_getaffinity(0)), []
     for cpu in cpus:
@@ -255,7 +279,9 @@ def main():
     impl, dataset, case, out, pred_dir = sys.argv[1:6]
     assert impl in ("cuml", "xgboost"), impl
     assert case == "cart", "CART only: no GPU library grows C4.5 trees"
-    assert (int(sys.argv[6]) if len(sys.argv) > 6 else 1) == 1, "one tree only"
+    trees = int(sys.argv[6]) if len(sys.argv) > 6 else 1
+    assert trees >= 1, trees
+    streams = int(os.environ.get("CUML_STREAMS", "4")) if trees > 1 else 1
     depth = int(sys.argv[7]) if len(sys.argv) > 7 else 10
     gpu = GpuMemory() if os.environ.get("GPU_MEMORY", "1") == "1" else None
 
@@ -299,16 +325,17 @@ def main():
     dev = {"y": uploader.upload(np.ascontiguousarray(labels)), "X": uploader.upload(X)}
     timer("upload", "upload")
     if impl == "cuml":
-        model = cuml_fit(dev, depth, classes, timer)
+        model = cuml_fit(dev, depth, classes, timer, trees, streams)
     else:
-        model = xgb_fit(dev, depth, classes, timer, float(y.mean()))
+        model = xgb_fit(dev, depth, classes, timer, float(y.mean()), trees)
     seconds = time.perf_counter() - start
     peak_kib = next(int(line.split()[1]) for line in open("/proc/self/status")
                     if line.startswith("VmHWM:"))  # the peak RAM up to the finished tree
     if uploader.cpus == 0 and numa_nodes() > 1:  # ./tree pins its copies there: so must the libraries'
         sys.exit("gpubench.py: the upload's copy threads are not pinned to the GPU's NUMA node")
 
-    row = {"impl": impl, "dataset": dataset, "case": case, "bins": BINS[impl], "trees": 1,
+    row = {"impl": impl, "dataset": dataset, "case": case, "bins": BINS[impl], "trees": trees,
+           **({"n_streams": streams} if impl == "cuml" else {}),
            "depth_limit": depth, "train_seconds": seconds, **steps, "timeline": timeline,
            "upload_bytes": int(X.nbytes + labels.nbytes), "layout": "column-major",
            "peak_rss_train_bytes": peak_kib * 1024, "read_seconds": read, "import_seconds": imported, "gpu_startup_seconds": context,
@@ -326,10 +353,14 @@ def main():
         info = cuml_info if impl == "cuml" else xgb_info
         train_acc, pred, nodes, d, root = info(model, X, y, Xt)
         if yt is not None:
-            np.save(f"{pred_dir}/{impl}-{case}.npy", pred)
+            np.save(f"{pred_dir}/{impl}-{case}{f'-trees{trees}' if trees > 1 else ''}.npy", pred)
         row.update(train_accuracy=train_acc,
                    test_accuracy=float(np.mean(pred == yt)) if yt is not None else None,
-                   nodes=nodes, depth=d, root=root)
+                   nodes=nodes, depth=d, root=root,
+                   # equal hashes: the same test predictions (the forest's against the one tree's)
+                   test_pred_sha1=__import__("hashlib").sha1(np.ascontiguousarray(pred)).hexdigest())
+        if trees > 1:
+            row["identical_trees"], row["identical_trees_check"], row["model_trees"] = identical_trees(model, Xt)
     if gpu:
         row["gpu_peak_mib"] = gpu.stop()
     print(json.dumps(row), flush=True)

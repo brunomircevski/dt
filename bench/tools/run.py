@@ -408,7 +408,7 @@ def build_command(case, kind, args, scratch, rep=0):
         # start-up, one timed tree (upload through ./tree's own staged upload,
         # every step timed); its row is its last line of output.
         argv = [str(GPU_PYTHON), str(GPUBENCH), impl, dataset, "cart", str(scratch / "gpubench.jsonl"),
-                str(scratch), "1", str(spec["depth"])]
+                str(scratch), str(spec.get("trees", 1)), str(spec["depth"])]
         # OMP_NUM_THREADS: the run's CPUs (base_env's 1 would leave the
         # libraries' host threads at one).
         # CUDA_MODULE_LOADING: LAZY (CUDA's default) unless GPULIB_MODULE_LOADING

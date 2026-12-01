@@ -193,6 +193,15 @@ for _depth in (5, 15, 20, 25, 30):
         "impls": {"tree": ["--c45", "-d", str(_depth)]},
     }
 
+# The GPU libraries' best case (cluster-gpu-vs-others/identical-forest): 10
+# identical trees in one fit (no bootstrap, all rows and features), so their
+# set-up is shared and cuML grows trees concurrently; run next to cart_depth<d>.
+for _depth in (10, 30):
+    PROTOCOLS[f"cart_depth{_depth}_trees10"] = {
+        "title": f"CART, 10 identical trees in one fit, grown to depth {_depth}, no pruning",
+        "impls": {"cuml": {"depth": _depth, "trees": 10}, "xgboost": {"depth": _depth, "trees": 10}},
+    }
+
 # ./tree on the GPU (tree_cuda: --hybrid, tree_gpu_only: --gpu) and ./tree --simple run
 # every protocol ./tree runs, with the same flags.
 for _protocol in PROTOCOLS.values():
