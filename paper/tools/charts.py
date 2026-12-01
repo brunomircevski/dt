@@ -476,9 +476,8 @@ PHASE_C = {
 
 
 def gpulibs():
-    """One CART tree on the H100 with GPU-Only and Hybrid: three panels in a row (HIGGS d<=10,
-    MNIST8M d<=10, HIGGS d<=30), each tool one horizontal bar of its phases; concurrent phases
-    hatched. cuML and XGBoost are left out (their totals are in Fig. libs; their phases are in
+    """One CART tree on the H100 with GPU-Only and Hybrid: two panels in a row (HIGGS d<=10,
+    HIGGS d<=30), each tool one horizontal bar of its phases; concurrent phases hatched. cuML and XGBoost are left out (their totals are in Fig. libs; their phases are in
     bench/cluster-gpu-vs-others/chart.png)."""
     import gpu_steps_chart as G
     from matplotlib.patches import Patch
@@ -503,10 +502,7 @@ def gpulibs():
     def fmt_total(t, ref):
         m = t["mean"]
         tt = f"{m:.2f}" if m < 10 else f"{m:.1f}"
-        if t["impl"] == "tree_gpu_only":
-            return rf"{tt}\,s"
-        r = m / ref
-        return rf"{tt}\,s ({r:.2f}$\times$)"
+        return rf"{tt}\,s"
 
     def split_intervals(tool):
         segs, pts = [], set()
@@ -528,7 +524,7 @@ def gpulibs():
 
     HW = 1.45  # hatch line width (pt): with "////" the stripes take about half the bar
 
-    def draw_bar(ax, yi, tool, h=0.58, hatch="////"):
+    def draw_bar(ax, yi, tool, h=0.5, hatch="////"):
         max_x = 0.0
         for a, b, active in split_intervals(tool):
             max_x = max(max_x, b)
@@ -544,12 +540,11 @@ def gpulibs():
                 ax.barh(yi, w, left=a, height=h, color=sec_color[name], lw=0, zorder=2)
         return max_x
 
-    fig, axes = plt.subplots(1, 3, figsize=(FULL, 0.95), sharey=True,
-                             gridspec_kw=dict(wspace=0.16))
+    fig, axes = plt.subplots(1, 2, figsize=(FULL, 0.62), sharey=True,
+                             gridspec_kw=dict(wspace=0.12))
     for ax, p, title, xhi, ticks in [
-        (axes[0], "higgs", r"\textbf{(a) HIGGS}, depth $\le$ 10", 0.56, [0, 0.1, 0.2, 0.3]),
-        (axes[1], "mnist8m", r"\textbf{(b) MNIST8M}, depth $\le$ 10", 3.9, [0, 1, 2]),
-        (axes[2], "higgs-depth30", r"\textbf{(c) HIGGS}, depth $\le$ 30", 1.48, [0, 0.25, 0.5, 0.75, 1.0]),
+        (axes[0], "higgs", r"\textbf{(a) HIGGS}, depth $\le$ 10", 0.39, [0, 0.1, 0.2, 0.3]),
+        (axes[1], "higgs-depth30", r"\textbf{(b) HIGGS}, depth $\le$ 30", 1.13, [0, 0.25, 0.5, 0.75, 1.0]),
     ]:
         tools = load_panel(p)
         ref = tools[0]["mean"]
@@ -567,7 +562,7 @@ def gpulibs():
         ax.tick_params(axis="y", length=0)
         ax.set_title(title, pad=2)
     axes[0].set_yticks(range(len(tool_order)), [l for _, l in tool_order], fontsize=FS_TICK)
-    fig.supxlabel("seconds since timer started", fontsize=FS_TEXT, y=-0.2)
+    fig.supxlabel("seconds", fontsize=FS_TEXT, y=-0.3)
 
     h = [
         Patch(fc=PHASE_C["setup"], lw=0, label="setup"),

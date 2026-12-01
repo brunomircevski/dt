@@ -97,18 +97,19 @@ Two differences explain this advantage. First, \ImplGpu{} sorts each attribute w
 % bench/cluster-gpu-vs-others/one-tree/vs-hopper-{higgs,mnist8m,higgs-depth30}/results.jsonl
 % (jobs 240 and 248, 2026-11-30, ./tree 6febb630, 10 runs a tool, 20 on HIGGS depth 10); paper/tools/charts.py gpulibs
 % Libraries' build phases (bench/cluster-gpu-vs-others/summary.csv, "build tree"): HIGGS cuML 0.329 s, XGBoost 0.262 s;
-% MNIST8M cuML 4.58 s, XGBoost 4.52 s; GPU-Only totals 0.218 s and 2.253 s. cuML and XGBoost are no longer drawn in the figure.
+% MNIST8M cuML 4.58 s, XGBoost 4.52 s; GPU-Only totals 0.218 s and 2.253 s. cuML and XGBoost are no longer drawn in the figure;
+% the MNIST8M panel was dropped 2026-12-01 (figure shows HIGGS depth 10 and 30 only).
 \begin{figure}[tbp]
 \centering
 \includegraphics[width=\textwidth]{results-gpulibs.pdf}
-\caption{Runtime breakdown of one CART tree with \ImplGpu{} and \ImplHybrid{} on HIGGS and MNIST8M (H100). Ratios are relative to \ImplGpu{}.}
+\caption{Runtime breakdown of one CART tree on HIGGS with \ImplGpu{} and \ImplHybrid{} (H100). On the deeper tree, \ImplHybrid{} builds small subtrees on the CPU while the GPU continues.}
 \label{fig:gpulibs}
 \end{figure}
 
 \subsection{CPU--GPU Cooperation on Deep Trees}
 \label{sec:deep}
 
-The hybrid scheme targets the first difficulty named in the introduction: deep levels consist of many nodes that are too small to keep the GPU busy. Fig.~\ref{fig:depth} shows that it becomes faster than \ImplGpu{} once such nodes dominate. At depths 5 and 10, few nodes fall below the handoff threshold and \ImplGpu{} is faster everywhere. \ImplHybrid{} breaks even around depth 15--30. Without a depth limit, it is faster in every configuration on both GPUs, by up to 1.8$\times$. On HIGGS at depth 30, overlapping small CPU subtrees with tree building on the GPU already makes \ImplHybrid{} 1.2$\times$ faster than \ImplGpu{} (Fig.~\ref{fig:gpulibs}c). A profile of unrestricted MNIST8M CART on the H100 confirms this mechanism: CPU and GPU work concurrently for 61\,\% of the training time, and host launch and synchronization overhead falls from 14\,\% to 1\,\%. Deep levels, each costing a CPU--GPU round trip, no longer run on the GPU. The gain depends on tree shape as well as depth. Balanced trees such as HIGGS produce many small subtrees to hand off, whereas narrow, deep trees such as SOREL 4M keep most samples in a few large branches on the GPU and gain much less.
+The hybrid scheme targets the first difficulty named in the introduction: deep levels consist of many nodes that are too small to keep the GPU busy. Fig.~\ref{fig:depth} shows that it becomes faster than \ImplGpu{} once such nodes dominate. At depths 5 and 10, few nodes fall below the handoff threshold and \ImplGpu{} is faster everywhere. \ImplHybrid{} breaks even around depth 15--30. Without a depth limit, it is faster in every configuration on both GPUs, by up to 1.8$\times$. On HIGGS at depth 30, overlapping small CPU subtrees with tree building on the GPU already makes \ImplHybrid{} 1.15$\times$ faster than \ImplGpu{} (Fig.~\ref{fig:gpulibs}b). A profile of unrestricted MNIST8M CART on the H100 confirms this mechanism: CPU and GPU work concurrently for 61\,\% of the training time, and host launch and synchronization overhead falls from 14\,\% to 1\,\%. Deep levels, each costing a CPU--GPU round trip, no longer run on the GPU. The gain depends on tree shape as well as depth. Balanced trees such as HIGGS produce many small subtrees to hand off, whereas narrow, deep trees such as SOREL 4M keep most samples in a few large branches on the GPU and gain much less.
 
 % bench/hybrid-vs-gpu-only/{cuda,gpuonly}-{hopper,ampere}-{higgs,mnist8m,sorel_4m} (10 runs a case);
 % paper/tools/charts.py depth_ratio
