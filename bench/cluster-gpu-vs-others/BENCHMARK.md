@@ -86,6 +86,33 @@ Where `--hybrid`'s CPU subtrees pay off: the tree has 2.2M nodes, most of them s
 - **The libraries fall far behind on a deep tree:** cuML 4.6× and XGBoost 24.8× slower than `--gpu`, against 2.4–3.3× at depth 10. Their build works per node (histograms of every node's rows over every attribute's bins), and this tree has a thousand times more nodes; ./tree's level costs grow with rows, not nodes. XGBoost's 23.9 s build is almost all of its time.
 - **Their trees differ more:** with only 128 or 256 candidate splits per attribute, cuML grows 21% and XGBoost 8% more nodes than the exact tree, and both test 0.58 points lower (68.19% against 68.77%).
 
+## Best case for the libraries: 10 identical trees
+
+Both libraries are built for ensembles, where their set-up (input checks, binning, allocation, loading kernels) is paid once for many trees and cuML grows several trees at the same time. To measure what one more tree costs them, each library grows 1 tree and, in the same call, 10 identical trees (no bootstrap, all rows, all features): cuML `n_estimators=10, bootstrap=False, max_samples=1.0, max_features=1.0` with its default `n_streams=4` (1 for the one tree, as above); XGBoost `num_parallel_tree=10` in ONE boosting round. Everything else is as in the one-tree runs (bins 128/256, the depth limit, MNIST8M's multi-output tree with `max_cached_hist_node=128`), with the same protocol: a fresh process per run, no warm-up, the CUDA context before the timer, the same staged upload. T1 and T10 are `train_seconds` from the same job, interleaved in a new shuffled order each repetition. Every forest was checked after its fit (not timed): all 10 trees give the same output on every test row (`identical_trees`, by treelite's per-tree prediction), and its test predictions are those of the one tree (equal `test_pred_sha1`, agreement 1.0).
+
+**Data (2026-12-01, job 735 on hopper, GPU 2, gpubench.py at 944571d7 = 041d2353 after the rebase, 10 runs a case, every case fit in 80 GB with 4 streams):** `identical-forest/{higgs,mnist8m,higgs-depth30}/`. Means in seconds; the marginal cost of a tree is (T10 − T1)/9; GPU-Only's build is the "build" section of `./tree --gpu` in `summary.csv` (its tree building without its set-up, upload and presort, the fair comparison when the libraries' set-up is shared):
+
+| Case | Library | T1 | T10 | T10/10 | per extra tree | GPU-Only build | per extra tree ÷ GPU-Only build |
+|---|---|--:|--:|--:|--:|--:|--:|
+| HIGGS, depth ≤ 10 | cuML | 0.574 | 2.817 | 0.282 | 0.249 | 0.065 | 3.8× |
+| | XGBoost | 0.507 | 0.817 | 0.082 | **0.034** | 0.065 | **0.53×** |
+| MNIST8M, depth ≤ 10 | cuML | 5.383 | 45.72 | 4.572 | 4.482 | 1.419 | 3.2× |
+| | XGBoost | 7.444 | 41.93 | 4.193 | 3.832 | 1.419 | 2.7× |
+| HIGGS, depth ≤ 30 | cuML | 4.316 | 30.47 | 3.047 | 2.906 | 0.829 | 3.5× |
+| | XGBoost | 24.09 | 235.2 | 23.52 | 23.46 | 0.829 | 28× |
+
+- **cuML:** an extra tree costs 3.2–3.8× GPU-Only's tree building, even with 4 streams; its 10 trees take 4.9–8.5× its one tree, so the streams overlap little.
+- **XGBoost:** on HIGGS at depth ≤ 10 its extra tree (34 ms) is cheaper than GPU-Only's build (65 ms): most of its one-tree time is set-up, and 10 trees on 256 one-byte bins of 28 attributes are cheap. On MNIST8M (784 attributes, multi-output histograms) an extra tree costs 2.7× GPU-Only's build, on the deep HIGGS tree 28×: its per-node histograms grow with the 2.3M nodes.
+- VRAM with 10 trees: cuML 2.6 GiB (HIGGS), 26.3 GiB (MNIST8M), 2.6 GiB (HIGGS depth ≤ 30); XGBoost unchanged from one tree (2.7, 67.0, 3.3 GiB).
+
+Rerun it (after `bench/tools/cluster/build.sh` has built `bench/tools/.tools/libuploader.so` and `rusage`; protocols `cart_depth<d>_trees10` in `bench/tools/benchlib.py`), a plan for `bench/tools/cluster/batch.sh`, submitted with `sbatch -p hopper -w hopper --exclusive -t 5:00:00 -o <log> bench/tools/cluster/batch.sh <plan>` (job 735 took 2 h):
+
+```
+- cluster-gpu-vs-others/identical-forest higgs higgs cuml,xgboost 10 cart_depth10,cart_depth10_trees10 all 3600 ACCURACY=--test-accuracy
+- cluster-gpu-vs-others/identical-forest mnist8m mnist8m cuml,xgboost 10 cart_depth10,cart_depth10_trees10 all 3600 ACCURACY=--test-accuracy
+- cluster-gpu-vs-others/identical-forest higgs-depth30 higgs cuml,xgboost 10 cart_depth30,cart_depth30_trees10 all 3600 ACCURACY=--test-accuracy
+```
+
 ## The sections
 
 | Section | ./tree (its `span` lines, `src/core/timeline.h`) | cuML, XGBoost (`bench/tools/cluster/gpubench.py`) |
@@ -147,6 +174,7 @@ cuML needs its own venv (`GPU_PYTHON`, default `~/gpu-dt-bench/venv/bin/python`;
 |---|---|
 | `chart.png` | HIGGS and MNIST8M at depth ≤ 10, HIGGS at depth ≤ 30: each tool's phases (set-up, upload, prepare, build, CPU build) on a timeline, with total, test accuracy, nodes, VRAM and spread (`bench/tools/gpu_steps_chart.py`) |
 | `summary.csv` | one row per dataset, depth limit, tool and recorded section (with the bar it is drawn in): mean start, end and length and the tool's total (mean, standard deviation, min, max), VRAM, test accuracy, nodes, commit |
+| `identical-forest/{higgs,mnist8m,higgs-depth30}/` | cuML and XGBoost, 1 tree and 10 identical trees in one fit (the libraries' best case, above): the same files from `run.py` and `report.py` (`report.md` shows medians; the table above means) |
 | `one-tree/vs-hopper-<dataset>[-depth30]/` | the run folders: `results.jsonl` (every run of every tool, each step's time), `plan.json`, `machine.json`, `run.log`, and `report.md`, `runs.csv`, `summary.csv` from `bench/tools/report.py` |
 
 The libraries' runner is in bench/tools/cluster/: `gpubench.py` (one cuML or XGBoost run, called by `bench/tools/run.py`) and `gpubench-requirements-freeze.txt` (the venv's pinned versions).
