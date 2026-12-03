@@ -2,7 +2,7 @@
 \label{sec:design}
 
 \subsection{Datasets}
-We evaluate the implementations on five real-world datasets and one artificial dataset, summarized in Table~\ref{tab:datasets}. All attributes are numeric.
+Table~\ref{tab:datasets} summarizes the five real-world datasets and the artificial dataset on which we evaluate the implementations. All attributes are numeric.
 
 SUSY and HIGGS~\cite{baldi2014higgs} contain simulated particle collisions labeled as signal or background. As in the UCI repository, their last 500,000 samples form the test set. ECBDL'14~\cite{triguero2015ecbdl} comes from the protein structure prediction task of the ECBDL'14 Big Data Competition, with nominal attributes encoded as integers. MNIST8M~\cite{loosli2007mnist8m} contains 8.1 million handwritten digits (the MNIST training images and deformed copies of them), and SOREL-20M~\cite{harang2020sorel} is a malware detection benchmark of Windows executables. These three datasets use their official test sets. CHESS~\cite{kretowski2019edt} is an artificial, noise-free $3 \times 3$ checkerboard with two uniform attributes and two alternating classes. Its tree needs only nine leaves, so training time reflects the cost per sample. We generate datasets of 1M to 2B samples (the 1B set repeats the 100M set ten times) and use them only for timing.
 
@@ -30,7 +30,7 @@ CHESS~\cite{kretowski2019edt}       & 2    & 2  & 1M--2B & \multicolumn{1}{c}{--
 \end{table}
 
 \subsection{Hardware}
-The experiments run on four servers (Table~\ref{tab:hardware}). The CPU implementations run on \texttt{epyc} (AMD) and \texttt{dell} (Intel). \ImplGpu{} and \ImplHybrid{} run on \texttt{hopper} and \texttt{ampere}, each using one GPU with 80\,GiB of memory: an NVIDIA H100 attached over PCIe~5.0 x16, or an A100 over PCIe~4.0 x16. Every job has exclusive use of its server. \ImplParallel{} uses all cores of both sockets (48 on \texttt{epyc} and \texttt{dell}), and GPU runs may use all CPU cores of their server. Code is compiled with g++ 13.3 (\texttt{-O3}) and CUDA 12.9 on Ubuntu 24.04.
+Table~\ref{tab:hardware} lists the four servers on which the experiments run. The CPU implementations run on \texttt{epyc} (AMD) and \texttt{dell} (Intel). \ImplGpu{} and \ImplHybrid{} run on \texttt{hopper} and \texttt{ampere}, each using one GPU with 80\,GiB of memory: an NVIDIA H100 attached over PCIe~5.0 x16, or an A100 over PCIe~4.0 x16. Every job has exclusive use of its server. \ImplParallel{} uses all cores of both sockets (48 on \texttt{epyc} and \texttt{dell}), and GPU runs may use all CPU cores of their server. Code is compiled with g++ 13.3 (\texttt{-O3}) and CUDA 12.9 on Ubuntu 24.04.
 
 \begin{table}
 \caption{Hardware. Every server has two sockets with SMT disabled. CPU, cores, and clock (base/max turbo, GHz) are per socket, and RAM is per server. On \texttt{dell}, only 8 of the 16 memory channels are populated. Only one GPU is used.}
@@ -81,7 +81,7 @@ XGBoost      & 3.4.1  & CART & GPU                            & 256 \\
 
 Each run executes in a fresh process without warm-up: it loads the dataset, trains a single tree, and exits. Unless stated otherwise, trees are unpruned with a maximum depth of 10. We run each timing configuration ten times and report the mean. We record training time, tree size, peak host and GPU memory, and test accuracy.
 
-Training time covers all data-dependent work from the training set in host memory to the finished tree: memory allocation, upload to the GPU, presorting, indexing or binning, and tree construction. It excludes file I/O, process and runtime startup, prediction, and evaluation. Each GPU implementation initializes only its CUDA context before the timer starts. We include kernel loading, memory-pool setup, and page-locked buffer allocation in the training time. All GPU implementations start from the same column-major, single-precision copy in host memory and use our faster staged upload (Section~\ref{sec:impl-gpu}) instead of each library's default transfer. This isolates data preparation and tree building rather than upload speed. Runtime breakdowns of the GPU implementations are a coarse guide only, as each implementation structures its phases differently.
+Training time covers all data-dependent work from the training set in host memory to the finished tree: memory allocation, upload to the GPU, presorting, indexing or binning, and tree construction. It excludes file I/O, process and runtime startup, prediction, and evaluation. Each GPU implementation initializes only its CUDA context before the timer starts. We include kernel loading, memory-pool setup, and page-locked buffer allocation in the training time. All GPU implementations start from the same column-major, single-precision copy in host memory and use our faster staged upload (Section~\ref{sec:impl-gpu}) instead of each library's default transfer. The shared upload isolates data preparation and tree building from upload speed. Runtime breakdowns of the GPU implementations are a coarse guide only, as each implementation structures its phases differently.
 
 \subsection{Energy Measurement}
 \label{sec:energy-method}
