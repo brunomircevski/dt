@@ -4,9 +4,9 @@
 \subsection{Datasets}
 We evaluate the implementations on five real-world datasets and one artificial dataset, summarized in Table~\ref{tab:datasets}. All attributes are numeric.
 
-SUSY and HIGGS~\cite{baldi2014higgs} contain simulated particle collisions labeled as signal or background. As in the UCI repository, their last 500,000 samples form the test set. ECBDL'14~\cite{triguero2015ecbdl} comes from the protein structure prediction task of the ECBDL'14 Big Data Competition, with nominal attributes encoded as integers. MNIST8M~\cite{loosli2007mnist8m} contains 8.1 million handwritten digits (the MNIST training images and deformed copies of them), and SOREL-20M~\cite{harang2020sorel} is a malware detection benchmark of Windows executables. These three datasets use their official test sets. CHESS~\cite{kretowski2019edt} is an artificial, noise-free $3 \times 3$ checkerboard with two uniform attributes and two alternating classes. Its tree needs only nine leaves, so training time reflects the cost per sample. We generate 1M to 2B samples (the 1B set repeats the 100M set ten times) for timing only.
+SUSY and HIGGS~\cite{baldi2014higgs} contain simulated particle collisions labeled as signal or background. As in the UCI repository, their last 500,000 samples form the test set. ECBDL'14~\cite{triguero2015ecbdl} comes from the protein structure prediction task of the ECBDL'14 Big Data Competition, with nominal attributes encoded as integers. MNIST8M~\cite{loosli2007mnist8m} contains 8.1 million handwritten digits (the MNIST training images and deformed copies of them), and SOREL-20M~\cite{harang2020sorel} is a malware detection benchmark of Windows executables. These three datasets use their official test sets. CHESS~\cite{kretowski2019edt} is an artificial, noise-free $3 \times 3$ checkerboard with two uniform attributes and two alternating classes. Its tree needs only nine leaves, so training time reflects the cost per sample. We generate datasets of 1M to 2B samples (the 1B set repeats the 100M set ten times) and use them only for timing.
 
-Our GPU implementations need about twice the size of the training set in GPU memory, so the full training sets of ECBDL'14 and SOREL-20M do not fit into the 80\,GiB of our GPUs. To include them in the GPU experiments, we train on their first 15 million and 4 million samples, respectively.
+Our GPU-based implementations need about twice the size of the training set in GPU memory, so the full training sets of ECBDL'14 and SOREL-20M do not fit into the 80\,GiB of our GPUs. To include them in the GPU experiments, we train on their first 15 million and 4 million samples, respectively.
 
 \begin{table}
 \caption{Datasets. Size reports the training set stored as 32-bit floats (1\,GiB $= 2^{30}$ bytes).}
@@ -33,13 +33,13 @@ CHESS~\cite{kretowski2019edt}       & 2    & 2  & 1M--2B & \multicolumn{1}{c}{--
 The experiments run on four servers (Table~\ref{tab:hardware}). The CPU implementations run on \texttt{epyc} (AMD) and \texttt{dell} (Intel). \ImplGpu{} and \ImplHybrid{} run on \texttt{hopper} and \texttt{ampere}, each using one GPU with 80\,GiB of memory: an NVIDIA H100 attached over PCIe~5.0 x16, or an A100 over PCIe~4.0 x16. Every job has exclusive use of its server. \ImplParallel{} uses all cores of both sockets (48 on \texttt{epyc} and \texttt{dell}), and GPU runs may use all CPU cores of their server. Code is compiled with g++ 13.3 (\texttt{-O3}) and CUDA 12.9 on Ubuntu 24.04.
 
 \begin{table}
-\caption{Hardware. Every server has two sockets with SMT disabled. CPU, cores, and clock (base/max turbo, GHz) are per socket, and RAM is per server. On \texttt{dell}, 8/16 memory channels are populated. Only one GPU is used.}
+\caption{Hardware. Every server has two sockets with SMT disabled. CPU, cores, and clock (base/max turbo, GHz) are per socket, and RAM is per server. On \texttt{dell}, only 8 of the 16 memory channels are populated. Only one GPU is used.}
 \label{tab:hardware}
 \centering
 \setlength{\tabcolsep}{3.5pt}
 \begin{tabular}{@{}llrrll@{}}
 \toprule
-Node & CPU & Cores & Clock & RAM & GPU \\
+Server & CPU & Cores & Clock & RAM & GPU \\
 \midrule
 \texttt{hopper} & Xeon Gold 6444Y & 16 & 3.6/4.0  & 1\,TiB DDR5-4800   & H100 PCIe \\
 \texttt{ampere} & EPYC 7402       & 24 & 2.8/3.35 & 1\,TiB DDR4-3200   & A100 80GB PCIe \\
@@ -52,19 +52,19 @@ Node & CPU & Cores & Clock & RAM & GPU \\
 \subsection{Compared Implementations}
 \label{sec:compared}
 
-We evaluate all our implementations (Section~\ref{sec:impl}), for both CART and C4.5 to test the approach across different split criteria. To achieve the best performance with \ImplHybrid{}, we set the handoff threshold $m$ to the fastest value from a preliminary sweep for each dataset, server, and depth limit.
+We evaluate all our implementations (Section~\ref{sec:impl}), for both CART and C4.5 to test the approach across different split criteria. To achieve the best performance with \ImplHybrid{}, we set the handoff threshold $m$ to the fastest value from a preliminary sweep for each dataset, server, and maximum depth.
 
-To check our trees against reference implementations and place performance in context, we also compare with existing libraries (Table~\ref{tab:compared}). We evaluate training time and memory on HIGGS and MNIST8M, and test accuracy on all five real-world datasets (using the GPU subsamples for ECBDL'14 and SOREL-20M). On the CPU, scikit-learn~\cite{pedregosa2011sklearn} and rpart~\cite{therneau2026rpart} grow CART trees, and Weka J48~\cite{hall2009weka} and YaDT~\cite{ruggieri2004yadt} grow C4.5 trees. All libraries use the same depth limit and minimum leaf size (1 for CART, 2 for C4.5), have pruning disabled except in the accuracy comparison, and otherwise keep their default settings. For rpart, we set the complexity parameter to $-1$ and the minimum split size to 2 so that it grows the full tree. Because J48 provides no depth-limit option, we extended its tree builder to stop at the depth limit.
+To check our trees and place performance in context, we also compare with existing libraries (Table~\ref{tab:compared}). We evaluate training time and memory on HIGGS and MNIST8M, and test accuracy on all five real-world datasets (using the GPU subsamples for ECBDL'14 and SOREL-20M). On the CPU, scikit-learn~\cite{pedregosa2011sklearn} and rpart~\cite{therneau2026rpart} build CART trees, and Weka J48~\cite{hall2009weka} and YaDT~\cite{ruggieri2004yadt} build C4.5 trees. All libraries use the same maximum depth and minimum leaf size (1 for CART, 2 for C4.5), have pruning disabled except in the accuracy comparison, and otherwise keep their default settings. For rpart, we set the complexity parameter to $-1$ and the minimum split size to 2 so that it builds the full tree. Because J48 provides no maximum-depth option, we extend its tree builder to stop at the maximum depth.
 
-On the GPU, we compare with cuML~\cite{raschka2020cuml} and XGBoost~\cite{chen2016xgboost} for CART. Both grow a single tree from all samples and attributes. XGBoost uses unregularized squared-error loss on the class labels (one-hot encoded for multiclass datasets), whose split gain is proportional to the decrease in Gini impurity. Where its default node-histogram cache does not fit in GPU memory, we make it smaller, which does not change the tree. Both libraries split only at the edges of histogram bins, whereas our implementations consider every threshold.
+On the GPU, we compare with cuML~\cite{raschka2020cuml} and XGBoost~\cite{chen2016xgboost} for CART. Both build a single tree from all samples and attributes. XGBoost uses unregularized squared-error loss on the class labels (one-hot encoded for multiclass datasets), whose split gain is proportional to the decrease in Gini impurity. Where its default node-histogram cache does not fit in GPU memory, we make it smaller, which does not change the tree. Both libraries split only at the edges of histogram bins, whereas our implementations consider every threshold.
 
 \begin{table}
-\caption{Existing implementations compared with ours. Binning: histogram bins per attribute (the library's default).}
+\caption{Existing libraries compared with our implementations. Binning: histogram bins per attribute (the library's default).}
 \label{tab:compared}
 \centering
 \begin{tabular}{@{}llllr@{}}
 \toprule
-Implementation & Version & Algorithm & Hardware & Binning \\
+Library & Version & Algorithm & Hardware & Binning \\
 \midrule
 scikit-learn & 1.9.1  & CART & single-core CPU                & -- \\
 rpart        & 4.1.27 & CART & single-core CPU                & -- \\
@@ -79,9 +79,9 @@ XGBoost      & 3.4.1  & CART & GPU                            & 256 \\
 \subsection{Protocol and Measurement}
 \label{sec:protocol}
 
-Each run executes in a fresh process without warmup: it loads the dataset, trains a single tree, and exits. Unless stated otherwise, trees are unpruned with a maximum depth of 10. Each timing configuration is run ten times, and we report the mean. We record training time, tree size, peak host and GPU memory, and test accuracy.
+Each run executes in a fresh process without warm-up: it loads the dataset, trains a single tree, and exits. Unless stated otherwise, trees are unpruned with a maximum depth of 10. We run each timing configuration ten times and report the mean. We record training time, tree size, peak host and GPU memory, and test accuracy.
 
-Training time covers all data-dependent work from the training set in host memory to the finished tree: memory allocation, host-to-device transfer, presorting, indexing or binning, and tree construction. It excludes file I/O, process and runtime startup, prediction, and evaluation. Each GPU tool initializes only its CUDA context before the timer starts. Kernel loading, memory-pool setup, and page-locked buffer allocation are timed. All GPU tools start from the same column-major, single-precision copy in host memory and use our faster staged upload (Section~\ref{sec:impl-gpu}) instead of each library's default transfer. This isolates data preparation and tree building rather than upload speed. Runtime breakdowns of the GPU tools are a coarse guide only, as each tool structures its phases differently.
+Training time covers all data-dependent work from the training set in host memory to the finished tree: memory allocation, upload to the GPU, presorting, indexing or binning, and tree construction. It excludes file I/O, process and runtime startup, prediction, and evaluation. Each GPU implementation initializes only its CUDA context before the timer starts. We include kernel loading, memory-pool setup, and page-locked buffer allocation in the training time. All GPU implementations start from the same column-major, single-precision copy in host memory and use our faster staged upload (Section~\ref{sec:impl-gpu}) instead of each library's default transfer. This isolates data preparation and tree building rather than upload speed. Runtime breakdowns of the GPU implementations are a coarse guide only, as each implementation structures its phases differently.
 
 \subsection{Energy Measurement}
 \label{sec:energy-method}
@@ -91,4 +91,4 @@ We measure whole-server power at the power supply on \texttt{epyc} and \texttt{h
   \texttt{epyc:}   &\quad 36\,\mathrm{W} + 1.36\,P_{\mathrm{CPU}}, \\
   \texttt{hopper:} &\quad 54\,\mathrm{W} + 1.03\,P_{\mathrm{CPU}} + P_{\mathrm{GPU}}.
 \end{align*}
-We integrate this model over each tree's training interval. Validation against the power supply meter agrees within 1.1\,\%, and training times match the timing benchmark within 3\,\%.
+We integrate this model over each tree's training interval. The model agrees with the power supply meter within 1.1\,\%, and training times match the timing benchmark within 3\,\%.

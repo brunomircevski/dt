@@ -727,8 +727,8 @@ def libs():
                    color=MUTED, lw=0.6, clip_on=False)
 
     h = [plt.Rectangle((0, 0), 1, 1, color=TIMEC, label="training time (log)"),
-         plt.Rectangle((0, 0), 1, 1, color=RAMC, label="peak RAM"),
-         plt.Rectangle((0, 0), 1, 1, color=VRAMC, label="peak VRAM")]
+         plt.Rectangle((0, 0), 1, 1, color=RAMC, label="peak host memory"),
+         plt.Rectangle((0, 0), 1, 1, color=VRAMC, label="peak GPU memory")]
     legend_below(fig, h, handlelength=1.0, gap=0.03)
     save(fig, "results-libs", final=True)
 
@@ -762,7 +762,7 @@ def depth_ratio():
         ax.set_yticks([0.5, 1, 1.5, 2])
         ax.grid(axis="y", color=GRID, lw=0.3, zorder=0)
         ax.set_title(rf"\textbf{{{name}}}", pad=3)
-    axes[1].set_xlabel("depth limit", labelpad=1.5)
+    axes[1].set_xlabel("maximum depth", labelpad=1.5)
     axes[0].set_ylabel("Hybrid speedup")
     h = [Line2D([], [], color=c_node["hopper"], marker="o", ms=2.6, lw=0.8, label="H100"),
          Line2D([], [], color=c_node["ampere"], marker="s", mfc="white", ms=2.6, lw=0.8, label="A100"),

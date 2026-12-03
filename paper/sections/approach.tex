@@ -3,7 +3,7 @@
 
 Table~\ref{tab:impl} lists our implementations in the order in which they build on each other, from the textbook algorithm to \ImplHybrid{}, and summarizes how they differ. For simplicity, all of them support numeric attributes without missing values, omitting nominal attributes and multiway splits.
 
-All implementations share the same input format (32-bit float values and integer class labels) and double-precision split-scoring routine on CPU and GPU. Each evaluates candidate thresholds between adjacent distinct values. All five implementations produce identical trees in every configuration of Section~\ref{sec:results}. Compared node by node with scikit-learn and Release~8 of Quinlan's C4.5, our trees differ only in three cases: when splits tie exactly, when scikit-learn skips thresholds between values closer than $10^{-7}$, or when Release~8's single-precision arithmetic rounds a C4.5 gain.
+All implementations share the same input format (32-bit float values and integer class labels) and the same double-precision split-scoring routine on CPU and GPU. Each evaluates candidate thresholds between adjacent distinct values. All five implementations produce identical trees in every configuration of Section~\ref{sec:results}. Compared node by node with scikit-learn and Release~8 of Quinlan's C4.5, our trees differ only in three cases: when splits tie exactly, when scikit-learn skips thresholds between values closer than $10^{-7}$, or when Release~8's single-precision arithmetic rounds a C4.5 gain.
 
 Pruning runs after tree building through the same algorithm-specific routine in all implementations. CART with a fixed cost-complexity parameter $\alpha$ does not split a node when pruning would provably remove its subtree.
 
@@ -27,7 +27,7 @@ Pruning runs after tree building through the same algorithm-specific routine in 
 \subsection{Serial Implementations}
 \label{sec:impl-serial}
 
-\ImplSerialBase{} is our textbook baseline: at each node, it sorts the node's samples by every attribute, evaluates every threshold, selects the best split using the shared rule, and recurses on the two children. \ImplSerialOpt{} grows the same tree on a single thread, with two algorithmic optimizations. First, every attribute is sorted once before tree building and, after each split, stably partitioned so that both children remain sorted, as in SLIQ and SPRINT~\cite{mehta1996sliq,shafer1996sprint}. Second, provably suboptimal thresholds are skipped.
+\ImplSerialBase{} is our textbook baseline: at each node, it sorts the node's samples by every attribute, evaluates every threshold, selects the best split using the shared rule, and recurses on the two children. \ImplSerialOpt{} builds the same tree on a single thread, with two algorithmic optimizations. First, every attribute is sorted once before tree building and, after each split, stably partitioned so that both children remain sorted, as in SLIQ and SPRINT~\cite{mehta1996sliq,shafer1996sprint}. Second, provably suboptimal thresholds are skipped.
 
 \subsection{\ImplParallel}
 \label{sec:impl-parallel}
@@ -46,16 +46,16 @@ Because large nodes are limited by memory bandwidth, the implementation minimize
 \subsection{\ImplGpu}
 \label{sec:impl-gpu}
 
-\ImplGpu{} adapts \ImplSerialOpt{} to the GPU. Unlike the CPU implementations, it grows the tree breadth-first, processing all nodes of a level together so that deep levels with many small nodes still keep the GPU utilized. Data is uploaded attribute by attribute through page-locked staging buffers on the GPU's NUMA node. Each attribute is presorted as soon as it arrives while subsequent attributes are still being copied, hiding most of the presorting cost behind the upload.
+\ImplGpu{} adapts \ImplSerialOpt{} to the GPU. Unlike the CPU implementations, it builds the tree breadth-first, processing all nodes of a level together so that deep levels with many small nodes still keep the GPU utilized. Data is uploaded attribute by attribute through page-locked staging buffers on the GPU's NUMA node. Each attribute is presorted as soon as it arrives while subsequent attributes are still being copied, hiding most of the presorting cost behind the upload.
 
 At each level, the GPU divides every node's attributes into tiles, finds the best threshold in each tile, and reduces these to the best threshold per node and attribute. It skips thresholds within each tile and, for two classes, any tile whose upper bound on the gain is below the best gain already found. Tiles without any threshold, such as long runs of equal values, are skipped as well. Small nodes, which dominate deep levels, are processed by a single warp rather than a full thread block. Only the per-attribute best splits are transferred to the CPU, which applies the algorithm's split-selection rule. The GPU then partitions the split nodes and computes the class counts of every tile of the next level in the same pass, so each level requires only a single CPU--GPU round trip.
 
 \subsection{\ImplHybrid}
 \label{sec:impl-hybrid}
 
-\ImplHybrid{} combines \ImplGpu{} with \ImplParallel{}. The GPU grows large nodes breadth-first, while each child with fewer than $m$ samples is handed off to \ImplParallel{}, which grows its subtree depth-first on the CPU. The threshold $m$ balances the work between the two devices. Fig.~\ref{fig:small-nodes} illustrates this on a deep tree. As depth grows, samples shift into ever smaller nodes~(a). The CPU therefore takes over most of the nodes and eventually most of the samples~(b), while the GPU continues with the remaining large ones~(c).
+\ImplHybrid{} combines \ImplGpu{} with \ImplParallel{}. The GPU processes large nodes breadth-first, while each child with fewer than $m$ samples is handed off to \ImplParallel{}, which builds its subtree depth-first on the CPU. The threshold $m$ balances the work between the two devices. Fig.~\ref{fig:small-nodes} illustrates this on a deep tree. As depth increases, samples shift into ever smaller nodes~(a). The CPU therefore takes over most of the nodes and eventually most of the samples~(b), while the GPU continues with the remaining large ones~(c).
 
-Handoffs are asynchronous. At each level, the GPU gathers the remaining attributes of the handed-off children and copies them in the background into a reusable host buffer. Once the copy completes, CPU tasks grow those subtrees while the GPU continues with the next level. Each subtree's buffer space is reused as soon as that subtree finishes. The page-locked staging buffers used for these copies add a fixed setup cost that only deep trees recover.
+Handoffs are asynchronous. At each level, the GPU gathers the remaining attributes of the handed-off children and copies them in the background into a reusable host buffer. Once the copy completes, CPU tasks build those subtrees while the GPU continues with the next level. Each subtree's buffer space is reused as soon as that subtree finishes. The page-locked staging buffers used for these copies add a fixed setup cost that only deep trees recover.
 
 % paper/tools/diagrams/small_nodes.py (HIGGS level statistics; panel c schematic)
 \begin{figure}
