@@ -1,0 +1,46 @@
+# Paper Style Sheet
+
+Working note for `paper/main.tex` and `paper/sections/*.tex` (per `paper-writing` skill §2). Do not `\input` this file or copy it into `.tex` comments.
+
+## Template & Formatting
+- Document class: `llncs` (`\documentclass[runningheads]{llncs}`), bibliography style `splncs04`. Never adjust margins, font sizes, or `\vspace` to meet page limits.
+- `.tex` layout: one line per paragraph, `\item`, `\caption`, and `\plan{...}` (no hard line wrapping).
+- Quotes: US style (` ``quotes'' `) with periods and commas inside closing quotes.
+- Punctuation: US English spelling; serial comma ("CPUs, GPUs, and FPGAs"); "e.g.," and "i.e.," with comma; en-dash (`--`) for numeric ranges (`4.5--32`) and compound modifiers (`CPU--GPU`, `host--device`).
+- Cross-references: `Section~\ref{...}`, `Table~\ref{...}`, `Fig.~\ref{...}` (confirm `Figure` vs. `Fig.` at sentence start when reviewing Section 3+).
+- Citations: `~\cite{...}` with non-breaking space; name the work, not only its authors or citation number.
+- Numbers: spell out one to ten in prose except depths, parameter values, measurements, and units (`\,\%`, `\,GiB`, `\,s`, `\,W`, `$\times$`).
+
+## Voice & Tense
+- Pronoun: `"we"` everywhere.
+- Tense: present tense for paper narrative, methods, results, and conclusion; past tense where historically appropriate (e.g., "Fayyad and Irani showed").
+- Active voice for author actions ("we evaluate", "we subsample"); concise passive is fine for algorithm/system behavior.
+- Plain, direct language; no colloquialisms ("cheap", "blew up") and no empty hype words ("novel", "powerful", "delve", "seamlessly").
+- Keep sentences short and readable: generally at most two rendered lines in `llncs` (~24 words), allowing exceptions only where needed.
+
+## Chosen Terminology (One Term per Concept)
+| Concept | Chosen term | Avoid |
+|---|---|---|
+| Dataset row | sample | record, row, instance |
+| Dataset column | attribute | feature, column |
+| Tree creation | build / induce ("tree induction", "tree building") | grow |
+| Node work | process | — |
+| Our code | implementation(s) (macros: `\ImplSerialBase`, `\ImplSerialOpt`, `\ImplParallel`, `\ImplGpu`, `\ImplHybrid`) | tool(s) |
+| External code | existing libraries | tools |
+| GPU implementations together | GPU-based implementations | — |
+| Cooperative CPU+GPU method | hybrid approach | hybrid scheme |
+| CPU architecture | multicore CPU(s) | multicore processor(s) |
+| Device / host RAM | GPU memory / host memory | VRAM |
+| Machine in experiments | server | cluster node / node (reserved for tree nodes) |
+| Depth cap | maximum depth | depth limit |
+| Split finding | split search ("exact" used sparingly) | — |
+| Core induction family | classical top-down (decision) tree induction | greedy top-down induction |
+| Threshold pair wording | adjacent distinct values | consecutive distinct values |
+| Runtime metric | training time | runtime (except "runtime breakdown") |
+| Energy metric | energy consumption / energy per tree | — |
+| Startup overhead | fixed setup cost | overhead (for fixed GPU/hybrid setup) |
+
+## Narrative Framing
+- Main message: fast multicore CPU and GPU implementations of classical top-down tree induction (CART and C4.5), using the GPU when data fits in GPU memory and the CPU otherwise.
+- Hybrid approach: secondary exploration — cooperative CPU--GPU building of the same tree (GPU processes large nodes level by level, CPU threads build small subtrees depth-first); faster than GPU-Only on very deep trees.
+- Section 3 contains no measured numbers, dataset names, or unexplained tuning constants; no formula for handoff threshold $m$.
