@@ -1,14 +1,12 @@
 \section{Our Approach}
 \label{sec:impl}
 
-Table~\ref{tab:impl} lists our implementations in the order in which they build on each other, from the textbook algorithm to \ImplHybrid{}, and summarizes how they differ. For simplicity, all of them support numeric attributes without missing values, omitting nominal attributes and multiway splits.
+All our implementations follow classical top-down tree induction on numeric attributes without missing values, so every split is binary. At each node, they find the best threshold for every attribute and apply the algorithm's selection rule. CART chooses the largest decrease in Gini impurity, whereas C4.5 chooses the highest gain ratio among attributes with at least average information gain. Most training time goes into three steps per node: sorting samples by attribute, scanning each sorted attribute, and partitioning samples between children. Table~\ref{tab:impl} lists our implementations in the order in which they build on each other.
 
-All implementations share the same input format (32-bit float values and integer class labels) and the same double-precision split-scoring routine on CPU and GPU. Each evaluates candidate thresholds between adjacent distinct values. All five implementations produce identical trees in every configuration of Section~\ref{sec:results}. Compared node by node with scikit-learn and Release~8 of Quinlan's C4.5, our trees differ only in three cases: when splits tie exactly, when scikit-learn skips thresholds between values closer than $10^{-7}$, or when Release~8's single-precision arithmetic rounds a C4.5 gain.
-
-Pruning runs after tree building through the same algorithm-specific routine in all implementations. CART with a fixed cost-complexity parameter $\alpha$ does not split a node when pruning would provably remove its subtree.
+All implementations use the same input format (32-bit float values and integer class labels). They score thresholds with double-precision arithmetic on the CPU and GPU and break ties by a fixed rule. A node's split therefore depends only on its samples, not on processing order, so all implementations build identical trees. After tree building, every implementation runs the same pruning step for the chosen algorithm. With a fixed cost-complexity parameter $\alpha$, CART stops splitting a node whenever pruning would provably remove its subtree.
 
 \begin{table}
-\caption{Comparison of our implementations. \emph{Presorted}: sorted once before tree building and kept sorted by stable partitioning. \emph{Selective}: provably suboptimal thresholds are skipped.}
+\caption{Comparison of our implementations. \emph{Presorted}: sorted once before tree building. \emph{Selective}: provably suboptimal thresholds are skipped.}
 \label{tab:impl}
 \centering
 \begin{tabular}{@{}llllll@{}}
@@ -17,9 +15,9 @@ Pruning runs after tree building through the same algorithm-specific routine in 
 \midrule
 \ImplSerialBase{} & per node  & exhaustive & single-core CPU & --         & depth-first \\
 \ImplSerialOpt{}  & presorted & selective  & single-core CPU & --         & depth-first \\
-\ImplParallel{}   & presorted & selective  & CPU             & data, task & depth-first \\
+\ImplParallel{}   & presorted & selective  & multicore CPU   & data, task & depth-first \\
 \ImplGpu{}        & presorted & selective  & GPU             & data       & breadth-first \\
-\ImplHybrid{}     & presorted & selective  & CPU and GPU     & data, task & mixed \\
+\ImplHybrid{}     & presorted & selective  & CPU and GPU     & data, task & both \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -27,39 +25,37 @@ Pruning runs after tree building through the same algorithm-specific routine in 
 \subsection{Serial Implementations}
 \label{sec:impl-serial}
 
-\ImplSerialBase{} is our textbook baseline: at each node, it sorts the node's samples by every attribute, evaluates every threshold, selects the best split using the shared rule, and recurses on the two children. \ImplSerialOpt{} builds the same tree on a single thread, with two algorithmic optimizations. First, every attribute is sorted once before tree building and, after each split, stably partitioned so that both children remain sorted, as in SLIQ and SPRINT~\cite{mehta1996sliq,shafer1996sprint}. Second, provably suboptimal thresholds are skipped.
+\ImplSerialBase{} is our straightforward baseline implementation: at each node, it sorts samples by every attribute, scans every attribute, and recurses on both children. \ImplSerialOpt{} builds the same tree with two algorithmic optimizations. First, it presorts every attribute once before tree building, as in SLIQ and SPRINT~\cite{mehta1996sliq,shafer1996sprint}. Stable partitioning then keeps children sorted after each split without re-sorting. Second, it skips thresholds that provably cannot be optimal. It ignores thresholds inside runs of the same class~\cite{fayyad1992continuous}. It also computes upper bounds on the maximum possible gain to skip thresholds that cannot beat the best split found so far. For two classes, these bounds skip whole blocks of samples at once. All remaining thresholds are evaluated exactly.
 
 \subsection{\ImplParallel}
 \label{sec:impl-parallel}
 
-\ImplParallel{} parallelizes \ImplSerialOpt{} using a thread pool, combining data and task parallelism similarly to the NAP strategy proposed by Aldinucci et al.~\cite{aldinucci2014fastflow}. For large nodes () \plan{first time explain: node with many samples}, \plan {attribute sweeps  and partitioning run in parallel.} \plan{uprościć, kiedy jedno z dzieci} When a node is large enough to justify the new task overhead, one child is queued as a new task while the current thread continues with the other \plan {see visualisation in } (Fig.~\ref{fig:task-parallel}). Data parallelism handles the few large nodes near the root, and task parallelism handles the many small subtrees below. Initial presorting is also parallelized: large attributes are sorted in cache-sized buckets so that most of the sorting work stays in cache.
+\ImplParallel{} executes \ImplSerialOpt{} on a multicore CPU with a thread pool, combining data and task parallelism like the NAP strategy of Aldinucci et al.~\cite{aldinucci2014fastflow}. Figure~\ref{fig:task-parallel} illustrates both forms of parallelism on a small tree. Inside a large node, where parallelizing outweighs thread-wakeup cost, threads share attributes for scanning and partitioning. If there are fewer attributes than available threads, scanning each attribute of a large two-class node is also split across threads. Smaller nodes run on a single thread. When a split node is large enough to outweigh task-creation cost, its non-leaf left child is queued as a task. An idle thread picks it up, while the current thread continues with the right child. Otherwise, the current thread builds both children depth-first. Data parallelism thus handles the few large nodes near the root, and task parallelism handles the many small subtrees below.
 
-Because large nodes are limited by memory bandwidth, the implementation minimizes extra memory traffic. For large nodes, partitioning a parent and sweeping its children are fused into a single pass, so each level reads the parent's data only once. When a large two-class node has fewer attributes than threads, each attribute's sweep is divided across threads.
+Large nodes are limited by memory bandwidth rather than computation, so \ImplParallel{} minimizes memory traffic. For large nodes, partitioning writes each attribute directly into a spare buffer rather than staging and copying it back in place. During this partitioning pass, it also scans large non-leaf children immediately, avoiding a second read from memory. Initial presorting runs in parallel as well, splitting large attributes into cache-sized buckets that are radix sorted in cache.
 
 % paper/tools/diagrams/task_parallel.py (schematic)
 \begin{figure}
 \includegraphics[width=\textwidth]{diagram-task-parallel.pdf}
-\caption{Task parallelism in \ImplParallel{} (schematic). Color marks the thread that splits each node, and node size and block length grow with the number of samples. All threads split the gray node together, and arrows mark children passed to an idle thread.}
+\caption{Data and task parallelism in \ImplParallel{} (schematic). (a)~Color marks the thread that splits each node, and node size grows with the number of samples. (b)~The same nodes on four threads over time, where block length reflects processing time. All threads split the large gray node together, and dashed arrows mark children queued as tasks and picked up by an idle thread.}
 \label{fig:task-parallel}
 \end{figure}
 
 \subsection{\ImplGpu}
 \label{sec:impl-gpu}
 
-\ImplGpu{} adapts \ImplSerialOpt{} to the GPU. Unlike the CPU implementations, it builds the tree breadth-first, processing all nodes of a level together so that deep levels with many small nodes still keep the GPU busy. Data is uploaded attribute by attribute through page-locked staging buffers on the GPU's NUMA node. Each attribute is presorted as soon as it arrives while subsequent attributes are still being copied, hiding most of the presorting cost behind the upload.
+\ImplGpu{} adapts \ImplSerialOpt{} to the GPU. A single deep node offers too little work for thousands of GPU threads, so \ImplGpu{} builds the tree breadth-first and processes each level together. Each level therefore needs a small, fixed set of kernel launches and one CPU--GPU round trip, regardless of its node count. Data is uploaded attribute by attribute through page-locked staging buffers. Each attribute is presorted on the GPU as soon as it arrives, overlapping presorting with the upload of subsequent attributes. GPU memory holds one sorted copy of every attribute plus one spare buffer for partitioning.
 
-At each level, the GPU divides every node's attributes into tiles, finds the best threshold in each tile, and reduces these to the best threshold per node and attribute. It skips thresholds within each tile and, for two classes, any tile whose upper bound on the gain is below the best gain already found. Tiles without any threshold, such as long runs of equal values, are skipped as well. Small nodes, which dominate deep levels, are processed by a single warp rather than a full thread block. Only the per-attribute best splits are transferred to the CPU, which applies the algorithm's split-selection rule. The GPU then partitions the split nodes and computes the class counts of every tile of the next level in the same pass, so each level requires only a single CPU--GPU round trip.
+At each level, every attribute of every node is divided into fixed-size tiles to balance work across node sizes. The GPU counts classes in each tile and takes their prefix sum, giving each tile the class counts of all preceding samples for parallel scanning. Tiles without any threshold, such as runs of equal values, are skipped. For two classes, the GPU first scores thresholds at tile boundaries to get an initial best gain. As on the CPU, it then computes an upper bound on each tile's gain and skips any tile that cannot beat that gain. For each node and attribute, the GPU sends only the best threshold and its class counts to the CPU. The CPU then selects each node's split and marks leaves. Finally, the GPU partitions each split node that has non-leaf children, counting class totals per tile for the next level in the same pass.
 
 \subsection{\ImplHybrid}
 \label{sec:impl-hybrid}
 
-\ImplHybrid{} combines \ImplGpu{} with \ImplParallel{}. The GPU processes large nodes breadth-first and hands each child with fewer than $m$ samples off to \ImplParallel{}, which builds its subtree depth-first on the CPU. The threshold $m$ balances the work between the two devices. Fig.~\ref{fig:small-nodes} illustrates this division on a deep tree. As depth increases, samples shift into ever smaller nodes~(a). The CPU therefore takes over most of the nodes and eventually most of the samples~(b), while the GPU continues with the remaining large ones~(c).
+\ImplHybrid{} combines \ImplGpu{} and \ImplParallel{} to build the same tree cooperatively. The GPU processes large nodes level by level, whereas each child with fewer than $m$ samples is handed off to the CPU. The \ImplParallel{} builder builds these subtrees depth-first as thread-pool tasks while the GPU continues with the remaining large nodes. Figure~\ref{fig:small-nodes} illustrates both devices working concurrently. At each level, the GPU asynchronously copies only the non-constant attributes of handed-off children into reusable page-locked host buffers. The handoff threshold $m$ balances work between devices; Section~\ref{sec:design} describes how we select it.
 
-Handoffs are asynchronous. At each level, the GPU gathers the remaining attributes of the handed-off children and copies them in the background into a reusable host buffer. Once the copy completes, CPU tasks build those subtrees while the GPU continues with the next level. Each subtree's buffer space is reused as soon as that subtree finishes. The page-locked staging buffers used for these copies add a fixed setup cost that only deep trees recover.
-
-% paper/tools/diagrams/small_nodes.py (HIGGS level statistics; panel c schematic)
+% paper/tools/diagrams/small_nodes.py (schematic)
 \begin{figure}
 \includegraphics[width=\textwidth]{diagram-small-nodes.pdf}
-\caption{Small nodes in a deep tree (HIGGS, CART, depth $\le 30$, $m = 512$)}
+\caption{\ImplHybrid{} over time (schematic). The GPU processes levels breadth-first and hands off nodes with fewer than $m$ samples. CPU threads build those subtrees depth-first while the GPU continues.}
 \label{fig:small-nodes}
 \end{figure}

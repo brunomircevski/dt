@@ -7,7 +7,7 @@ Working note for `paper/main.tex` and `paper/sections/*.tex` (per `paper-writing
 - `.tex` layout: one line per paragraph, `\item`, `\caption`, and `\plan{...}` (no hard line wrapping).
 - Quotes: US style (` ``quotes'' `) with periods and commas inside closing quotes.
 - Punctuation: US English spelling; serial comma ("CPUs, GPUs, and FPGAs"); "e.g.," and "i.e.," with comma; en-dash (`--`) for numeric ranges (`4.5--32`) and compound modifiers (`CPU--GPU`, `host--device`).
-- Cross-references: `Section~\ref{...}`, `Table~\ref{...}`, `Fig.~\ref{...}` (confirm `Figure` vs. `Fig.` at sentence start when reviewing Section 3+).
+- Cross-references: `Section~\ref{...}`, `Table~\ref{...}`, `Figure~\ref{...}` at the start of a sentence and `Fig.~\ref{...}` mid-sentence (Springer `llncs` convention).
 - Citations: `~\cite{...}` with non-breaking space; name the work, not only its authors or citation number.
 - Numbers: spell out one to ten in prose except depths, parameter values, measurements, and units (`\,\%`, `\,GiB`, `\,s`, `\,W`, `$\times$`).
 
@@ -39,8 +39,11 @@ Working note for `paper/main.tex` and `paper/sections/*.tex` (per `paper-writing
 | Runtime metric | training time | runtime (except "runtime breakdown") |
 | Energy metric | energy consumption / energy per tree | — |
 | Startup overhead | fixed setup cost | overhead (for fixed GPU/hybrid setup) |
+| Sorted attribute pass | scan / scanning | sweep / sweeping |
+| Tuning $m$ | preliminary parameter search | preliminary sweep |
 
 ## Narrative Framing
 - Main message: fast multicore CPU and GPU implementations of classical top-down tree induction (CART and C4.5), using the GPU when data fits in GPU memory and the CPU otherwise.
 - Hybrid approach: secondary exploration — cooperative CPU--GPU building of the same tree (GPU processes large nodes level by level, CPU threads build small subtrees depth-first); faster than GPU-Only on very deep trees.
 - Section 3 contains no measured numbers, dataset names, or unexplained tuning constants; no formula for handoff threshold $m$.
+- Pending move to Section 5.1 (when reviewing Section 5): node-by-node tree verification against scikit-learn and Release 8 of Quinlan's C4.5 (differs only on exact ties, scikit-learn skipping thresholds between values closer than $10^{-7}$, or Release 8's single-precision rounding of a C4.5 gain), replacing the `(Section~\ref{sec:impl})` back-reference in `results.tex:10`.
