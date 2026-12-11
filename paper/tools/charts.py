@@ -438,7 +438,7 @@ def energy(algo="c45", cpu_nodes=("epyc",), gpu_nodes=("hopper",), mn_extra_cpu=
     t_line = offset_copy(ax_t.get_yaxis_transform(), fig=fig, x=line_off, y=0, units="points")
     t_lbl = offset_copy(ax_t.get_yaxis_transform(), fig=fig, x=lbl_off, y=0, units="points")
     for grp_lbl, y0, y1 in [(r"\textbf{(a)} ECBDL'14" + "\n" + r"15M, $d \le 10$", 0.0, ec_end),
-                            (r"\textbf{(b)} MNIST8M" + "\n" + r"no limit", mn_start, mn_end)]:
+                            (r"\textbf{(b)} MNIST8M" + "\n" + r"no max. depth", mn_start, mn_end)]:
         ymid = 0.5 * (y0 + y1)
         ax_t.text(0, ymid, grp_lbl, transform=t_lbl,
                   ha="center", va="center", rotation=90, fontsize=FS_LEG, color=INK, linespacing=0.95)
@@ -603,7 +603,7 @@ def libs():
 
     cart_groups = [
         ("Serial Baseline", "simple", "tree_simple", C, None),
-        ("Serial Opt.", "cpu", "tree", C, 1),
+        ("Serial Optimized", "cpu", "tree", C, 1),
         ("Parallel CPU", "cpu", "tree", C, 48),
         ("GPU-Only", "gpu", "tree_gpu_only", C, None),
         ("Hybrid", "gpu", "tree_cuda", C, None),
@@ -614,7 +614,7 @@ def libs():
     ]
     c45_groups = [
         ("Serial Baseline", "simple", "tree_simple", Q, None),
-        ("Serial Opt.", "cpu", "tree", Q, 1),
+        ("Serial Optimized", "cpu", "tree", Q, 1),
         ("Parallel CPU", "cpu", "tree", Q, 48),
         ("GPU-Only", "gpuonly", "tree_gpu_only", Q, None),
         ("Hybrid", "cuda", "tree_cuda", Q, None),
@@ -784,7 +784,7 @@ def chess():
     steps = [("presort", "presort", PHASE_C["presort"]),
              ("search", "split search", PHASE_C["search"]),
              ("partition", "partition", PHASE_C["partition"]),
-             ("transfer", r"CPU$\leftrightarrow$GPU transfer", PHASE_C["transfer"]),
+             ("transfer", "host--device transfer", PHASE_C["transfer"]),
              ("other", "setup and other", PHASE_C["other"])]
     cases = P.load(RES / "cluster-profiling", datasets)
     USED.extend(c["stale"] for c in cases.values())
