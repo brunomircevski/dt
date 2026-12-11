@@ -16,7 +16,7 @@ Working note for `paper/main.tex` and `paper/sections/*.tex` (per `paper-writing
 - Tense: present tense for paper narrative, methods, results, and conclusion; past tense where historically appropriate (e.g., "Fayyad and Irani showed").
 - Active voice for author actions ("we evaluate", "we subsample"); concise passive is fine for algorithm/system behavior.
 - Plain, direct language; no colloquialisms ("cheap", "blew up") and no empty hype words ("novel", "powerful", "delve", "seamlessly").
-- Keep sentences short and readable: generally at most two rendered lines in `llncs` (~24 words), allowing exceptions only where needed.
+- Keep sentences short and readable: generally at most two rendered lines in `llncs` (~24 words / ~145 characters), verified with `pdftotext` after building.
 
 ## Chosen Terminology (One Term per Concept)
 | Concept | Chosen term | Avoid |
@@ -46,10 +46,5 @@ Working note for `paper/main.tex` and `paper/sections/*.tex` (per `paper-writing
 - Main message: fast multicore CPU and GPU implementations of classical top-down tree induction (CART and C4.5), using the GPU when data fits in GPU memory and the CPU otherwise.
 - Hybrid approach: secondary exploration — cooperative CPU--GPU building of the same tree (GPU processes large nodes level by level, CPU threads build small subtrees depth-first); faster than GPU-Only on very deep trees.
 - Section 3 contains no measured numbers, dataset names, or unexplained tuning constants; no formula for handoff threshold $m$.
-
-## Writing Discipline & Pitfalls
-- Minimal prose: include only main conclusions; do not repeat raw numbers from tables/figures or re-state earlier sections; group related points into 2--3 paragraphs rather than one paragraph per point.
-- Sentence length: keep every sentence at most two rendered lines in `llncs` (~145 characters) and verify line wraps with `pdftotext` after building.
-- Literal audit after every edit: re-read every modified or split sentence for exact cause-and-effect and conceptual precision (algorithms are *implemented*, implementations are *accelerated*; never write "keep exactness by optimizing"; check neighboring clauses after deleting text; never leave a split sentence without its point).
-- Self-contained Conclusion: avoid dumping benchmark numbers, always name the baseline for any timing or speedup, and close with explicit future work.
-- No suspended hyphens: write "skipping blocks and tiles", not "block- and tile-skipping".
+- Section 5.6 reports C4.5 energy numbers matching the energy figure (omitting CART on MNIST8M).
+- Section 5.7 omits $m$-tuning and energy-coverage limits and avoids repeating dataset-specific memory numbers from Table 1.
