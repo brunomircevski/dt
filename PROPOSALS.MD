@@ -7,6 +7,10 @@ the archived `SUGGESTIONS.MD`, `git show 4a03c76f:SUGGESTIONS.MD`). Nothing
 here is implemented yet. Each one is a separate experiment for a separate
 agent.
 
+Two reviews went into this file; each proposal names its source:
+**GPT Astra** (proposals 1-5), **Gemini 4 Neon** (6-11), or both where the
+two reviews found the same idea (4 and 5, with the details merged).
+
 ## Rules for every experiment
 
 * **Do not touch the baseline implementation** (`--baseline`).
@@ -30,12 +34,16 @@ the most promising.
 
 ## Recommended order
 
-**2 → 4 → 5 → 1 → 3.** The first three are small and contained; 1 and 3
-promise the largest wins in both speed and memory but are big redesigns.
+**2 → 4 → 6 → 11 → 7 → 5 → 10 → 9 → 8 → 1 → 3.** The small, contained ones
+first (2, 4, 6, 11, 7, 5, 10: each touches one function or one buffer); the
+GPU kernel changes (9, 8) next; 1 and 3 promise the largest wins in both speed and memory but
+are big redesigns.
 
 ---
 
 ## 1. Compact presorted entries (4 bytes instead of 8)
+
+**By:** GPT Astra
 
 **Applies to:** CART on all data; C4.5 on features where it is exact. CPU
 first, GPU later.
@@ -76,6 +84,8 @@ faster on epyc and dell.
 
 ## 2. Binary gain bound from two corners instead of four
 
+**By:** GPT Astra
+
 **Applies to:** both criteria, CPU and GPU, two-class data. Smallest change,
 do it first.
 
@@ -105,6 +115,8 @@ bounded block/tile.
 ---
 
 ## 3. Exact histograms for low-cardinality features
+
+**By:** GPT Astra
 
 **Applies to:** both algorithms, data whose features have few distinct
 values (MNIST8M: 784 pixels, values 0..255; chess; other integer/discrete
@@ -137,6 +149,8 @@ mixed datasets later.
 
 ## 4. Smaller count tables
 
+**By:** GPT Astra, Gemini 4 Neon
+
 **Applies to:** CPU (`--optimized`, `--parallel`, the hybrid's CPU part),
 very large datasets.
 
@@ -153,10 +167,27 @@ entries) with direct `log2` above it, first on low-cardinality data, where
 the block skip already avoids most evaluations. The specialised binary
 sweeps must stay fast when the table no longer covers every count.
 
+Where the tables are read (Gemini 4 Neon): only in `TwoClassSweep`'s block
+bound (`estimateAt()`, `src/build/cpu_sweep.h`), never in the exact
+`cutGain`. So above a bounded table (or the static 65,536-entry
+`defaultCountTables()`), the bound can compute its values directly: for Gini
+`1/x` is one division; for entropy `x·log2 x` can use the float exponent plus
+a 4-8 KiB L1 table of `log2(1 + m)` with interpolation, its error bound added
+to `boundSlack_`. The bound only decides which blocks are skipped, so a
+slightly looser bound still gives the same tree (check that the skip rate
+does not drop). Besides memory this removes random reads into an 84-120 MB
+table on HIGGS and ECBDL C4.5.
+
 Also worth checking here: the open issue "C4.5 on big chess runs at two
 speeds" (`docs/PERFORMANCE.md`). The saved profiles put the extra time before
 the first sweep, where the count table is filled. A suspect, not a proven
-cause.
+cause. Gemini 4 Neon's reading of `bench/cluster-profiling/cpu-epyc-chess_2b`
+(C4.5, 10 runs): build 2.38-2.49 s with 7.6-7.8 thread-s of `other`, or
+2.84-3.12 s with 23-31 thread-s; sweep and partition are the same in both.
+`fillCountTables()` (`src/build/cpu_builder.cpp`) first-touches 16 GiB inside
+the build in `kChunks = 64` chunks on 48 threads (16 threads take a second
+chunk while 32 wait), so page-fault cost (THP, NUMA) lands directly on the
+critical path. Dropping the big table removes it either way.
 
 **Memory:** up to ~16 GB on chess 2B.
 **Risk:** low to medium.
@@ -164,6 +195,8 @@ cause.
 ---
 
 ## 5. Reuse the upload staging buffers for hybrid hand-offs
+
+**By:** GPT Astra, Gemini 4 Neon
 
 **Applies to:** `--hybrid` host code.
 
@@ -179,10 +212,190 @@ the second hand-off buffer only when the first hand-off needs it.
 
 The saved HIGGS profiles spend about 80-90 ms allocating the hand-off buffers
 while the depth-10 runs hand off only ~3 MB (CART) and ~5.6 MB (C4.5).
+(Gemini 4 Neon: `setup_buffers` is 48-66 ms with `--gpu-only` and 131 ms with
+`--hybrid` on the H100's HIGGS; chess hands off nothing at depth 10.)
+
+Also try (Gemini 4 Neon): allocate the staging buffers as 2 MiB-aligned
+`mmap` + `MADV_HUGEPAGE` + `cudaHostRegister`, as `PinnedBuffer` in
+`src/build/gpu_host.cuh` already does ("with huge pages 4x faster"), instead
+of `cudaMallocHost` with 4 KiB pages. This also speeds up the 4×32 MiB upload
+buffers that `--gpu-only` allocates.
 
 **Memory:** 128 MiB less page-locked RAM, more for shallow trees.
 **Risk:** low to medium: keep the synchronisation (`done` events), the
 buffers' NUMA placement (GPU's node) and the large transfer sizes.
+
+---
+
+## 6. C4.5 training-value thresholds without the distinct values
+
+**By:** Gemini 4 Neon
+
+**Applies to:** C4.5 on the CPU backends first; `--gpu-only` and
+`--hybrid` if their raw values are still available at the end.
+
+`DistinctValues` (every feature's sorted distinct training values) is used
+only by `c45UseTrainingValueThresholds()` (`src/algo/c45_pruning.cpp`),
+which replaces each decision node's threshold by the largest training value
+of its feature at or below it. Building it costs two extra passes over all
+presorted columns (`distinctValues()`, `src/build/cpu_grower.cpp`; 8 bytes
+per entry, all features) plus the values array itself. The saved profiles
+show the cost as C4.5's presort minus CART's on the same data: ECBDL 15M
++1.90 s on dell (4.16 vs 2.26 s, against a 8.8 s build) and +0.35 s on epyc
+(1.25 vs 0.90 s). On the GPU it is `presortDistinct` + `downloadDistinct`
+(about 100 ms on ECBDL 15M, more on SOREL 4M, which downloads ~1G floats).
+
+Instead, after the tree is grown (and pruned), group the decision nodes by
+feature and read only the raw column (`train.column(f)`, 4 bytes per row) of
+the features the tree uses (on ECBDL and SOREL most features are unused):
+
+* few thresholds on a feature (say ≤ 16): one pass keeping the max below
+  each threshold in registers;
+* more: sort the thresholds, find each value's slot by binary search, then a
+  prefix max over the slots. Same result as the binary search in the
+  distinct values.
+
+Fall back to the current path where it would be slower: very large trees
+(millions of thresholds on one feature, e.g. unlimited-depth airline) or a
+backend whose raw values were released. The thresholds must be bit-identical
+(`--dump` against main on every C4.5 case, pruned and unpruned).
+
+**Gain:** up to ~1.9 s (dell) and ~0.35 s (epyc) of C4.5 training on ECBDL
+15M, less on narrow data.
+**Memory:** the distinct values (up to 4 bytes per entry; GBs on SOREL and
+chess) are no longer kept.
+**Risk:** low to medium (threshold identity; the fallback rule).
+
+---
+
+## 7. Partition blocks: read each row's flag once
+
+**By:** Gemini 4 Neon
+
+**Applies to:** CPU `--multicore` big nodes (`partitionInBlocks()`,
+`src/build/cpu_builder.cpp`), most of all narrow data with many rows (chess).
+
+Each block of `kPartitionBlock` (16,384) entries first counts its left rows
+(`leftBit(leftBits, ...)` per entry), then `moveRows()` looks up the same
+16,384 flags again. The flags are indexed by row id, so in a deep node's
+column they are random reads into a bitmap of `rows / 8` bytes (250 MB on
+chess 2B, bigger than L3). Store the block's flags in a 2 KiB stack bitmap
+while counting (`popcount` for `mine`), and let the move read them from there
+in order. The second lookups may already hit L2/L3 (16K lines), so the gain
+is not certain: measure it.
+
+Partition is about half of `--multicore` training on chess 2B (epyc: 78
+thread-s of `partition` against 20 of sweep per run).
+
+**Gain:** unknown, possibly large on chess 500M-2B; small elsewhere.
+**Memory:** 2 KiB of stack per thread.
+**Risk:** low (same moves, same order). Keep the `Keep::Left/Right` paths and
+the non-temporal stores.
+
+---
+
+## 8. GPU partition: write fewer bytes
+
+**By:** Gemini 4 Neon
+
+**Applies to:** `--gpu-only` and the GPU levels of `--hybrid`.
+
+`partition` is the largest GPU kernel in the saved hopper profiles (CART,
+depth 10): 1,414 ms of ECBDL 15M's build, 453 of chess 2B's 783 ms, 49 ms
+of HIGGS's. Two ways to move less:
+
+1. **Children that are leaves are not written.** `NodeDesc::partition`
+   (`src/build/gpu_kernels.cuh`) is 0 only when both children are leaves; when
+   one is, its rows are still written to every column. Send a two-bit
+   keep mask instead (as the CPU's `Keep::Left/Right`) and skip the leaf
+   side's writes (the histogram counts for it are not needed either). Helps
+   lopsided splits (ECBDL, pure children) and deep trees.
+2. **A column that is every split node's winner stays where it is.** In the
+   winner's column a node's left rows are already a prefix of its range, so
+   if feature f is the split feature of every partitioned node of a level
+   (always at the root; often on chess, which has 2 features and 1-3 nodes
+   per level), f's column does not move. On chess 2B that is half the bytes
+   of those levels.
+
+Check `ptxas -v`: the partition kernels must not gain registers (see the
+register notes in `docs/PERFORMANCE.md`).
+
+**Gain:** (2) up to ~half of chess's partition levels; (1) depends on how
+many children are leaves, largest for unlimited depth.
+**Memory:** unchanged.
+**Risk:** medium (the slot bookkeeping in `GpuGrower`, the look-back
+counts, the next level's tile histograms).
+
+---
+
+## 9. GPU split kernels specialised by criterion and for two classes
+
+**By:** Gemini 4 Neon
+
+**Applies to:** `tileExactKernel`, `tileExactSmallKernel`, `tileBoundKernel`
+(`src/build/gpu_kernels.cuh`).
+
+The criterion is a runtime value (`params.criterion`), so every kernel holds
+both the Gini and the entropy (`log2`, double) code, and `isCut` compares in
+double even for CART (gap 0). Make the criterion a template parameter (two
+instantiations per kernel). For `MAXK == 2`, count only class 1 (class 0 is
+`position - left[1]`): one ballot and one counter instead of two. In
+`tileBoundKernel`, return early for a C4.5 tile with no allowed cut
+(`tileTries == 0`).
+
+`tileExact` takes 7.2 ms (CART) and 22.6 ms (C4.5) on the H100's HIGGS build
+and ~155 ms on ECBDL 15M (about 9% of the build).
+
+**Gain:** fewer registers and instructions in the exact sweep; size unknown.
+**Memory:** unchanged.
+**Risk:** medium: earlier kernel changes lost occupancy through registers
+(`docs/PERFORMANCE.md`); keep each change only if `ptxas -v` and the A/B
+agree.
+
+---
+
+## 10. GPU column slots aligned to 64 KiB instead of 2 MiB
+
+**By:** Gemini 4 Neon
+
+**Applies to:** `--gpu-only`, `--hybrid` on wide data.
+
+Every column slot is `rows` entries rounded up to `kSlotAlign` = 2 MiB
+(`src/build/gpu_grower.cu`). The rounding is the same for every slot, so the
+waste is up to 2 MiB times the slot count: about 1.55 MB × 2,382 slots =
+3.7 GB on SOREL 4M, 1.6 MB × 632 = 1.0 GB on ECBDL 15M. The alignment was
+added because unaligned slots made airline's partition 5% slower (commit
+5faed68a); a 64 KiB alignment keeps an old and a new place aligned alike for
+every cache line, sector and DRAM burst.
+
+**Gain:** none expected in time.
+**Memory:** up to 3.7 GB VRAM on SOREL 4M (it uses ~78 of the H100's 80 GB),
+~1 GB on ECBDL 15M.
+**Risk:** low. Accept only if partition time is unchanged on airline, ECBDL
+and HIGGS (hopper and ampere).
+
+---
+
+## 11. C4.5 pruning: a leaf as largest branch needs no routing
+
+**By:** Gemini 4 Neon
+
+**Applies to:** pruned C4.5, all backends (`C45Pruner::settle()`,
+`src/algo/c45_pruning.cpp`).
+
+`settle()` asks how many errors the largest branch makes with its sibling's
+rows (`errorsWithExtraRows()`), routing every row of the sibling. When the
+largest branch is a leaf, every row lands in it, so the answer is the leaf
+estimate of the node's own counts (`tree_.counts(id)`) with the **leaf's**
+label (`nodes[largest].label`, which may differ from the node's): O(classes)
+instead of a pass over the sibling's rows. After bottom-up pruning of a full
+tree this is the common case near the leaves. The result must be the same
+double (same estimator call on the same counts).
+
+**Gain:** a share of the pruning time (ECBDL full tree: 1.9 s,
+`docs/CPU.md`); measure on the pruned accuracy benchmark.
+**Memory:** unchanged.
+**Risk:** low.
 
 ---
 
@@ -212,3 +425,12 @@ See `docs/PERFORMANCE.md` and `docs/FLOAT-VS-DOUBLE.md` for the numbers.
   2^k-way partitions or SLIQ class lists, dense row ids per subtree,
   `markGoesLeft` only over the winner's tiles, batched task submission, a
   cross-feature bound for C4.5.
+* **Looked at by Gemini 4 Neon and not proposed:** a tile/block bound for
+  more than two classes from superadditivity (`W(l) ≥ W(a)` for `l ≥ a`; valid
+  but close to G3, which gained only 0.4%, and MNIST8M's columns have few
+  cuts); cheaper `ThreadPool::parallelFor` wake-ups (no evidence that wake-ups,
+  not load imbalance, are the idle time); the GPU memory pool's first
+  `cudaMallocAsync` stall (already fixed in `gpuPrepare()`); not allocating
+  `hostGoesLeft_` with `--gpu-only` (never touched, so no RSS); folding the
+  presort's prefix count into its first pass (saves one 4-byte read of a
+  ~40-byte-per-row presort).
