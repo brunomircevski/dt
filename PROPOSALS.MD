@@ -7,8 +7,9 @@ the archived `SUGGESTIONS.MD`, `git show 4a03c76f:SUGGESTIONS.MD`). Nothing
 here is implemented yet. Each one is a separate experiment for a separate
 agent.
 
-Two reviews went into this file; each proposal names its source:
-**GPT Astra** (proposals 1-5), **Gemini 4 Neon** (6-11), or both where the
+Three reviews went into this file; each proposal names its source:
+**GPT Astra** (proposals 1-5), **Gemini 4 Neon** (6-11), **Gemini second pass**
+(12-19, bolder architectural and hardware-level ideas), or both where the first
 two reviews found the same idea (4 and 5, with the details merged).
 
 ## Rules for every experiment
@@ -34,10 +35,12 @@ the most promising.
 
 ## Recommended order
 
-**2 → 4 → 6 → 11 → 7 → 5 → 10 → 9 → 8 → 1 → 3.** The small, contained ones
-first (2, 4, 6, 11, 7, 5, 10: each touches one function or one buffer); the
-GPU kernel changes (9, 8) next; 1 and 3 promise the largest wins in both speed and memory but
-are big redesigns.
+**2 → 4 → 6 → 11 → 7 → 5 → 18 → 10 → 9 → 8 → 17 → 16 → 14 → 15 → 1 → 3 → 13 → 12 → 19.**
+The small, contained ones first (2, 4, 6, 11, 7, 5, 18, 10: each touches one
+function, threshold or buffer); the GPU kernel and staging-copy changes next
+(9, 8, 17, 14) alongside CPU SIMD/NUMA (16, 15); the major data-structure and
+system redesigns last (1, 3, 13, 12, 19), which promise the largest wins in both
+speed and memory.
 
 ---
 
@@ -396,6 +399,340 @@ double (same estimator call on the same counts).
 `docs/CPU.md`); measure on the pruned accuracy benchmark.
 **Memory:** unchanged.
 **Risk:** low.
+
+---
+
+## 12. Exact histogram-pruned CART (branch-and-bound over quantile bins)
+
+**By:** Gemini second pass
+
+**Applies to:** CART on all datasets (continuous and discrete, CPU and GPU);
+generalizes proposal 3 to arbitrary continuous float32 features without losing
+exactness.
+
+Presorted columns move `16 · F · n` bytes per tree level (read + write 8-byte
+entries across all `F` features), which is why partition is 69% of CPU time and
+82% of GPU build time on ECBDL 15M and why full ECBDL'14 (32M × 631) and full
+SOREL-20M (12.7M × 2,381) do not fit on an 80 GiB GPU. Histogram libraries
+(LightGBM, XGBoost, cuML) avoid presorting and per-feature partitioning, but
+give approximate splits. You can get **histogram speed and memory with 100%
+exact CART trees**:
+
+1. **Quantile binning once (no presort):** From a deterministic sample (e.g.
+   65K rows per feature), pick up to 255 sorted split edges so each feature is
+   stored as a `uint8_t` bin matrix (`1 · F · n` bytes, **8× smaller** than
+   presorted columns). Heavy-hitter values (such as `0.0f` on sparse features)
+   get their own exact singleton bin.
+2. **Histogram + subtraction trick:** Each node owns only a slice of a single
+   `4 · n` row-id array (no per-feature partitioning — **2F× less partition
+   traffic**). Build 256-bin class histograms for the **smaller** child only
+   (`<= 0.5 · F · n` bytes read per level, up to **32× less memory traffic**
+   than presorted columns) and get the larger child's histogram by subtraction
+   from the parent's.
+3. **Exact branch-and-bound pruning of bins:** Because bin intervals are
+   disjoint and ordered, every valid bin boundary is a real cut whose exact
+   gain is a proven lower bound on the node's best gain:
+   `nodeLower = max_{f, b} gain(f, b)` across all features. For every bin `b`
+   of every feature `f`, compute the exact upper bound `binUpper(f, b)` from
+   the counts before and after bin `b` (two-corner bound from proposal 2 for
+   `K = 2`, or superadditivity `(W(total) - W(a) - W(total - z)) / n` for
+   `K > 2`). Any bin with `binUpper + boundSlack < nodeLower - kTieEps`
+   provably cannot beat or tie `nodeLower` and is eliminated — typically
+   **95-99%+ of all features and >99% of bins** on wide CART datasets.
+4. **Exact refinement of surviving bins only:** For the tiny fraction of
+   surviving multi-value bins, gather their raw `(value, class)` pairs from
+   `train.column(f)`, sort them in cache (or run a 2nd-level 256-way sub-bin
+   filter if a surviving bin is large), and evaluate exact double-precision
+   `cutGain` with the standard `kTieEps` tie rule. Singleton bins (and all
+   features with ≤ 256 distinct values, like MNIST8M) need zero refinement. If
+   the winning cut is a bin boundary, one pass over the single winning feature
+   recovers the exact `(leftValue, rightValue)` midpoint.
+
+On GPU, the `uint8_t` bin matrix for **full ECBDL'14 (20.2 GB)** and **full
+SOREL-20M (30.2 GB)** fits comfortably in 80 GiB VRAM (with the ~0.5%
+surviving bins refined on the host from raw host RAM when raw floats do not
+fit on device). Note: for C4.5, exact MDL `tries` counting inside unrefined
+continuous bins with `< 1e-5` gaps is harder; start with CART (which does not
+use `tries`), plus C4.5 features whose bins are singletons or have all values
+more than `1e-5` apart.
+
+**Gain:** potentially 3-10× faster CART on wide datasets (ECBDL, SOREL,
+MNIST8M) and enables full ECBDL'14 / full SOREL-20M on a single 80 GiB GPU.
+**Memory:** replaces `8 · (F + spare) · n` presorted columns with `1 · F · n`
+bin codes (~8× less working memory).
+**Risk:** high (major redesign; must handle near-pure / zero-gain nodes where
+many bins survive without regressing vs presorted; verify bit-identical CART
+trees across all datasets and edge cases).
+
+---
+
+## 13. Sparse (default-value-omitted) presorted columns
+
+**By:** Gemini second pass
+
+**Applies to:** both **CART and C4.5**, CPU and GPU, on any continuous or
+discrete feature where one dominant value `v0` (typically `0.0f`) makes up
+≥ 50-60% of rows (MNIST8M ~81% zeros, SOREL-20M / SOREL 4M, sparse features of
+ECBDL'14, one-hot features of covertype).
+
+Unlike proposals 1, 3 and 12, this works cleanly for **continuous sparse C4.5
+features** as well as CART:
+
+* At presort time, if feature `f`'s most frequent value `v0` covers ≥ 60% of
+  rows, **omit all `v0` rows from column `f`** — store only the sorted
+  non-`v0` entries (each `(node, f)` tracks its own `[begin, end)` range, which
+  the GPU's `Segment` struct already supports).
+* During a sweep of `(node, f)`, the class counts of the omitted `v0` rows are
+  exact by subtraction: `missing[k] = nodeTotal[k] - sum(non-v0 entries)`.
+  Sweep entries `< v0`, inject the entire `missing[0..K-1]` vector in one O(K)
+  step when crossing `v0` (handling the cuts just before and after `v0`, C4.5's
+  `1e-5` gap around `v0`, and `isSkippableCut` for `missingCount == 1`), then
+  sweep entries `> v0`.
+* When a sparse column wins a split, **one side of the split contains zero `v0`
+  rows** (all `v0` rows go left if `v0 <= threshold`, else right). Always mark
+  the side that excludes `v0` directly from the compact sparse column and flip
+  `marksRight` if needed — no dense column or raw values required on GPU. Keep
+  one tiny `4 · n` dense row-id list only if C4.5 pruning needs `leafOfRow` for
+  a node whose active features are all sparse.
+* A node whose range in a sparse feature is empty immediately drops that
+  feature as constant (`== v0`).
+
+**Gain:** cuts presort, partition, and (with sparse upload) PCIe traffic
+proportionally to density (~3-5× on MNIST8M and sparse SOREL features) for
+**both** CART and C4.5.
+**Memory:** 3-5× smaller presorted columns on sparse datasets (potentially
+fitting much larger SOREL samples on 80 GiB GPUs).
+**Risk:** medium to high (per-`(node, feature)` ranges on CPU, careful edge
+cases for `v0` cuts, C4.5 `1e-5` gap and singleton boundary rule).
+
+---
+
+## 14. Folded SIMD packing, zero-compression and bit-range inside GPU staging copies
+
+**By:** Gemini second pass
+
+**Applies to:** `--gpu-only` and `--hybrid` upload + presort
+(`uploadStaged()`, `gatherKernel`, `cub::DeviceRadixSort` in
+`src/build/gpu_grower.cu`), which make up **31-40% of total GPU training time**
+on ECBDL 15M (1.08 s), SOREL 4M (~1.1 s), MNIST8M (~0.7 s) and chess 2B
+(0.50 s).
+
+Earlier `PACK` and `SORTBITS` experiments (`docs/PERFORMANCE.md`, October 2026)
+were slower because they ran a **separate** host scan over the dataset before
+staging. As that note observed, *"a new try would have to fold the scan into
+the staging copy."* In `uploadStaged()`, 16-24 CPU copier threads are already
+reading every float from host RAM into the 32 MiB staging buffers while waiting
+on PCIe DMA (~35-52 GB/s on H100, ~24 GB/s on A100 — far below host memory
+bandwidth). Folding SIMD inspection and lossless packing into that copy loop
+adds **zero extra host DRAM reads**:
+
+* **Integer packing:** Detect chunks/features of integers in `[0, 255]` (all
+  784 features of MNIST8M, binary/small-int features of ECBDL/SOREL) and pack
+  into `uint8_t` (4× less PCIe) or `uint16_t` (2× less PCIe) directly into the
+  staging buffer; `gatherKernel` unpacks on the fly at 2 TB/s.
+* **Sparse zero-compression:** For chunks with >60% zeros (SOREL, ECBDL), emit
+  a 1-bit-per-row mask plus only non-zero floats (up to 4× less PCIe), unpacked
+  by `gatherKernel` (or kept sparse with proposal 13).
+* **Exact `(begin_bit, end_bit)` for CUB radix sort:** Compute `all` (AND) and
+  `any` (OR) of the float sort keys in registers during the staging copy, and
+  pass the exact varying bit range to `cub::DeviceRadixSort::SortKeys`: 8 bits
+  instead of 32 on byte features (4× fewer radix passes), ~26 bits on `chess`
+  (-25% `presortSort`).
+
+**Gain:** up to ~0.5 s on MNIST8M (-22% total GPU time), ~0.4-0.7 s on SOREL
+4M and ECBDL 15M, ~50 ms on `chess_2b`.
+**Memory:** unchanged (or slightly less temporary device space).
+**Risk:** medium (staging protocol + unpack kernel; must keep upload
+pipelining and overlap with presort).
+
+---
+
+## 15. Socket-affine column slots and NUMA-aware pool on multi-socket CPUs
+
+**By:** Gemini second pass
+
+**Applies to:** `--parallel` on 2-socket servers (`epyc`: 2× EPYC 9255;
+`dell`: 2× Xeon Gold 6542Y), both CART and C4.5, wide datasets (ECBDL'14,
+SOREL-20M, MNIST8M, HIGGS).
+
+Currently `work_` (`174 GiB` on full ECBDL, `242 GiB` on full SOREL-20M) is
+first-touched by whichever thread grabs each feature during `presortBig`, and
+`partition()` moves features into arbitrary free slots from a global queue. On
+2-socket servers, roughly **half of all column reads and writes cross the
+inter-socket link (xGMI / UPI)** — moving ~680 GB across sockets on ECBDL 15M
+alone. This is distinct from the dropped hybrid-GPU NUMA branch
+(`docs/PERFORMANCE.md`, which only pinned tiny GPU hand-off subtrees) and from
+single-socket `numactl --membind`.
+
+Instead, partition features and spare slots evenly by NUMA node (Socket 0 owns
+features `0 .. F/2 - 1` and `spare / 2` spare slots; Socket 1 owns the rest)
+with a per-socket worker queue and per-socket free-slot list:
+
+* During `presortBig` (`chunks == 1`), each socket presorts only its own
+  features into its own slots (100% local first-touch).
+* During big-node sweeps and out-of-place partitions (`partitionAndSweep`),
+  each socket processes only its own features and moves them only into its own
+  socket's spare slots (**100% local DRAM reads and writes, zero cross-socket
+  column traffic**). Only the small `leftBits` bitmap (1.3-2.5 MB, cached in
+  both sockets' L3) is read across sockets.
+* For small depth-first subtrees (where one thread owns all features of a
+  node), let work-stealing across sockets run as today once nodes fit in L3.
+
+**Gain:** higher effective memory bandwidth and better 48-thread scaling on
+wide datasets (especially `dell`, which currently scales only 24-28× on 48
+cores, and `epyc` on full ECBDL'14 / SOREL-20M).
+**Memory:** unchanged.
+**Risk:** medium (per-socket `ThreadPool` queues + per-socket slot allocation;
+must not hurt narrow datasets like `chess` with 2 features, where `chunks > 1`
+keeps all cores busy).
+
+---
+
+## 16. Runtime-dispatched AVX-512 `VPCOMPRESSQ` partition and wide SIMD mark/sweep (CPU)
+
+**By:** Gemini second pass
+
+**Applies to:** `--optimized`, `--parallel`, and `--hybrid` CPU subtrees, both
+CART and C4.5, on AVX-512 CPUs (`epyc` Zen 4, `dell` and `hopper` Sapphire
+Rapids).
+
+The Makefile compiles with baseline SSE2 only because global `-march=native`
+regressed 1-thread EPYC C4.5 by 5-7% (`docs/PERFORMANCE.md`). However, all
+cluster CPUs support native 512-bit AVX-512 with 1-cycle register
+`VPCOMPRESSQ`. Compiling **only** the hot memory-compaction and counting loops
+with `__attribute__((target("avx512f,avx512vl,popcnt")))` behind a runtime
+`__builtin_cpu_supports("avx512f")` check avoids touching GCC's codegen on any
+other function:
+
+* **Vectorized 2-way stable partition (`partitionFeature`, `partitionAndSweep`,
+  `moveRows`):** Load 8 entries (64 B = 1 cache line), form an 8-bit mask from
+  `leftBits` (or load 1 byte directly from proposal 7's `blockBits`), emit both
+  sides branchlessly with register `_mm512_maskz_compress_epi64` +
+  `_mm512_storeu_si512` (1 instruction per side for 8 entries instead of 8-16
+  scalar stores and loop-carried index updates), advance by `popcnt(mask)` and
+  `8 - popcnt(mask)`. In `partitionAndSweep::flush()`, write full 64-byte cache
+  lines with `_mm512_stream_si512` (8× fewer streaming stores than
+  `_mm_stream_si64`).
+* **`markByValue()` (`src/build/cpu_builder.cpp`):** Compare 16 floats at once
+  via `_mm512_cmp_ps_mask` (4 instructions per 64-bit word vs 16 SSE2 passes).
+* **`TwoClassSweep` block loops (`src/build/cpu_sweep.h`):** 16-entry
+  `blockOnes` in 4 AVX-512 instructions and 8-wide double `blockTries` for
+  C4.5 (4× wider than SSE2).
+
+Biggest win is on L1/L2-resident in-place partitions (`partitionFeature` in
+deep trees and `--hybrid` CPU subtrees, which are compute-bound) and on
+1-thread `--optimized` builds.
+
+**Gain:** potentially 2-4× faster in-place partitions (deep trees, `--hybrid`
+CPU side) and faster `--optimized` / `markByValue` / `partitionAndSweep` on
+Zen 4 and Sapphire Rapids.
+**Memory:** unchanged (64-byte tail padding on staging buffers).
+**Risk:** low to medium (no FP rounding changes; portable binary via runtime
+CPUID dispatch; test on both `epyc` and `dell` for any AVX-512 frequency
+downclocking on Intel).
+
+---
+
+## 17. GPU `partitionKernel` memory-subsystem and specialization overhaul
+
+**By:** Gemini second pass
+
+**Applies to:** `--gpu-only` and `--hybrid` (`partitionKernel` in
+`src/build/gpu_kernels.cuh`). Orthogonal to proposal 8 (fewer bytes written)
+and proposal 9 (split kernels).
+
+On the H100 (2,000 GB/s HBM), `partitionKernel` takes **1,414 ms** (82% of
+build) on ECBDL 15M and runs at only **~950 GB/s** (~48% of HBM bandwidth).
+Four targeted fixes inside the kernel:
+
+1. **Pin `goesLeft_` in L2 + streaming hints on `src`/`dst`:** Each level
+   streams ~150 GB of `src` and `dst` through the 50 MB L2 cache, evicting
+   `goesLeft_` (1.3-2 MB), which is reused 28-2,381 times per level. Set a
+   CUDA L2 access policy window (`cudaAccessPropertyPersisting`) on `goesLeft_`
+   and use `__ldcs` / `__stcs` streaming hints for `src` and `dst`.
+2. **Specialize `partitionKernel` on `bool HasGap`:** CART currently runs FP64
+   `isCut(previous, entry.value, 0.0)` on every entry (85B entries on ECBDL)
+   instead of 1-cycle FP32 `previous < entry.value`.
+3. **Two-class fast path for next-level histograms:** Replace
+   `__match_any_sync` + per-32-entry shared `atomicAdd` (up to 256 shared
+   atomics/block) with warp-local ballot counters flushed to shared memory once
+   per warp for `classCount == 2` (covers HIGGS, SUSY, ECBDL, SOREL, chess).
+4. **Pad `TileState` from 40 B to 64 B (`alignas(64)`):** Eliminates cache-line
+   straddling and false sharing between adjacent tiles spinning on `volatile`
+   lookback words.
+
+**Gain:** directly attacks the 82%-of-build kernel on ECBDL, SOREL and HIGGS;
+measure each sub-item and check `ptxas -v` so register count does not rise.
+**Memory:** negligible (+24 B per tile for `TileState`).
+**Risk:** medium (register pressure / occupancy must stay at 48 regs).
+
+---
+
+## 18. Cache-aware non-temporal store threshold on CPU
+
+**By:** Gemini second pass
+
+**Applies to:** `--optimized` (largest win) and `--parallel`
+(`partitionAndSweep()`, `moveRows()` in `src/build/cpu_builder.cpp`).
+
+Every out-of-place partition (`count >= 32,768`) unconditionally uses
+non-temporal stores (`_mm_stream_si64`). Plain stores *everywhere* were tried
+and dropped (`docs/PERFORMANCE.md`) because root-level columns (GBs) exceed L3
+and suffer read-for-ownership traffic. However, on smaller nodes (e.g. a
+32K-150K row HIGGS or SUSY node = 5-30 MB, well inside EPYC's 128 MB/socket L3
+and Xeon's 60 MB/socket L3), non-temporal stores evict the children's columns
+all the way to DRAM right before the next depth reads them right back.
+`docs/PERFORMANCE.md` (October 2026) already flagged this as the leading
+suspect for an uninvestigated **6-19% slowdown** on `--optimized` HIGGS and
+SUSY when serial switched to out-of-place partitioning.
+
+Gate non-temporal stores on working-set size (`count * features.size() *
+sizeof(Entry) > kNtThreshold`, e.g. 16-32 MiB on 1 thread, scaled down by
+concurrent active subtrees on `--parallel`): keep NT stores for huge nodes
+that exceed L3, and use regular cacheable stores once a subtree fits in L3.
+Also record `firstVal`/`lastVal` in registers during `partitionAndSweep`
+instead of reading `target[0]` and `target[end - 1]` back from DRAM right
+after `_mm_sfence()` (`src/build/cpu_builder.cpp:1117`).
+
+**Gain:** recovers the 6-19% `--optimized` regression on HIGGS/SUSY and speeds
+up mid-depth subtrees on deep trees.
+**Memory:** unchanged.
+**Risk:** low (two-line store dispatch; tune threshold on both `epyc` and
+`dell`).
+
+---
+
+## 19. Feature-sharded multi-GPU (`--gpus N`, single-node 4× H100 / 4× A100)
+
+**By:** Gemini second pass
+
+**Applies to:** `--gpu-only` and `--hybrid` on multi-GPU servers (`hopper` has
+4× H100 = 320 GiB VRAM; `ampere` has multiple A100 80 GiB), both CART and
+C4.5. Keep `--gpus 1` as default for single-GPU comparisons.
+
+As the paper notes, full ECBDL'14 (32M × 631) and full SOREL-20M (12.7M ×
+2,381) do not fit on one 80 GiB GPU, and single-GPU training is bounded by one
+PCIe link and one GPU's HBM bandwidth. Presorted tree growing shards cleanly
+by **feature**:
+
+* Assign each GPU `g` a disjoint slice of `F / G` features.
+* **Upload + presort** run concurrently across all `G` GPUs on independent PCIe
+  links (up to 4× aggregate upload bandwidth: ~200 GB/s on 4× H100).
+* **Split search (steps 0-4)** runs independently per GPU with zero inter-GPU
+  traffic; each GPU sends only its small `segmentBest` slice to the host, which
+  runs `SplitRules::choose()` globally (**100% byte-identical tree**).
+* **Partition (step 5):** Only the 1-bit-per-row `goesLeft` bitmap (`n / 8`
+  bytes: 1.3 MB on HIGGS, 1.6 MB on full SOREL-20M, 4 MB on full ECBDL'14) is
+  broadcast from the winning feature's GPU to the other GPUs (NVLink / PCIe
+  P2P), then every GPU partitions its own `F / G` features at up to **4× HBM
+  bandwidth (8 TB/s aggregate)**.
+
+**Gain:** near-linear scaling (~3.3-3.8× on 4 GPUs for wide datasets like
+ECBDL, SOREL, MNIST8M) and unlocks GPU training on **full ECBDL'14** and
+**full SOREL-20M** without subsampling.
+**Memory:** scales VRAM capacity linearly with `G` (up to 320 GiB on 4× H100).
+**Risk:** high (multi-device stream/context management, P2P bitmap broadcast,
+multi-GPU hand-off gathering for `--hybrid`).
 
 ---
 
