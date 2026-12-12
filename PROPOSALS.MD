@@ -9,7 +9,7 @@ agent.
 
 Three reviews went into this file; each proposal names its source:
 **GPT Astra** (proposals 1-5), **Gemini 4 Neon** (6-11), **Gemini second pass**
-(12-19, bolder architectural and hardware-level ideas), or both where the first
+(12-17, bolder architectural and hardware-level ideas), or both where the first
 two reviews found the same idea (4 and 5, with the details merged).
 
 ## Rules for every experiment
@@ -35,12 +35,12 @@ the most promising.
 
 ## Recommended order
 
-**2 → 4 → 6 → 11 → 7 → 5 → 18 → 10 → 9 → 8 → 17 → 16 → 14 → 15 → 1 → 3 → 13 → 12 → 19.**
-The small, contained ones first (2, 4, 6, 11, 7, 5, 18, 10: each touches one
+**2 → 4 → 6 → 11 → 7 → 5 → 17 → 10 → 9 → 8 → 16 → 15 → 13 → 14 → 1 → 3 → 12.**
+The small, contained ones first (2, 4, 6, 11, 7, 5, 17, 10: each touches one
 function, threshold or buffer); the GPU kernel and staging-copy changes next
-(9, 8, 17, 14) alongside CPU SIMD/NUMA (16, 15); the major data-structure and
-system redesigns last (1, 3, 13, 12, 19), which promise the largest wins in both
-speed and memory.
+(9, 8, 16, 13) alongside CPU SIMD/NUMA (15, 14); the major data-structure
+redesigns last (1, 3, 12), which promise the largest wins in both speed and
+memory.
 
 ---
 
@@ -402,71 +402,7 @@ double (same estimator call on the same counts).
 
 ---
 
-## 12. Exact histogram-pruned CART (branch-and-bound over quantile bins)
-
-**By:** Gemini second pass
-
-**Applies to:** CART on all datasets (continuous and discrete, CPU and GPU);
-generalizes proposal 3 to arbitrary continuous float32 features without losing
-exactness.
-
-Presorted columns move `16 · F · n` bytes per tree level (read + write 8-byte
-entries across all `F` features), which is why partition is 69% of CPU time and
-82% of GPU build time on ECBDL 15M and why full ECBDL'14 (32M × 631) and full
-SOREL-20M (12.7M × 2,381) do not fit on an 80 GiB GPU. Histogram libraries
-(LightGBM, XGBoost, cuML) avoid presorting and per-feature partitioning, but
-give approximate splits. You can get **histogram speed and memory with 100%
-exact CART trees**:
-
-1. **Quantile binning once (no presort):** From a deterministic sample (e.g.
-   65K rows per feature), pick up to 255 sorted split edges so each feature is
-   stored as a `uint8_t` bin matrix (`1 · F · n` bytes, **8× smaller** than
-   presorted columns). Heavy-hitter values (such as `0.0f` on sparse features)
-   get their own exact singleton bin.
-2. **Histogram + subtraction trick:** Each node owns only a slice of a single
-   `4 · n` row-id array (no per-feature partitioning — **2F× less partition
-   traffic**). Build 256-bin class histograms for the **smaller** child only
-   (`<= 0.5 · F · n` bytes read per level, up to **32× less memory traffic**
-   than presorted columns) and get the larger child's histogram by subtraction
-   from the parent's.
-3. **Exact branch-and-bound pruning of bins:** Because bin intervals are
-   disjoint and ordered, every valid bin boundary is a real cut whose exact
-   gain is a proven lower bound on the node's best gain:
-   `nodeLower = max_{f, b} gain(f, b)` across all features. For every bin `b`
-   of every feature `f`, compute the exact upper bound `binUpper(f, b)` from
-   the counts before and after bin `b` (two-corner bound from proposal 2 for
-   `K = 2`, or superadditivity `(W(total) - W(a) - W(total - z)) / n` for
-   `K > 2`). Any bin with `binUpper + boundSlack < nodeLower - kTieEps`
-   provably cannot beat or tie `nodeLower` and is eliminated — typically
-   **95-99%+ of all features and >99% of bins** on wide CART datasets.
-4. **Exact refinement of surviving bins only:** For the tiny fraction of
-   surviving multi-value bins, gather their raw `(value, class)` pairs from
-   `train.column(f)`, sort them in cache (or run a 2nd-level 256-way sub-bin
-   filter if a surviving bin is large), and evaluate exact double-precision
-   `cutGain` with the standard `kTieEps` tie rule. Singleton bins (and all
-   features with ≤ 256 distinct values, like MNIST8M) need zero refinement. If
-   the winning cut is a bin boundary, one pass over the single winning feature
-   recovers the exact `(leftValue, rightValue)` midpoint.
-
-On GPU, the `uint8_t` bin matrix for **full ECBDL'14 (20.2 GB)** and **full
-SOREL-20M (30.2 GB)** fits comfortably in 80 GiB VRAM (with the ~0.5%
-surviving bins refined on the host from raw host RAM when raw floats do not
-fit on device). Note: for C4.5, exact MDL `tries` counting inside unrefined
-continuous bins with `< 1e-5` gaps is harder; start with CART (which does not
-use `tries`), plus C4.5 features whose bins are singletons or have all values
-more than `1e-5` apart.
-
-**Gain:** potentially 3-10× faster CART on wide datasets (ECBDL, SOREL,
-MNIST8M) and enables full ECBDL'14 / full SOREL-20M on a single 80 GiB GPU.
-**Memory:** replaces `8 · (F + spare) · n` presorted columns with `1 · F · n`
-bin codes (~8× less working memory).
-**Risk:** high (major redesign; must handle near-pure / zero-gain nodes where
-many bins survive without regressing vs presorted; verify bit-identical CART
-trees across all datasets and edge cases).
-
----
-
-## 13. Sparse (default-value-omitted) presorted columns
+## 12. Sparse (default-value-omitted) presorted columns
 
 **By:** Gemini second pass
 
@@ -475,7 +411,7 @@ discrete feature where one dominant value `v0` (typically `0.0f`) makes up
 ≥ 50-60% of rows (MNIST8M ~81% zeros, SOREL-20M / SOREL 4M, sparse features of
 ECBDL'14, one-hot features of covertype).
 
-Unlike proposals 1, 3 and 12, this works cleanly for **continuous sparse C4.5
+Unlike proposals 1 and 3, this works cleanly for **continuous sparse C4.5
 features** as well as CART:
 
 * At presort time, if feature `f`'s most frequent value `v0` covers ≥ 60% of
@@ -507,7 +443,7 @@ cases for `v0` cuts, C4.5 `1e-5` gap and singleton boundary rule).
 
 ---
 
-## 14. Folded SIMD packing, zero-compression and bit-range inside GPU staging copies
+## 13. Folded SIMD packing, zero-compression and bit-range inside GPU staging copies
 
 **By:** Gemini second pass
 
@@ -532,7 +468,7 @@ adds **zero extra host DRAM reads**:
   staging buffer; `gatherKernel` unpacks on the fly at 2 TB/s.
 * **Sparse zero-compression:** For chunks with >60% zeros (SOREL, ECBDL), emit
   a 1-bit-per-row mask plus only non-zero floats (up to 4× less PCIe), unpacked
-  by `gatherKernel` (or kept sparse with proposal 13).
+  by `gatherKernel` (or kept sparse with proposal 12).
 * **Exact `(begin_bit, end_bit)` for CUB radix sort:** Compute `all` (AND) and
   `any` (OR) of the float sort keys in registers during the staging copy, and
   pass the exact varying bit range to `cub::DeviceRadixSort::SortKeys`: 8 bits
@@ -547,7 +483,7 @@ pipelining and overlap with presort).
 
 ---
 
-## 15. Socket-affine column slots and NUMA-aware pool on multi-socket CPUs
+## 14. Socket-affine column slots and NUMA-aware pool on multi-socket CPUs
 
 **By:** Gemini second pass
 
@@ -588,13 +524,13 @@ keeps all cores busy).
 
 ---
 
-## 16. Runtime-dispatched AVX-512 `VPCOMPRESSQ` partition and wide SIMD mark/sweep (CPU)
+## 15. Runtime-dispatched AVX-512 `VPCOMPRESSQ` partition and wide SIMD mark/sweep (CPU)
 
 **By:** Gemini second pass
 
 **Applies to:** `--optimized`, `--parallel`, and `--hybrid` CPU subtrees, both
-CART and C4.5, on AVX-512 CPUs (`epyc` Zen 4, `dell` and `hopper` Sapphire
-Rapids).
+CART and C4.5, on AVX-512 CPUs (`epyc` Zen 5, `dell` Emerald Rapids, `hopper`
+Sapphire Rapids; not ampere's Zen 2, which keeps the fallback).
 
 The Makefile compiles with baseline SSE2 only because global `-march=native`
 regressed 1-thread EPYC C4.5 by 5-7% (`docs/PERFORMANCE.md`). However, all
@@ -625,7 +561,7 @@ deep trees and `--hybrid` CPU subtrees, which are compute-bound) and on
 
 **Gain:** potentially 2-4× faster in-place partitions (deep trees, `--hybrid`
 CPU side) and faster `--optimized` / `markByValue` / `partitionAndSweep` on
-Zen 4 and Sapphire Rapids.
+Zen 5, Emerald Rapids and Sapphire Rapids.
 **Memory:** unchanged (64-byte tail padding on staging buffers).
 **Risk:** low to medium (no FP rounding changes; portable binary via runtime
 CPUID dispatch; test on both `epyc` and `dell` for any AVX-512 frequency
@@ -633,7 +569,7 @@ downclocking on Intel).
 
 ---
 
-## 17. GPU `partitionKernel` memory-subsystem and specialization overhaul
+## 16. GPU `partitionKernel` memory-subsystem and specialization overhaul
 
 **By:** Gemini second pass
 
@@ -668,7 +604,7 @@ measure each sub-item and check `ptxas -v` so register count does not rise.
 
 ---
 
-## 18. Cache-aware non-temporal store threshold on CPU
+## 17. Cache-aware non-temporal store threshold on CPU
 
 **By:** Gemini second pass
 
@@ -699,40 +635,6 @@ up mid-depth subtrees on deep trees.
 **Memory:** unchanged.
 **Risk:** low (two-line store dispatch; tune threshold on both `epyc` and
 `dell`).
-
----
-
-## 19. Feature-sharded multi-GPU (`--gpus N`, single-node 4× H100 / 4× A100)
-
-**By:** Gemini second pass
-
-**Applies to:** `--gpu-only` and `--hybrid` on multi-GPU servers (`hopper` has
-4× H100 = 320 GiB VRAM; `ampere` has multiple A100 80 GiB), both CART and
-C4.5. Keep `--gpus 1` as default for single-GPU comparisons.
-
-As the paper notes, full ECBDL'14 (32M × 631) and full SOREL-20M (12.7M ×
-2,381) do not fit on one 80 GiB GPU, and single-GPU training is bounded by one
-PCIe link and one GPU's HBM bandwidth. Presorted tree growing shards cleanly
-by **feature**:
-
-* Assign each GPU `g` a disjoint slice of `F / G` features.
-* **Upload + presort** run concurrently across all `G` GPUs on independent PCIe
-  links (up to 4× aggregate upload bandwidth: ~200 GB/s on 4× H100).
-* **Split search (steps 0-4)** runs independently per GPU with zero inter-GPU
-  traffic; each GPU sends only its small `segmentBest` slice to the host, which
-  runs `SplitRules::choose()` globally (**100% byte-identical tree**).
-* **Partition (step 5):** Only the 1-bit-per-row `goesLeft` bitmap (`n / 8`
-  bytes: 1.3 MB on HIGGS, 1.6 MB on full SOREL-20M, 4 MB on full ECBDL'14) is
-  broadcast from the winning feature's GPU to the other GPUs (NVLink / PCIe
-  P2P), then every GPU partitions its own `F / G` features at up to **4× HBM
-  bandwidth (8 TB/s aggregate)**.
-
-**Gain:** near-linear scaling (~3.3-3.8× on 4 GPUs for wide datasets like
-ECBDL, SOREL, MNIST8M) and unlocks GPU training on **full ECBDL'14** and
-**full SOREL-20M** without subsampling.
-**Memory:** scales VRAM capacity linearly with `G` (up to 320 GiB on 4× H100).
-**Risk:** high (multi-device stream/context management, P2P bitmap broadcast,
-multi-GPU hand-off gathering for `--hybrid`).
 
 ---
 
@@ -771,3 +673,7 @@ See `docs/PERFORMANCE.md` and `docs/FLOAT-VS-DOUBLE.md` for the numbers.
   `hostGoesLeft_` with `--gpu-only` (never touched, so no RSS); folding the
   presort's prefix count into its first pass (saves one 4-byte read of a
   ~40-byte-per-row presort).
+* **Dropped from the Gemini second pass (December 2026):** exact
+  histogram-based CART with branch-and-bound over quantile bins (replaces the
+  presorted design the paper describes, and leaves C4.5 on a different
+  engine), and feature-sharded multi-GPU training (the paper uses one GPU).
