@@ -1,0 +1,8 @@
+cart-chess_500m|--cart -d 10 --no-accuracy --rows 500000000|/home/bmircevski/datasets/chess/chess_2b.f32
+cart-chess_2b|--cart -d 10 --no-accuracy|/home/bmircevski/datasets/chess/chess_2b.f32
+cart-higgs|--cart -d 10 --no-accuracy|/home/bmircevski/datasets/higgs/train.f32
+cart-ecbdl_15m|--cart -d 10 --no-accuracy --rows 15000000|/home/bmircevski/datasets/ecbdl/train.f32
+c45-chess_500m|--c45 -d 10 --no-accuracy --rows 500000000|/home/bmircevski/datasets/chess/chess_2b.f32
+c45-chess_2b|--c45 -d 10 --no-accuracy|/home/bmircevski/datasets/chess/chess_2b.f32
+c45-higgs|--c45 -d 10 --no-accuracy|/home/bmircevski/datasets/higgs/train.f32
+c45-ecbdl_15m|--c45 -d 10 --no-accuracy --rows 15000000|/home/bmircevski/datasets/ecbdl/train.f32

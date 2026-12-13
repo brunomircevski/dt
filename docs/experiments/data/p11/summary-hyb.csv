@@ -1,0 +1,2 @@
+case,ref_train_med,new_train_med,delta%,ref_range,new_range,n,ref_prune_med,new_prune_med,prune_delta%,prune_n,ref_rss_max_MiB,new_rss_max_MiB,trees
+higgs,1926,1950,+1.2,1853-2254,1830-2173,21,488,509,+4.4,7,4386,4387,same

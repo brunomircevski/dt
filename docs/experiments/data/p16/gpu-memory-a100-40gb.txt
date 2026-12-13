@@ -1,0 +1,10 @@
+mem ref | --gpu-only --cart -d 10 --rows 5000000 /home/bmircevski/datasets/ecbdl/train.f32 | 26037 MiB
+mem final | --gpu-only --cart -d 10 --rows 5000000 /home/bmircevski/datasets/ecbdl/train.f32 | 26037 MiB
+mem ref | --gpu-only --cart -d 10 --rows 1250000 /home/bmircevski/datasets/sorel/train.f32 | 24571 MiB
+mem final | --gpu-only --cart -d 10 --rows 1250000 /home/bmircevski/datasets/sorel/train.f32 | 24571 MiB
+mem ref | --gpu-only --cart -d 10 /home/bmircevski/datasets/chess/chess_1b.f32 | 25511 MiB
+mem final | --gpu-only --cart -d 10 /home/bmircevski/datasets/chess/chess_1b.f32 | 25511 MiB
+mem ref | --hybrid --cart -d 10 --rows 5000000 /home/bmircevski/datasets/ecbdl/train.f32 | 26549 MiB
+mem final | --hybrid --cart -d 10 --rows 5000000 /home/bmircevski/datasets/ecbdl/train.f32 | 26549 MiB
+mem ref | --gpu-only --cart /home/bmircevski/datasets/higgs/train.f32 | 3791 MiB
+mem final | --gpu-only --cart /home/bmircevski/datasets/higgs/train.f32 | 3791 MiB

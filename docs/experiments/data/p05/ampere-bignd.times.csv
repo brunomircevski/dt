@@ -1,0 +1,9 @@
+label,case,round,run,train_ms,sha256
+ref-hyb,ecbdl15m-cart-nd,1,1,29227.7,410cfa27463d21c1
+ab-hyb,ecbdl15m-cart-nd,1,1,28440.5,410cfa27463d21c1
+ref-hyb,ecbdl15m-c45-nd,1,1,29646.7,9aedb6ce1f588fc9
+ab-hyb,ecbdl15m-c45-nd,1,1,29270.7,9aedb6ce1f588fc9
+ref-hyb,sorel4m-cart-nd,1,1,40533.2,1345e05c257d39ee
+ab-hyb,sorel4m-cart-nd,1,1,38951.0,1345e05c257d39ee
+ref-hyb,sorel4m-c45-nd,1,1,74262.2,b843d4fc0f5e5149
+ab-hyb,sorel4m-c45-nd,1,1,73505.8,b843d4fc0f5e5149

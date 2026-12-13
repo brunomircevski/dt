@@ -1,0 +1,5 @@
+label,case,round,run,train_ms,sha256
+ref,sorelfull-d10-p,1,1,43471.5,7a0c5d3cd402062c
+new,sorelfull-d10-p,1,1,35921.4,7a0c5d3cd402062c
+ref,sorelfull-d10,1,1,41775.6,c37f682cd50646e8
+new,sorelfull-d10,1,1,35878.5,c37f682cd50646e8

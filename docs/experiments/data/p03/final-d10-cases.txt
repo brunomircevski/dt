@@ -1,0 +1,4 @@
+mnist-cart-d10|--parallel --threads 48 --cart -d 10|/home/bmircevski/datasets/mnist8m/train.f32
+mnist-c45-d10|--parallel --threads 48 --c45 -d 10|/home/bmircevski/datasets/mnist8m/train.f32
+higgs-cart-d10|--parallel --threads 48 --cart -d 10 --no-accuracy|/home/bmircevski/datasets/higgs/train.f32
+ecbdl15m-cart-d10|--parallel --threads 48 --cart -d 10 --no-accuracy --rows 15000000|/home/bmircevski/datasets/ecbdl/train.f32

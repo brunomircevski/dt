@@ -1,0 +1,12 @@
+ecbdl15m-cart-d10|--cart -d 10 --rows 15000000 --no-accuracy|/home/bmircevski/datasets/ecbdl/train.f32
+sorel4m-cart-d10|--cart -d 10 --handoff-rows 16384 --rows 4000000 --no-accuracy|/home/bmircevski/datasets/sorel/train.f32
+mnist-cart-d10|--cart -d 10 --no-accuracy|/home/bmircevski/datasets/mnist8m/train.f32
+ecbdl15m-cart-nd|--cart  --rows 15000000 --no-accuracy|/home/bmircevski/datasets/ecbdl/train.f32
+sorel4m-cart-nd|--cart  --handoff-rows 16384 --rows 4000000 --no-accuracy|/home/bmircevski/datasets/sorel/train.f32
+mnist-cart-nd|--cart  --no-accuracy|/home/bmircevski/datasets/mnist8m/train.f32
+ecbdl15m-c45-d10|--c45 -d 10 --rows 15000000 --no-accuracy|/home/bmircevski/datasets/ecbdl/train.f32
+sorel4m-c45-d10|--c45 -d 10 --handoff-rows 16384 --rows 4000000 --no-accuracy|/home/bmircevski/datasets/sorel/train.f32
+mnist-c45-d10|--c45 -d 10 --no-accuracy|/home/bmircevski/datasets/mnist8m/train.f32
+ecbdl15m-c45-nd|--c45  --rows 15000000 --no-accuracy|/home/bmircevski/datasets/ecbdl/train.f32
+sorel4m-c45-nd|--c45  --handoff-rows 16384 --rows 4000000 --no-accuracy|/home/bmircevski/datasets/sorel/train.f32
+mnist-c45-nd|--c45  --no-accuracy|/home/bmircevski/datasets/mnist8m/train.f32

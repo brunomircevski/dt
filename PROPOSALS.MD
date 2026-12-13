@@ -3,9 +3,13 @@
 Ideas for the optimized C++ implementations (`--optimized`, `--parallel`,
 `--gpu-only`, `--hybrid`), from a review of `src/`, the paper, the saved
 profiles, `docs/PERFORMANCE.md`, `docs/CPU.md` and the git history (including
-the archived `SUGGESTIONS.MD`, `git show 4a03c76f:SUGGESTIONS.MD`). Nothing
-here is implemented yet. Each one is a separate experiment for a separate
-agent.
+the archived `SUGGESTIONS.MD`, `git show 4a03c76f:SUGGESTIONS.MD`). Each one
+was a separate experiment for a separate agent.
+
+**All 17 were tried in December 2026 (none merged yet):** results, verdicts
+and the recommended merge order are in
+[docs/experiments/2026-12-proposals-report.md](docs/experiments/2026-12-proposals-report.md);
+each proposal's own report and data are in `docs/experiments/`.
 
 Three reviews went into this file; each proposal names its source:
 **GPT Astra** (proposals 1-5), **Gemini 4 Neon** (6-11), **Gemini second pass**

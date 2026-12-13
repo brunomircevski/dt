@@ -1,0 +1,11 @@
+# case|args|dataset   (depth 10, timing + identity)
+mnist8m-cart-d10|--cart -d 10 --no-accuracy --handoff-rows 2048|/home/bmircevski/datasets/mnist8m/train.f32
+mnist8m-c45-d10|--c45 -d 10 --no-accuracy --handoff-rows 2048|/home/bmircevski/datasets/mnist8m/train.f32
+ecbdl15m-cart-d10|--cart -d 10 --no-accuracy --handoff-rows 4096 --rows 15000000|/home/bmircevski/datasets/ecbdl/train.f32
+ecbdl15m-c45-d10|--c45 -d 10 --no-accuracy --handoff-rows 4096 --rows 15000000|/home/bmircevski/datasets/ecbdl/train.f32
+sorel4m-cart-d10|--cart -d 10 --no-accuracy --handoff-rows 1024 --rows 4000000|/home/bmircevski/datasets/sorel/train.f32
+sorel4m-c45-d10|--c45 -d 10 --no-accuracy --handoff-rows 1024 --rows 4000000|/home/bmircevski/datasets/sorel/train.f32
+chess2b-cart-d10|--cart -d 10 --no-accuracy|/home/bmircevski/datasets/chess/chess_2b.f32
+chess2b-c45-d10|--c45 -d 10 --no-accuracy|/home/bmircevski/datasets/chess/chess_2b.f32
+higgs-cart-d10|--cart -d 10 --no-accuracy --handoff-rows 512|/home/bmircevski/datasets/higgs/train.f32
+higgs-c45-d10|--c45 -d 10 --no-accuracy --handoff-rows 512|/home/bmircevski/datasets/higgs/train.f32

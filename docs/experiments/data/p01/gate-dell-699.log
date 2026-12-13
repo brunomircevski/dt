@@ -1,0 +1,104 @@
+job 699 on dell4 2026-12-13 14:31:19
+=== higgs 14:31:50
+loaded 10500000 rows x 28 features, 2 classes in 4.2 s
+touched 7.1 GB in 0.1 s
+rep 0: 257 splits simulated (same in both)
+  8-byte  total    458.8 ms  sweep    30.5  mark    37.6  blocked     0.0  fused    390.1
+  4-byte  total    448.7 ms  sweep    25.8  mark    35.2  blocked     0.0  fused    386.9
+rep 1: 257 splits simulated (same in both)
+  8-byte  total    456.5 ms  sweep    31.1  mark    37.6  blocked     0.0  fused    387.2
+  4-byte  total    442.8 ms  sweep    26.0  mark    35.1  blocked     0.0  fused    381.0
+rep 2: 257 splits simulated (same in both)
+  8-byte  total    431.9 ms  sweep    30.1  mark    35.3  blocked     0.0  fused    365.8
+  4-byte  total    458.7 ms  sweep    26.9  mark    35.7  blocked     0.0  fused    395.3
+rep 3: 257 splits simulated (same in both)
+  8-byte  total    460.5 ms  sweep    31.1  mark    37.9  blocked     0.0  fused    390.8
+  4-byte  total    451.3 ms  sweep    26.3  mark    36.7  blocked     0.0  fused    387.6
+rep 4: 257 splits simulated (same in both)
+  8-byte  total    451.0 ms  sweep    30.2  mark    37.8  blocked     0.0  fused    382.2
+  4-byte  total    458.9 ms  sweep    26.6  mark    36.8  blocked     0.0  fused    394.8
+rep 5: 257 splits simulated (same in both)
+  8-byte  total    454.9 ms  sweep    33.2  mark    38.9  blocked     0.0  fused    382.1
+  4-byte  total    444.5 ms  sweep    25.9  mark    35.4  blocked     0.0  fused    382.5
+rep 6: 257 splits simulated (same in both)
+  8-byte  total    465.3 ms  sweep    42.5  mark    36.6  blocked     0.0  fused    385.5
+  4-byte  total    446.2 ms  sweep    26.1  mark    36.4  blocked     0.0  fused    383.0
+rep 7: 257 splits simulated (same in both)
+  8-byte  total    472.5 ms  sweep    43.4  mark    36.1  blocked     0.0  fused    392.3
+  4-byte  total    447.5 ms  sweep    26.4  mark    35.8  blocked     0.0  fused    384.5
+medians over 7 reps (ms): phase, 8-byte, 4-byte, 4-byte/8-byte; min-max
+RESULT total        456.5     447.5  0.980   [431.9-472.5] [442.8-458.9]
+RESULT sweep         31.1      26.3  0.847   [30.1-43.4] [25.9-26.9]
+RESULT mark          37.6      35.8  0.953   [35.3-38.9] [35.1-36.8]
+RESULT blocked        0.0       0.0  1.070   [0.0-0.0] [0.0-0.0]
+RESULT fused        385.5     384.5  0.998   [365.8-392.3] [381.0-395.3]
+=== chess_100m 14:32:04
+loaded 100000000 rows x 2 features, 2 classes in 8.0 s
+touched 4.8 GB in 0.1 s
+rep 0: 5 splits simulated (same in both)
+  8-byte  total    219.4 ms  sweep   105.8  mark    25.6  blocked    88.0  fused      0.0
+  4-byte  total    167.1 ms  sweep    68.9  mark    24.8  blocked    73.4  fused      0.0
+rep 1: 5 splits simulated (same in both)
+  8-byte  total    154.0 ms  sweep    68.9  mark    24.6  blocked    60.4  fused      0.0
+  4-byte  total    160.8 ms  sweep    72.9  mark    23.9  blocked    64.0  fused      0.0
+rep 2: 5 splits simulated (same in both)
+  8-byte  total    151.0 ms  sweep    67.1  mark    23.4  blocked    60.5  fused      0.0
+  4-byte  total    144.7 ms  sweep    57.2  mark    22.8  blocked    64.7  fused      0.0
+rep 3: 5 splits simulated (same in both)
+  8-byte  total    148.9 ms  sweep    66.2  mark    22.8  blocked    59.9  fused      0.0
+  4-byte  total    151.8 ms  sweep    56.6  mark    23.0  blocked    72.2  fused      0.0
+rep 4: 5 splits simulated (same in both)
+  8-byte  total    149.7 ms  sweep    67.0  mark    22.1  blocked    60.5  fused      0.0
+  4-byte  total    143.1 ms  sweep    55.8  mark    22.4  blocked    64.8  fused      0.0
+rep 5: 5 splits simulated (same in both)
+  8-byte  total    157.5 ms  sweep    75.7  mark    22.4  blocked    59.3  fused      0.0
+  4-byte  total    157.6 ms  sweep    55.9  mark    22.0  blocked    79.7  fused      0.0
+medians over 5 reps (ms): phase, 8-byte, 4-byte, 4-byte/8-byte; min-max
+RESULT total        151.0     151.8  1.005   [148.9-157.5] [143.1-160.8]
+RESULT sweep         67.1      56.6  0.843   [66.2-75.7] [55.8-72.9]
+RESULT mark          22.8      22.8  0.998   [22.1-24.6] [22.0-23.9]
+RESULT blocked       60.4      64.8  1.073   [59.3-60.5] [64.0-79.7]
+RESULT fused          0.0       0.0  1.319   [0.0-0.0] [0.0-0.0]
+=== chess_1b 14:32:16
+loaded 1000000000 rows x 2 features, 2 classes in 42.5 s
+touched 48.0 GB in 0.5 s
+rep 0: 5 splits simulated (same in both)
+  8-byte  total   2438.0 ms  sweep  1024.5  mark   260.8  blocked  1152.7  fused      0.0
+  4-byte  total   2255.7 ms  sweep   709.3  mark   249.1  blocked  1297.2  fused      0.0
+rep 1: 5 splits simulated (same in both)
+  8-byte  total   2403.5 ms  sweep   978.1  mark   265.6  blocked  1159.7  fused      0.0
+  4-byte  total   2181.6 ms  sweep   680.3  mark   248.1  blocked  1253.1  fused      0.0
+rep 2: 5 splits simulated (same in both)
+  8-byte  total   2427.9 ms  sweep  1030.1  mark   245.9  blocked  1151.8  fused      0.0
+  4-byte  total   2090.1 ms  sweep   640.6  mark   237.6  blocked  1211.9  fused      0.0
+rep 3: 5 splits simulated (same in both)
+  8-byte  total   2373.9 ms  sweep   983.4  mark   226.6  blocked  1163.8  fused      0.0
+  4-byte  total   2107.1 ms  sweep   674.4  mark   245.3  blocked  1187.4  fused      0.0
+medians over 3 reps (ms): phase, 8-byte, 4-byte, 4-byte/8-byte; min-max
+RESULT total       2403.5    2107.1  0.877   [2373.9-2427.9] [2090.1-2181.6]
+RESULT sweep        983.4     674.4  0.686   [978.1-1030.1] [640.6-680.3]
+RESULT mark         245.9     245.3  0.998   [226.6-265.6] [237.6-248.1]
+RESULT blocked     1159.7    1211.9  1.045   [1151.8-1163.8] [1187.4-1253.1]
+RESULT fused          0.0       0.0  1.145   [0.0-0.0] [0.0-0.0]
+=== ecbdl_15m 14:33:30
+loaded 15000000 rows x 631 features, 2 classes in 145.9 s
+touched 227.2 GB in 2.0 s
+rep 0: 256 splits simulated (same in both)
+  8-byte  total   8580.7 ms  sweep   511.3  mark    31.5  blocked     0.0  fused   8033.0
+  4-byte  total   6405.4 ms  sweep   786.7  mark    30.6  blocked     0.0  fused   5584.5
+rep 1: 256 splits simulated (same in both)
+  8-byte  total   9055.7 ms  sweep   783.0  mark    32.7  blocked     0.0  fused   8236.5
+  4-byte  total   5716.5 ms  sweep   307.4  mark    25.1  blocked     0.0  fused   5380.2
+rep 2: 256 splits simulated (same in both)
+  8-byte  total   8793.8 ms  sweep   568.3  mark    31.6  blocked     0.0  fused   8190.5
+  4-byte  total   5739.4 ms  sweep   306.6  mark    25.2  blocked     0.0  fused   5403.9
+rep 3: 256 splits simulated (same in both)
+  8-byte  total   9169.6 ms  sweep   553.6  mark    29.5  blocked     0.0  fused   8583.0
+  4-byte  total   5752.8 ms  sweep   310.4  mark    25.2  blocked     0.0  fused   5413.2
+medians over 3 reps (ms): phase, 8-byte, 4-byte, 4-byte/8-byte; min-max
+RESULT total       9055.7    5739.4  0.634   [8793.8-9169.6] [5716.5-5752.8]
+RESULT sweep        568.3     307.4  0.541   [553.6-783.0] [306.6-310.4]
+RESULT mark          31.6      25.2  0.798   [29.5-32.7] [25.1-25.2]
+RESULT blocked        0.0       0.0  0.854   [0.0-0.0] [0.0-0.0]
+RESULT fused       8236.5    5403.9  0.656   [8190.5-8583.0] [5380.2-5413.2]
+done 2026-12-13 14:37:26

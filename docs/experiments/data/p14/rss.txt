@@ -1,0 +1,26 @@
+epyc2 rss ref | --cart -d 10 --rows 15000000 ecbdl/train.f32 | 116821640 KiB |  presort 1151.9 ms  build 3718.0 ms 
+epyc2 rss final | --cart -d 10 --rows 15000000 ecbdl/train.f32 | 116825208 KiB |  presort 868.7 ms  build 3155.3 ms 
+epyc2 rss numa-off | --cart -d 10 --rows 15000000 ecbdl/train.f32 | 116824724 KiB |  presort 1058.4 ms  build 3622.3 ms 
+epyc2 rss ref | --cart -d 10 mnist8m/train.f32 | 77616376 KiB |  presort 816.3 ms  build 2680.0 ms 
+epyc2 rss final | --cart -d 10 mnist8m/train.f32 | 77617580 KiB |  presort 595.4 ms  build 2372.8 ms 
+epyc2 rss numa-off | --cart -d 10 mnist8m/train.f32 | 77617568 KiB |  presort 883.7 ms  build 2692.2 ms 
+epyc2 rss ref | --cart --rows 4000000 sorel/train.f32 | 113730588 KiB |  presort 1346.2 ms  build 46290.4 ms 
+epyc2 rss final | --cart --rows 4000000 sorel/train.f32 | 113689868 KiB |  presort 1135.7 ms  build 41822.9 ms 
+epyc2 rss numa-off | --cart --rows 4000000 sorel/train.f32 | 113622404 KiB |  presort 1351.3 ms  build 46252.3 ms 
+epyc2 rss ref | --c45 -d 10 --rows 500000000 chess/chess_2b.f32 | 21344096 KiB |  presort 475.6 ms  build 966.3 ms 
+epyc2 rss final | --c45 -d 10 --rows 500000000 chess/chess_2b.f32 | 21288324 KiB |  presort 306.8 ms  build 709.5 ms 
+epyc2 rss numa-off | --c45 -d 10 --rows 500000000 chess/chess_2b.f32 | 21280020 KiB |  presort 373.9 ms  build 771.0 ms 
+dell2 rss ref | --cart -d 10 --rows 15000000 ecbdl/train.f32 | 116823792 KiB |  presort 2198.3 ms  build 8810.5 ms 
+dell2 rss final | --cart -d 10 --rows 15000000 ecbdl/train.f32 | 116823460 KiB |  presort 2186.2 ms  build 7563.9 ms 
+dell2 rss numa-off | --cart -d 10 --rows 15000000 ecbdl/train.f32 | 116826900 KiB |  presort 2321.1 ms  build 8961.4 ms 
+dell2 rss ref | --cart -d 10 mnist8m/train.f32 | 77615976 KiB |  presort 1651.5 ms  build 6412.5 ms 
+dell2 rss final | --cart -d 10 mnist8m/train.f32 | 77617616 KiB |  presort 1413.8 ms  build 5340.6 ms 
+dell2 rss numa-off | --cart -d 10 mnist8m/train.f32 | 77617268 KiB |  presort 1455.1 ms  build 6070.1 ms 
+dell2 rss ref | --cart --rows 4000000 sorel/train.f32 | 113664004 KiB |  presort 2726.2 ms  build 114514.1 ms 
+dell2 rss final | --cart --rows 4000000 sorel/train.f32 | 113698448 KiB |  presort 2789.1 ms  build 104012.9 ms 
+dell2 rss numa-off | --cart --rows 4000000 sorel/train.f32 | 113702720 KiB |  presort 3105.2 ms  build 114984.3 ms 
+dell2 rss ref | --c45 -d 10 --rows 500000000 chess/chess_2b.f32 | 21280240 KiB |  presort 903.6 ms  build 1637.7 ms 
+dell2 rss final | --c45 -d 10 --rows 500000000 chess/chess_2b.f32 | 21298300 KiB |  presort 844.4 ms  build 1308.9 ms 
+dell2 rss numa-off | --c45 -d 10 --rows 500000000 chess/chess_2b.f32 | 21298236 KiB |  presort 883.9 ms  build 1292.4 ms 
+epyc2 rss ref ecbdl-full cart d10 | 249133528 KiB |  presort 1878.6 ms  build 7288.2 ms 
+epyc2 rss final ecbdl-full cart d10 | 249134984 KiB |  presort 1829.7 ms  build 6710.7 ms 

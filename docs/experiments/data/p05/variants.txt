@@ -1,0 +1,9 @@
+# label|binary|extra args|prefix
+ref-hyb|/home/bmircevski/jobs/proposals/p05/bin/ref/tree|--hybrid --threads 16|
+a-hyb|/home/bmircevski/jobs/proposals/p05/bin/new/tree|--hybrid --threads 16|env DT_P05_SHARE=1
+b-hyb|/home/bmircevski/jobs/proposals/p05/bin/new/tree|--hybrid --threads 16|env DT_P05_HUGE=1
+ab-hyb|/home/bmircevski/jobs/proposals/p05/bin/new/tree|--hybrid --threads 16|env DT_P05_SHARE=1 DT_P05_HUGE=1
+ref-gpu|/home/bmircevski/jobs/proposals/p05/bin/ref/tree|--gpu-only --threads 16|
+a-gpu|/home/bmircevski/jobs/proposals/p05/bin/new/tree|--gpu-only --threads 16|env DT_P05_SHARE=1
+b-gpu|/home/bmircevski/jobs/proposals/p05/bin/new/tree|--gpu-only --threads 16|env DT_P05_HUGE=1
+ab-gpu|/home/bmircevski/jobs/proposals/p05/bin/new/tree|--gpu-only --threads 16|env DT_P05_SHARE=1 DT_P05_HUGE=1

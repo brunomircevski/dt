@@ -1,0 +1,9 @@
+label,case,round,run,train_ms,sha256
+ref,ser-cart-d10-mnist8m,1,1,114221.8,68704f653e0057e6
+new,ser-cart-d10-mnist8m,1,1,146637.8,68704f653e0057e6
+part,ser-cart-d10-mnist8m,1,1,112612.2,68704f653e0057e6
+stream,ser-cart-d10-mnist8m,1,1,147471.2,68704f653e0057e6
+new,ser-cart-d10-mnist8m,2,1,146462.3,68704f653e0057e6
+part,ser-cart-d10-mnist8m,2,1,110226.4,68704f653e0057e6
+stream,ser-cart-d10-mnist8m,2,1,147746.0,68704f653e0057e6
+ref,ser-cart-d10-mnist8m,2,1,116059.5,68704f653e0057e6

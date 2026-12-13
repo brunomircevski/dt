@@ -1,0 +1,4 @@
+sorel500k-cart-d10|--cart -d 10 --no-accuracy --rows 500000|/home/bmircevski/datasets/sorel/train.f32
+ecbdl1500k-cart-d10|--cart -d 10 --no-accuracy --rows 1500000|/home/bmircevski/datasets/ecbdl/train.f32
+sorel500k-c45-d10|--c45 -d 10 --no-accuracy --rows 500000|/home/bmircevski/datasets/sorel/train.f32
+ecbdl1500k-c45-d10|--c45 -d 10 --no-accuracy --rows 1500000|/home/bmircevski/datasets/ecbdl/train.f32

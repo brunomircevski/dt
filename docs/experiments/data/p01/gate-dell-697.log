@@ -1,0 +1,3 @@
+job 697 on dell4 2026-12-13 14:30:29
+bench/tools/p01-gate/gate.cpp:708:56: error: no matching function for call to ‘{anonymous}::CompactSweep<true>::CompactSweep(const {anonymous}::CompactSweep<>::Setup&, uint32_t&, const uint32_t*&, double&, uint32_t&)’
+build failed

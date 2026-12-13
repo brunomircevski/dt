@@ -1,0 +1,4 @@
+ref-gpu|/home/bmircevski/jobs/proposals/ref/tree|--gpu-only|/home/bmircevski/jobs/proposals/p06/gpumem.sh
+new-gpu|/home/bmircevski/jobs/proposals/p06/bin/new/tree|--gpu-only|/home/bmircevski/jobs/proposals/p06/gpumem.sh
+ref-hyb|/home/bmircevski/jobs/proposals/ref/tree|--hybrid|/home/bmircevski/jobs/proposals/p06/gpumem.sh
+new-hyb|/home/bmircevski/jobs/proposals/p06/bin/new/tree|--hybrid|/home/bmircevski/jobs/proposals/p06/gpumem.sh

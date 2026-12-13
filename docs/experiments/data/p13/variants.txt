@@ -1,0 +1,7 @@
+# label|binary|extra args|prefix
+ref-gpu|/home/bmircevski/jobs/proposals/p13/bin/ref/tree|--gpu-only --threads 16|
+c-gpu|/home/bmircevski/jobs/proposals/p13/bin/new/tree|--gpu-only --threads 16|env DT_P13_BITS=1
+a-gpu|/home/bmircevski/jobs/proposals/p13/bin/new/tree|--gpu-only --threads 16|env DT_P13_PACK=1
+ca-gpu|/home/bmircevski/jobs/proposals/p13/bin/new/tree|--gpu-only --threads 16|env DT_P13_BITS=1 DT_P13_PACK=1
+ref-hyb|/home/bmircevski/jobs/proposals/p13/bin/ref/tree|--hybrid --threads 16|
+ca-hyb|/home/bmircevski/jobs/proposals/p13/bin/new/tree|--hybrid --threads 16|env DT_P13_BITS=1 DT_P13_PACK=1

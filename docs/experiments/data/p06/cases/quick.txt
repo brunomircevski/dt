@@ -1,0 +1,4 @@
+higgs-d10|--c45 -d 10|/home/bmircevski/datasets/higgs/train.f32
+higgs-full|--c45|/home/bmircevski/datasets/higgs/train.f32
+higgs-full-p|--c45 --prune 0.25|/home/bmircevski/datasets/higgs/train.f32
+ecbdl15m-d10|--c45 -d 10 --rows 15000000|/home/bmircevski/datasets/ecbdl/train.f32

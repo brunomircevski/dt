@@ -1,0 +1,2 @@
+mnist-cart-d10-ser|--optimized --cart -d 10|/home/bmircevski/datasets/mnist8m/train.f32
+mnist-c45-d10-ser|--optimized --c45 -d 10|/home/bmircevski/datasets/mnist8m/train.f32

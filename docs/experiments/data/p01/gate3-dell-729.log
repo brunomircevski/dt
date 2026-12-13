@@ -1,0 +1,148 @@
+job 729 on dell2 2026-12-13 19:31:51
+=== higgs 19:32:25
+loaded 10500000 rows x 28 features, 2 classes in 1.0 s
+touched 7.1 GB in 0.1 s
+rep 0: 257 splits simulated (same in all)
+  8-byte   total    492.1 ms  sweep    49.5  mark    37.2  blocked     0.0  fused    404.8
+  8b-fake  total    542.0 ms  sweep    44.2  mark    38.0  blocked     0.0  fused    459.1
+  4b-nt4   total    421.5 ms  sweep    25.7  mark    35.3  blocked     0.0  fused    359.8
+  4b-count total    618.1 ms  sweep    28.5  mark    35.4  blocked     0.0  fused    553.5
+rep 1: 257 splits simulated (same in all)
+  8-byte   total    477.9 ms  sweep    35.1  mark    38.1  blocked     0.0  fused    403.9
+  8b-fake  total    537.0 ms  sweep    33.2  mark    38.0  blocked     0.0  fused    464.8
+  4b-nt4   total    427.8 ms  sweep    28.4  mark    34.9  blocked     0.0  fused    363.8
+  4b-count total    600.4 ms  sweep    28.2  mark    35.8  blocked     0.0  fused    535.6
+rep 2: 257 splits simulated (same in all)
+  8-byte   total    476.7 ms  sweep    38.0  mark    37.1  blocked     0.0  fused    400.9
+  8b-fake  total    544.2 ms  sweep    37.5  mark    37.3  blocked     0.0  fused    468.7
+  4b-nt4   total    418.6 ms  sweep    28.4  mark    33.7  blocked     0.0  fused    355.9
+  4b-count total    598.2 ms  sweep    28.7  mark    33.7  blocked     0.0  fused    535.1
+rep 3: 257 splits simulated (same in all)
+  8-byte   total    467.1 ms  sweep    37.8  mark    36.5  blocked     0.0  fused    392.1
+  8b-fake  total    538.0 ms  sweep    38.7  mark    35.4  blocked     0.0  fused    463.2
+  4b-nt4   total    427.2 ms  sweep    28.1  mark    35.3  blocked     0.0  fused    363.0
+  4b-count total    599.5 ms  sweep    28.5  mark    34.9  blocked     0.0  fused    535.4
+rep 4: 257 splits simulated (same in all)
+  8-byte   total    476.4 ms  sweep    37.6  mark    38.3  blocked     0.0  fused    399.8
+  8b-fake  total    537.0 ms  sweep    38.0  mark    38.6  blocked     0.0  fused    459.5
+  4b-nt4   total    431.2 ms  sweep    30.4  mark    36.4  blocked     0.0  fused    363.7
+  4b-count total    596.8 ms  sweep    28.5  mark    34.2  blocked     0.0  fused    533.4
+rep 5: 257 splits simulated (same in all)
+  8-byte   total    466.5 ms  sweep    49.5  mark    37.7  blocked     0.0  fused    378.6
+  8b-fake  total    557.6 ms  sweep    37.7  mark    38.0  blocked     0.0  fused    481.2
+  4b-nt4   total    425.1 ms  sweep    28.9  mark    36.1  blocked     0.0  fused    359.4
+  4b-count total    603.1 ms  sweep    28.8  mark    37.7  blocked     0.0  fused    535.9
+rep 6: 257 splits simulated (same in all)
+  8-byte   total    458.6 ms  sweep    52.2  mark    37.1  blocked     0.0  fused    368.6
+  8b-fake  total    546.5 ms  sweep    57.1  mark    38.0  blocked     0.0  fused    450.6
+  4b-nt4   total    424.0 ms  sweep    29.1  mark    38.2  blocked     0.0  fused    355.9
+  4b-count total    629.5 ms  sweep    35.6  mark    36.5  blocked     0.0  fused    556.7
+rep 7: 257 splits simulated (same in all)
+  8-byte   total    452.8 ms  sweep    37.3  mark    36.4  blocked     0.0  fused    378.5
+  8b-fake  total    531.2 ms  sweep    37.2  mark    36.4  blocked     0.0  fused    456.9
+  4b-nt4   total    414.8 ms  sweep    33.9  mark    35.2  blocked     0.0  fused    344.9
+  4b-count total    616.0 ms  sweep    34.3  mark    35.5  blocked     0.0  fused    545.4
+medians over 7 reps (ms) [min-max], ratio to 8-byte
+RESULT total     8-byte 467.1 [452.8-477.9] 1.000  8b-fake 538.0 [531.2-557.6] 1.152  4b-nt4 425.1 [414.8-431.2] 0.910  4b-count 600.4 [596.8-629.5] 1.285
+RESULT sweep     8-byte 37.8 [35.1-52.2] 1.000  8b-fake 37.7 [33.2-57.1] 0.996  4b-nt4 28.9 [28.1-33.9] 0.764  4b-count 28.7 [28.2-35.6] 0.759
+RESULT mark      8-byte 37.1 [36.4-38.3] 1.000  8b-fake 38.0 [35.4-38.6] 1.024  4b-nt4 35.3 [33.7-38.2] 0.952  4b-count 35.5 [33.7-37.7] 0.958
+RESULT blocked   8-byte 0.0 [0.0-0.0] 1.000  8b-fake 0.0 [0.0-0.0] 1.067  4b-nt4 0.0 [0.0-0.0] 0.859  4b-count 0.0 [0.0-0.0] 0.919
+RESULT fused     8-byte 392.1 [368.6-403.9] 1.000  8b-fake 463.2 [450.6-481.2] 1.182  4b-nt4 359.4 [344.9-363.8] 0.917  4b-count 535.6 [533.4-556.7] 1.366
+=== chess_100m 19:32:51
+loaded 100000000 rows x 2 features, 2 classes in 1.0 s
+touched 4.8 GB in 0.1 s
+rep 0: 5 splits simulated (same in all)
+  8-byte   total    156.4 ms  sweep    69.5  mark    24.8  blocked    62.1  fused      0.0
+  8b-fake  total    155.4 ms  sweep    70.7  mark    22.2  blocked    62.4  fused      0.0
+  4b-nt4   total    134.7 ms  sweep    56.9  mark    21.1  blocked    56.6  fused      0.0
+  4b-count total    145.3 ms  sweep    58.3  mark    21.0  blocked    66.0  fused      0.0
+rep 1: 5 splits simulated (same in all)
+  8-byte   total    163.6 ms  sweep    80.4  mark    20.7  blocked    62.5  fused      0.0
+  8b-fake  total    152.2 ms  sweep    69.5  mark    20.4  blocked    62.3  fused      0.0
+  4b-nt4   total    154.1 ms  sweep    54.1  mark    20.2  blocked    79.8  fused      0.0
+  4b-count total    136.7 ms  sweep    56.7  mark    20.6  blocked    59.4  fused      0.0
+rep 2: 5 splits simulated (same in all)
+  8-byte   total    166.4 ms  sweep    81.5  mark    20.2  blocked    64.6  fused      0.0
+  8b-fake  total    196.6 ms  sweep    97.7  mark    20.1  blocked    78.8  fused      0.0
+  4b-nt4   total    135.5 ms  sweep    55.1  mark    20.1  blocked    60.3  fused      0.0
+  4b-count total    136.4 ms  sweep    57.9  mark    20.1  blocked    58.4  fused      0.0
+rep 3: 5 splits simulated (same in all)
+  8-byte   total    156.0 ms  sweep    74.3  mark    19.8  blocked    61.8  fused      0.0
+  8b-fake  total    156.3 ms  sweep    73.5  mark    19.3  blocked    63.5  fused      0.0
+  4b-nt4   total    131.3 ms  sweep    56.3  mark    18.9  blocked    56.1  fused      0.0
+  4b-count total    133.9 ms  sweep    56.2  mark    19.5  blocked    58.1  fused      0.0
+rep 4: 5 splits simulated (same in all)
+  8-byte   total    154.7 ms  sweep    73.0  mark    19.8  blocked    61.8  fused      0.0
+  8b-fake  total    156.4 ms  sweep    74.1  mark    19.6  blocked    62.6  fused      0.0
+  4b-nt4   total    132.0 ms  sweep    57.2  mark    18.9  blocked    55.8  fused      0.0
+  4b-count total    179.3 ms  sweep    78.5  mark    19.2  blocked    81.6  fused      0.0
+rep 5: 5 splits simulated (same in all)
+  8-byte   total    219.6 ms  sweep   111.6  mark    19.8  blocked    88.1  fused      0.0
+  8b-fake  total    220.1 ms  sweep   115.1  mark    20.3  blocked    84.6  fused      0.0
+  4b-nt4   total    176.6 ms  sweep    83.7  mark    19.0  blocked    73.8  fused      0.0
+  4b-count total    189.8 ms  sweep    87.5  mark    19.3  blocked    83.0  fused      0.0
+medians over 5 reps (ms) [min-max], ratio to 8-byte
+RESULT total     8-byte 163.6 [154.7-219.6] 1.000  8b-fake 156.4 [152.2-220.1] 0.956  4b-nt4 135.5 [131.3-176.6] 0.828  4b-count 136.7 [133.9-189.8] 0.835
+RESULT sweep     8-byte 80.4 [73.0-111.6] 1.000  8b-fake 74.1 [69.5-115.1] 0.921  4b-nt4 56.3 [54.1-83.7] 0.701  4b-count 57.9 [56.2-87.5] 0.720
+RESULT mark      8-byte 19.8 [19.8-20.7] 1.000  8b-fake 20.1 [19.3-20.4] 1.012  4b-nt4 19.0 [18.9-20.2] 0.960  4b-count 19.5 [19.2-20.6] 0.985
+RESULT blocked   8-byte 62.5 [61.8-88.1] 1.000  8b-fake 63.5 [62.3-84.6] 1.016  4b-nt4 60.3 [55.8-79.8] 0.964  4b-count 59.4 [58.1-83.0] 0.951
+RESULT fused     8-byte 0.0 [0.0-0.0] 1.000  8b-fake 0.0 [0.0-0.0] 1.052  4b-nt4 0.0 [0.0-0.0] 1.106  4b-count 0.0 [0.0-0.0] 1.103
+=== chess_1b 19:33:02
+loaded 1000000000 rows x 2 features, 2 classes in 9.9 s
+touched 48.0 GB in 0.5 s
+rep 0: 5 splits simulated (same in all)
+  8-byte   total   2420.2 ms  sweep  1019.5  mark   230.8  blocked  1169.8  fused      0.0
+  8b-fake  total   2399.7 ms  sweep   989.0  mark   223.8  blocked  1186.8  fused      0.0
+  4b-nt4   total   2070.9 ms  sweep   666.1  mark   219.6  blocked  1185.2  fused      0.0
+  4b-count total   1794.2 ms  sweep   664.2  mark   220.1  blocked   909.8  fused      0.0
+rep 1: 5 splits simulated (same in all)
+  8-byte   total   2379.5 ms  sweep   969.7  mark   203.1  blocked  1206.7  fused      0.0
+  8b-fake  total   2291.3 ms  sweep   954.2  mark   210.4  blocked  1126.6  fused      0.0
+  4b-nt4   total   1772.3 ms  sweep   649.5  mark   207.6  blocked   915.2  fused      0.0
+  4b-count total   1781.1 ms  sweep   651.0  mark   206.5  blocked   923.5  fused      0.0
+rep 2: 5 splits simulated (same in all)
+  8-byte   total   2273.5 ms  sweep   860.8  mark   190.6  blocked  1222.0  fused      0.0
+  8b-fake  total   2150.2 ms  sweep   857.7  mark   197.3  blocked  1095.1  fused      0.0
+  4b-nt4   total   1754.9 ms  sweep   652.2  mark   201.6  blocked   901.0  fused      0.0
+  4b-count total   1769.8 ms  sweep   654.7  mark   199.2  blocked   915.9  fused      0.0
+rep 3: 5 splits simulated (same in all)
+  8-byte   total   2169.7 ms  sweep   868.6  mark   220.2  blocked  1080.9  fused      0.0
+  8b-fake  total   2184.2 ms  sweep   869.7  mark   240.1  blocked  1074.4  fused      0.0
+  4b-nt4   total   2771.7 ms  sweep  1240.0  mark   202.2  blocked  1329.5  fused      0.0
+  4b-count total   1761.5 ms  sweep   655.8  mark   191.5  blocked   914.3  fused      0.0
+medians over 3 reps (ms) [min-max], ratio to 8-byte
+RESULT total     8-byte 2273.5 [2169.7-2379.5] 1.000  8b-fake 2184.2 [2150.2-2291.3] 0.961  4b-nt4 1772.3 [1754.9-2771.7] 0.780  4b-count 1769.8 [1761.5-1781.1] 0.778
+RESULT sweep     8-byte 868.6 [860.8-969.7] 1.000  8b-fake 869.7 [857.7-954.2] 1.001  4b-nt4 652.2 [649.5-1240.0] 0.751  4b-count 654.7 [651.0-655.8] 0.754
+RESULT mark      8-byte 203.1 [190.6-220.2] 1.000  8b-fake 210.4 [197.3-240.1] 1.036  4b-nt4 202.2 [201.6-207.6] 0.996  4b-count 199.2 [191.5-206.5] 0.981
+RESULT blocked   8-byte 1206.7 [1080.9-1222.0] 1.000  8b-fake 1095.1 [1074.4-1126.6] 0.908  4b-nt4 915.2 [901.0-1329.5] 0.758  4b-count 915.9 [914.3-923.5] 0.759
+RESULT fused     8-byte 0.0 [0.0-0.0] 1.000  8b-fake 0.0 [0.0-0.0] 0.978  4b-nt4 0.0 [0.0-0.0] 1.103  4b-count 0.0 [0.0-0.0] 1.061
+=== ecbdl_15m 19:34:36
+loaded 15000000 rows x 631 features, 2 classes in 30.4 s
+touched 227.2 GB in 2.0 s
+rep 0: 256 splits simulated (same in all)
+  8-byte   total   8526.1 ms  sweep   505.0  mark    34.6  blocked     0.0  fused   7981.3
+  8b-fake  total   8802.8 ms  sweep   500.7  mark    33.2  blocked     0.0  fused   8265.1
+  4b-nt4   total   5372.4 ms  sweep   339.2  mark    29.8  blocked     0.0  fused   5000.1
+  4b-count total   6155.4 ms  sweep   403.5  mark    38.7  blocked     0.0  fused   5708.0
+rep 1: 256 splits simulated (same in all)
+  8-byte   total   8492.4 ms  sweep   511.5  mark    32.8  blocked     0.0  fused   7944.3
+  8b-fake  total   8816.0 ms  sweep   505.3  mark    33.7  blocked     0.0  fused   8273.2
+  4b-nt4   total   5416.9 ms  sweep   317.7  mark    28.2  blocked     0.0  fused   5067.6
+  4b-count total   6063.3 ms  sweep   325.5  mark    30.2  blocked     0.0  fused   5704.3
+rep 2: 256 splits simulated (same in all)
+  8-byte   total   8504.1 ms  sweep   510.1  mark    31.3  blocked     0.0  fused   7958.7
+  8b-fake  total   8895.0 ms  sweep   504.1  mark    32.7  blocked     0.0  fused   8354.3
+  4b-nt4   total   5369.6 ms  sweep   322.3  mark    28.1  blocked     0.0  fused   5015.4
+  4b-count total   6081.1 ms  sweep   320.1  mark    28.6  blocked     0.0  fused   5728.7
+rep 3: 256 splits simulated (same in all)
+  8-byte   total   8511.5 ms  sweep   497.4  mark    32.8  blocked     0.0  fused   7977.8
+  8b-fake  total   8838.6 ms  sweep   502.5  mark    32.3  blocked     0.0  fused   8300.4
+  4b-nt4   total   5428.3 ms  sweep   330.4  mark    27.4  blocked     0.0  fused   5066.5
+  4b-count total   6137.0 ms  sweep   332.7  mark    28.9  blocked     0.0  fused   5771.9
+medians over 3 reps (ms) [min-max], ratio to 8-byte
+RESULT total     8-byte 8504.1 [8492.4-8511.5] 1.000  8b-fake 8838.6 [8816.0-8895.0] 1.039  4b-nt4 5416.9 [5369.6-5428.3] 0.637  4b-count 6081.1 [6063.3-6137.0] 0.715
+RESULT sweep     8-byte 510.1 [497.4-511.5] 1.000  8b-fake 504.1 [502.5-505.3] 0.988  4b-nt4 322.3 [317.7-330.4] 0.632  4b-count 325.5 [320.1-332.7] 0.638
+RESULT mark      8-byte 32.8 [31.3-32.8] 1.000  8b-fake 32.7 [32.3-33.7] 0.998  4b-nt4 28.1 [27.4-28.2] 0.856  4b-count 28.9 [28.6-30.2] 0.882
+RESULT blocked   8-byte 0.0 [0.0-0.0] 1.000  8b-fake 0.0 [0.0-0.0] 0.938  4b-nt4 0.0 [0.0-0.0] 0.836  4b-count 0.0 [0.0-0.0] 0.981
+RESULT fused     8-byte 7958.7 [7944.3-7977.8] 1.000  8b-fake 8300.4 [8273.2-8354.3] 1.043  4b-nt4 5066.5 [5015.4-5067.6] 0.637  4b-count 5728.7 [5704.3-5771.9] 0.720
+done 2026-12-13 19:38:57

@@ -1,0 +1,10 @@
+ref-gpu|/home/bmircevski/jobs/proposals/p08/bin/ref/tree|--gpu-only --threads 16|
+ks-gpu|/home/bmircevski/jobs/proposals/p08/bin/new/tree|--gpu-only --threads 16|env DT_P08=ks
+k-gpu|/home/bmircevski/jobs/proposals/p08/bin/new/tree|--gpu-only --threads 16|env DT_P08=k
+s-gpu|/home/bmircevski/jobs/proposals/p08/bin/new/tree|--gpu-only --threads 16|env DT_P08=s
+off-gpu|/home/bmircevski/jobs/proposals/p08/bin/new/tree|--gpu-only --threads 16|env DT_P08=none
+ref-hybrid|/home/bmircevski/jobs/proposals/p08/bin/ref/tree|--hybrid --threads 16|
+ks-hybrid|/home/bmircevski/jobs/proposals/p08/bin/new/tree|--hybrid --threads 16|env DT_P08=ks
+k-hybrid|/home/bmircevski/jobs/proposals/p08/bin/new/tree|--hybrid --threads 16|env DT_P08=k
+s-hybrid|/home/bmircevski/jobs/proposals/p08/bin/new/tree|--hybrid --threads 16|env DT_P08=s
+off-hybrid|/home/bmircevski/jobs/proposals/p08/bin/new/tree|--hybrid --threads 16|env DT_P08=none

@@ -1,0 +1,8 @@
+mnist-cart-d15|--parallel --threads 48 --cart -d 15|/home/bmircevski/datasets/mnist8m/train.f32
+mnist-c45-d15|--parallel --threads 48 --c45 -d 15|/home/bmircevski/datasets/mnist8m/train.f32
+mnist-cart-d20|--parallel --threads 48 --cart -d 20|/home/bmircevski/datasets/mnist8m/train.f32
+mnist-c45-d20|--parallel --threads 48 --c45 -d 20|/home/bmircevski/datasets/mnist8m/train.f32
+mnist-cart-full|--parallel --threads 48 --cart|/home/bmircevski/datasets/mnist8m/train.f32
+mnist-c45-full|--parallel --threads 48 --c45|/home/bmircevski/datasets/mnist8m/train.f32
+mnist-c45-d10-prune|--parallel --threads 48 --c45 -d 10 --prune 0.25|/home/bmircevski/datasets/mnist8m/train.f32
+mnist-c45-full-prune|--parallel --threads 48 --c45 --prune 0.25|/home/bmircevski/datasets/mnist8m/train.f32

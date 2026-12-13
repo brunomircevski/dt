@@ -1,0 +1,4 @@
+cart-chess_10m|--cart -d 10 --no-accuracy --rows 10000000|/home/bmircevski/datasets/chess/chess_2b.f32
+cart-chess_100m|--cart -d 10 --no-accuracy --rows 100000000|/home/bmircevski/datasets/chess/chess_2b.f32
+c45-chess_10m|--c45 -d 10 --no-accuracy --rows 10000000|/home/bmircevski/datasets/chess/chess_2b.f32
+c45-chess_100m|--c45 -d 10 --no-accuracy --rows 100000000|/home/bmircevski/datasets/chess/chess_2b.f32

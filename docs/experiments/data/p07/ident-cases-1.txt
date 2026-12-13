@@ -1,0 +1,35 @@
+par-cart-d10-chess_100m|--parallel --cart -d 10|--rows 100000000 /home/bmircevski/datasets/chess/chess_2b.f32
+par-cart-nodepth-chess_100m|--parallel --cart -d -1|--rows 100000000 /home/bmircevski/datasets/chess/chess_2b.f32
+par-c45-d10-chess_100m|--parallel --c45 -d 10|--rows 100000000 /home/bmircevski/datasets/chess/chess_2b.f32
+par-c45-nodepth-chess_100m|--parallel --c45 -d -1|--rows 100000000 /home/bmircevski/datasets/chess/chess_2b.f32
+par-cart-d10-chess_500m|--parallel --cart -d 10|--rows 500000000 /home/bmircevski/datasets/chess/chess_2b.f32
+par-cart-nodepth-chess_500m|--parallel --cart -d -1|--rows 500000000 /home/bmircevski/datasets/chess/chess_2b.f32
+par-c45-d10-chess_500m|--parallel --c45 -d 10|--rows 500000000 /home/bmircevski/datasets/chess/chess_2b.f32
+par-c45-nodepth-chess_500m|--parallel --c45 -d -1|--rows 500000000 /home/bmircevski/datasets/chess/chess_2b.f32
+par-cart-d10-chess_1b|--parallel --cart -d 10|/home/bmircevski/datasets/chess/chess_1b.f32
+par-cart-nodepth-chess_1b|--parallel --cart -d -1|/home/bmircevski/datasets/chess/chess_1b.f32
+par-c45-d10-chess_1b|--parallel --c45 -d 10|/home/bmircevski/datasets/chess/chess_1b.f32
+par-c45-nodepth-chess_1b|--parallel --c45 -d -1|/home/bmircevski/datasets/chess/chess_1b.f32
+par-cart-d10-chess_2b|--parallel --cart -d 10|/home/bmircevski/datasets/chess/chess_2b.f32
+par-cart-nodepth-chess_2b|--parallel --cart -d -1|/home/bmircevski/datasets/chess/chess_2b.f32
+par-c45-d10-chess_2b|--parallel --c45 -d 10|/home/bmircevski/datasets/chess/chess_2b.f32
+par-c45-nodepth-chess_2b|--parallel --c45 -d -1|/home/bmircevski/datasets/chess/chess_2b.f32
+par-cart-d10-susy|--parallel --cart -d 10|/home/bmircevski/datasets/susy/train.f32
+par-cart-nodepth-susy|--parallel --cart -d -1|/home/bmircevski/datasets/susy/train.f32
+par-c45-d10-susy|--parallel --c45 -d 10|/home/bmircevski/datasets/susy/train.f32
+par-c45-nodepth-susy|--parallel --c45 -d -1|/home/bmircevski/datasets/susy/train.f32
+par-cart-d10-higgs|--parallel --cart -d 10|/home/bmircevski/datasets/higgs/train.f32
+par-cart-nodepth-higgs|--parallel --cart -d -1|/home/bmircevski/datasets/higgs/train.f32
+par-c45-d10-higgs|--parallel --c45 -d 10|/home/bmircevski/datasets/higgs/train.f32
+par-c45-nodepth-higgs|--parallel --c45 -d -1|/home/bmircevski/datasets/higgs/train.f32
+ser-cart-d10-susy|--optimized --cart -d 10|/home/bmircevski/datasets/susy/train.f32
+ser-cart-nodepth-susy|--optimized --cart -d -1|/home/bmircevski/datasets/susy/train.f32
+ser-c45-d10-susy|--optimized --c45 -d 10|/home/bmircevski/datasets/susy/train.f32
+ser-c45-nodepth-susy|--optimized --c45 -d -1|/home/bmircevski/datasets/susy/train.f32
+ser-cart-d10-higgs|--optimized --cart -d 10|/home/bmircevski/datasets/higgs/train.f32
+ser-cart-nodepth-higgs|--optimized --cart -d -1|/home/bmircevski/datasets/higgs/train.f32
+ser-c45-d10-higgs|--optimized --c45 -d 10|/home/bmircevski/datasets/higgs/train.f32
+ser-c45-nodepth-higgs|--optimized --c45 -d -1|/home/bmircevski/datasets/higgs/train.f32
+ser-cart-d10-chess_100m|--optimized --cart -d 10|--rows 100000000 /home/bmircevski/datasets/chess/chess_2b.f32
+ser-c45-d10-chess_100m|--optimized --c45 -d 10|--rows 100000000 /home/bmircevski/datasets/chess/chess_2b.f32
+ser-cart-d10-mnist8m|--optimized --cart -d 10|/home/bmircevski/datasets/mnist8m/train.f32

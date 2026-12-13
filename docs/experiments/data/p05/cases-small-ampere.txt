@@ -1,0 +1,11 @@
+# case|args|dataset   (short: depth 10 everywhere, unlimited on SUSY and HIGGS)
+susy-cart-d10|--cart -d 10 --no-accuracy --handoff-rows 1024|/home/bmircevski/datasets/susy/train.f32
+susy-c45-d10|--c45 -d 10 --no-accuracy --handoff-rows 1024|/home/bmircevski/datasets/susy/train.f32
+higgs-cart-d10|--cart -d 10 --no-accuracy --handoff-rows 1024|/home/bmircevski/datasets/higgs/train.f32
+higgs-c45-d10|--c45 -d 10 --no-accuracy --handoff-rows 1024|/home/bmircevski/datasets/higgs/train.f32
+chess100m-cart-d10|--cart -d 10 --no-accuracy --rows 100000000|/home/bmircevski/datasets/chess/chess_2b.f32
+chess100m-c45-d10|--c45 -d 10 --no-accuracy --rows 100000000|/home/bmircevski/datasets/chess/chess_2b.f32
+susy-cart-nd|--cart --no-accuracy|/home/bmircevski/datasets/susy/train.f32
+susy-c45-nd|--c45 --no-accuracy|/home/bmircevski/datasets/susy/train.f32
+higgs-cart-nd|--cart --no-accuracy --handoff-rows 1024|/home/bmircevski/datasets/higgs/train.f32
+higgs-c45-nd|--c45 --no-accuracy --handoff-rows 1024|/home/bmircevski/datasets/higgs/train.f32

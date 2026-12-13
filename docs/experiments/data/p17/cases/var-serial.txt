@@ -1,0 +1,2 @@
+ref|/home/bmircevski/jobs/proposals/ref/tree_cpu|--optimized|/usr/bin/time -f P17RSS_KIB=%M taskset -c 0
+new|/home/bmircevski/jobs/proposals/p17/bin/new/tree_cpu|--optimized|/usr/bin/time -f P17RSS_KIB=%M taskset -c 0

@@ -1,0 +1,2 @@
+sorel4400k-cart-d10|--cart -d 10 --no-accuracy --rows 4400000|/home/bmircevski/datasets/sorel/train.f32
+sorel4400k-c45-d10|--c45 -d 10 --no-accuracy --rows 4400000|/home/bmircevski/datasets/sorel/train.f32

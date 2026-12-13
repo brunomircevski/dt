@@ -1,0 +1,2 @@
+sorelfull-d10-p|--c45 -d 10 --prune 0.25|/home/bmircevski/datasets/sorel/train.f32
+sorelfull-d10|--c45 -d 10|/home/bmircevski/datasets/sorel/train.f32

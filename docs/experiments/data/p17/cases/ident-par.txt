@@ -1,0 +1,8 @@
+sorel4m-cart-d10|--cart -d 10 --rows 4000000 --no-accuracy|/home/bmircevski/datasets/sorel/train.f32
+sorel4m-cart-nd|--cart --rows 4000000 --no-accuracy|/home/bmircevski/datasets/sorel/train.f32
+sorel4m-c45-d10|--c45 -d 10 --rows 4000000 --no-accuracy|/home/bmircevski/datasets/sorel/train.f32
+sorel4m-c45-nd|--c45 --rows 4000000 --no-accuracy|/home/bmircevski/datasets/sorel/train.f32
+chess100m-cart-d10|--cart -d 10 --rows 100000000 --no-accuracy|/home/bmircevski/datasets/chess/chess_2b.f32
+chess100m-cart-nd|--cart --rows 100000000 --no-accuracy|/home/bmircevski/datasets/chess/chess_2b.f32
+chess100m-c45-d10|--c45 -d 10 --rows 100000000 --no-accuracy|/home/bmircevski/datasets/chess/chess_2b.f32
+chess100m-c45-nd|--c45 --rows 100000000 --no-accuracy|/home/bmircevski/datasets/chess/chess_2b.f32

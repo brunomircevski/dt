@@ -1,0 +1,2 @@
+ref|/home/bmircevski/jobs/proposals/ref/tree_cpu|--parallel --threads 48|/usr/bin/time -f P17RSS_KIB=%M
+new|/home/bmircevski/jobs/proposals/p17/bin/new/tree_cpu|--parallel --threads 48|/usr/bin/time -f P17RSS_KIB=%M

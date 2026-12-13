@@ -1,0 +1,17 @@
+label,case,round,run,train_ms,sha256
+ref,mnist-cart-d10,1,1,3098.8,68704f653e0057e6
+ref,mnist-cart-d10,1,2,3121.2,68704f653e0057e6
+new,mnist-cart-d10,1,1,3632.3,68704f653e0057e6
+new,mnist-cart-d10,1,2,3551.4,68704f653e0057e6
+ref,mnist-c45-d10,1,1,3282.0,5638c03fef59ad96
+ref,mnist-c45-d10,1,2,3279.2,5638c03fef59ad96
+new,mnist-c45-d10,1,1,3133.6,5638c03fef59ad96
+new,mnist-c45-d10,1,2,3122.8,5638c03fef59ad96
+ref,mnist-cart-full,1,1,14422.5,d758bda6420b23c3
+ref,mnist-cart-full,1,2,14338.4,d758bda6420b23c3
+new,mnist-cart-full,1,1,9235.4,d758bda6420b23c3
+new,mnist-cart-full,1,2,9347.5,d758bda6420b23c3
+ref,mnist-c45-full,1,1,17192.5,3b450cfaf5634372
+ref,mnist-c45-full,1,2,17152.5,3b450cfaf5634372
+new,mnist-c45-full,1,1,8869.8,3b450cfaf5634372
+new,mnist-c45-full,1,2,8923.3,3b450cfaf5634372

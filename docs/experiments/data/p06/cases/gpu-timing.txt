@@ -1,0 +1,8 @@
+higgs-d10|--c45 -d 10 --no-accuracy |/home/bmircevski/datasets/higgs/train.f32
+higgs-full|--c45 --no-accuracy |/home/bmircevski/datasets/higgs/train.f32
+mnist4m-d10|--c45 -d 10 --no-accuracy --rows 4000000|/home/bmircevski/datasets/mnist8m/train.f32
+mnist4m-full|--c45 --no-accuracy --rows 4000000|/home/bmircevski/datasets/mnist8m/train.f32
+ecbdl5m-d10|--c45 -d 10 --no-accuracy --rows 5000000|/home/bmircevski/datasets/ecbdl/train.f32
+ecbdl5m-full|--c45 --no-accuracy --rows 5000000|/home/bmircevski/datasets/ecbdl/train.f32
+sorel1400k-d10|--c45 -d 10 --no-accuracy --rows 1400000|/home/bmircevski/datasets/sorel/train.f32
+sorel1400k-full|--c45 --no-accuracy --rows 1400000|/home/bmircevski/datasets/sorel/train.f32

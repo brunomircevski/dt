@@ -1,0 +1,19 @@
+# case|args|dataset   (unlimited depth and SUSY/chess 100M depth 10: identity only, 1 round)
+susy-cart-d10|--cart -d 10 --no-accuracy --handoff-rows 1024|/home/bmircevski/datasets/susy/train.f32
+susy-c45-d10|--c45 -d 10 --no-accuracy --handoff-rows 1024|/home/bmircevski/datasets/susy/train.f32
+chess100m-cart-d10|--cart -d 10 --no-accuracy --rows 100000000|/home/bmircevski/datasets/chess/chess_2b.f32
+chess100m-c45-d10|--c45 -d 10 --no-accuracy --rows 100000000|/home/bmircevski/datasets/chess/chess_2b.f32
+susy-cart-nd|--cart --no-accuracy|/home/bmircevski/datasets/susy/train.f32
+susy-c45-nd|--c45 --no-accuracy|/home/bmircevski/datasets/susy/train.f32
+higgs-cart-nd|--cart --no-accuracy --handoff-rows 512|/home/bmircevski/datasets/higgs/train.f32
+higgs-c45-nd|--c45 --no-accuracy --handoff-rows 512|/home/bmircevski/datasets/higgs/train.f32
+mnist8m-cart-nd|--cart --no-accuracy --handoff-rows 8192|/home/bmircevski/datasets/mnist8m/train.f32
+mnist8m-c45-nd|--c45 --no-accuracy --handoff-rows 8192|/home/bmircevski/datasets/mnist8m/train.f32
+ecbdl15m-cart-nd|--cart --no-accuracy --rows 15000000|/home/bmircevski/datasets/ecbdl/train.f32
+ecbdl15m-c45-nd|--c45 --no-accuracy --rows 15000000|/home/bmircevski/datasets/ecbdl/train.f32
+sorel4m-cart-nd|--cart --no-accuracy --handoff-rows 16384 --rows 4000000|/home/bmircevski/datasets/sorel/train.f32
+sorel4m-c45-nd|--c45 --no-accuracy --handoff-rows 16384 --rows 4000000|/home/bmircevski/datasets/sorel/train.f32
+chess100m-cart-nd|--cart --no-accuracy --rows 100000000|/home/bmircevski/datasets/chess/chess_2b.f32
+chess100m-c45-nd|--c45 --no-accuracy --rows 100000000|/home/bmircevski/datasets/chess/chess_2b.f32
+chess2b-cart-nd|--cart --no-accuracy|/home/bmircevski/datasets/chess/chess_2b.f32
+chess2b-c45-nd|--c45 --no-accuracy|/home/bmircevski/datasets/chess/chess_2b.f32

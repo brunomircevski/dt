@@ -1,0 +1,30 @@
+ca-gpu-chess2b-c45-d10-r1 train 1.656 upload 0.687 staging_cpu 5.23 {'upload': 0.466, 'unpack': 0.032, 'presortGather': 0.032, 'presortSort': 0.173, 'presortDistinct': 0.028, 'uploadLevel': 0.001} 16003915800.0 rss 19949060
+ca-gpu-chess2b-cart-d10-r1 train 1.589 upload 0.637 staging_cpu 5.18 {'upload': 0.457, 'unpack': 0.085, 'presortGather': 0.032, 'presortSort': 0.175, 'uploadLevel': 0.001} 16003915800.0 rss 19948220
+ca-gpu-ecbdl15m-c45-d10-r1 train 3.059 upload 1.215 staging_cpu 10.74 {'upload': 0.846, 'unpack': 0.094, 'presortGather': 0.086, 'presortSort': 0.446, 'presortDistinct': 0.098, 'uploadLevel': 0.007} 33679612900.0 rss 37447676
+ca-gpu-ecbdl15m-cart-d10-r1 train 3.031 upload 1.206 staging_cpu 10.73 {'upload': 0.85, 'unpack': 0.081, 'presortGather': 0.087, 'presortSort': 0.44, 'uploadLevel': 0.009} 33680137000.0 rss 37468432
+ca-gpu-higgs-c45-d10-r1 train 0.252 upload 0.09 staging_cpu 0.4 {'upload': 0.043, 'unpack': 0.002, 'presortGather': 0.003, 'presortSort': 0.017, 'presortDistinct': 0.003, 'uploadLevel': 0.001} 1176294910.0 rss 1602960
+ca-gpu-higgs-cart-d10-r1 train 0.238 upload 0.09 staging_cpu 0.4 {'upload': 0.043, 'unpack': 0.002, 'presortGather': 0.003, 'presortSort': 0.017, 'uploadLevel': 0.001} 1176294910.0 rss 1577136
+ca-gpu-mnist8m-c45-d10-r1 train 2.727 upload 1.191 staging_cpu 10.68 {'upload': 0.407, 'unpack': 0.029, 'presortGather': 0.055, 'presortDistinct': 0.065, 'presortSort': 0.187, 'uploadLevel': 0.007} 6356609540.0 rss 25280852
+ca-gpu-mnist8m-cart-d10-r1 train 2.698 upload 1.167 staging_cpu 10.76 {'upload': 0.411, 'unpack': 0.034, 'presortGather': 0.055, 'presortSort': 0.186, 'uploadLevel': 0.008} 6356609540.0 rss 25305648
+ca-gpu-sorel4m-c45-d10-r1 train 3.572 upload 1.437 staging_cpu 11.94 {'upload': 0.967, 'unpack': 0.063, 'presortGather': 0.095, 'presortSort': 0.633, 'presortDistinct': 0.132, 'uploadLevel': 0.008} 37090256100.0 rss 41685120
+ca-gpu-sorel4m-cart-d10-r1 train 3.102 upload 1.272 staging_cpu 10.58 {'upload': 0.981, 'unpack': 0.067, 'presortGather': 0.115, 'presortSort': 0.671, 'uploadLevel': 0.011} 37090256100.0 rss 37740896
+c-gpu-chess2b-c45-d10-r1 train 1.604 upload 0.636 staging_cpu 5.2 {'upload': 0.462, 'presortGather': 0.032, 'presortSort': 0.173, 'presortDistinct': 0.028, 'uploadLevel': 0.001} 16000000000.0 rss 19948016
+c-gpu-chess2b-cart-d10-r1 train 1.498 upload 0.547 staging_cpu 5.27 {'upload': 0.468, 'presortGather': 0.032, 'presortSort': 0.175, 'uploadLevel': 0.001} 16000000000.0 rss 19946576
+c-gpu-ecbdl15m-c45-d10-r1 train 2.955 upload 1.095 staging_cpu 10.04 {'upload': 0.948, 'presortGather': 0.08, 'presortSort': 0.443, 'presortDistinct': 0.098, 'uploadLevel': 0.007} 37860000000.0 rss 37444088
+c-gpu-ecbdl15m-cart-d10-r1 train 2.922 upload 1.075 staging_cpu 9.95 {'upload': 0.929, 'presortGather': 0.087, 'presortSort': 0.44, 'uploadLevel': 0.009} 37860000000.0 rss 37465740
+c-gpu-higgs-c45-d10-r1 train 0.244 upload 0.049 staging_cpu 0.4 {'upload': 0.043, 'presortGather': 0.003, 'presortSort': 0.018, 'presortDistinct': 0.003, 'uploadLevel': 0.001} 1176000000.0 rss 1602708
+c-gpu-higgs-cart-d10-r1 train 0.226 upload 0.048 staging_cpu 0.38 {'upload': 0.041, 'presortGather': 0.003, 'presortSort': 0.017, 'uploadLevel': 0.001} 1176000000.0 rss 1567056
+c-gpu-mnist8m-c45-d10-r1 train 2.32 upload 0.77 staging_cpu 6.89 {'upload': 0.683, 'presortGather': 0.059, 'presortDistinct': 0.083, 'presortSort': 0.233, 'uploadLevel': 0.006} 25401600000.0 rss 25279632
+c-gpu-mnist8m-cart-d10-r1 train 2.3 upload 0.756 staging_cpu 6.81 {'upload': 0.661, 'presortGather': 0.065, 'presortSort': 0.227, 'uploadLevel': 0.006} 25401600000.0 rss 25304240
+c-gpu-sorel4m-c45-d10-r1 train 3.483 upload 1.326 staging_cpu 11.52 {'upload': 0.984, 'presortGather': 0.093, 'presortSort': 0.629, 'presortDistinct': 0.135, 'uploadLevel': 0.009} 38096000000.0 rss 41680224
+c-gpu-sorel4m-cart-d10-r1 train 3.001 upload 1.173 staging_cpu 10.65 {'upload': 1.052, 'presortGather': 0.127, 'presortSort': 0.682, 'uploadLevel': 0.012} 38096000000.0 rss 37738728
+ref-gpu-chess2b-c45-d10-r1 train 1.551 upload 0.585 staging_cpu 4.98 {'upload': 0.444, 'presortGather': 0.032, 'presortSort': 0.173, 'presortDistinct': 0.028, 'uploadLevel': 0.001} None rss 19947648
+ref-gpu-chess2b-cart-d10-r1 train 1.437 upload 0.488 staging_cpu 4.95 {'upload': 0.436, 'presortGather': 0.032, 'presortSort': 0.175, 'uploadLevel': 0.001} None rss 19946568
+ref-gpu-ecbdl15m-c45-d10-r1 train 2.902 upload 1.03 staging_cpu 9.24 {'upload': 0.927, 'presortGather': 0.082, 'presortSort': 0.48, 'presortDistinct': 0.099, 'uploadLevel': 0.008} None rss 37444284
+ref-gpu-ecbdl15m-cart-d10-r1 train 2.856 upload 1.017 staging_cpu 9.22 {'upload': 0.912, 'presortGather': 0.089, 'presortSort': 0.473, 'uploadLevel': 0.009} None rss 37465472
+ref-gpu-higgs-c45-d10-r1 train 0.246 upload 0.049 staging_cpu 0.39 {'upload': 0.043, 'presortGather': 0.003, 'presortSort': 0.017, 'presortDistinct': 0.003, 'uploadLevel': 0.001} None rss 1602780
+ref-gpu-higgs-cart-d10-r1 train 0.222 upload 0.047 staging_cpu 0.38 {'upload': 0.042, 'presortGather': 0.003, 'presortSort': 0.017, 'uploadLevel': 0.001} None rss 1567376
+ref-gpu-mnist8m-c45-d10-r1 train 2.32 upload 0.767 staging_cpu 6.4 {'upload': 0.678, 'presortGather': 0.058, 'presortSort': 0.382, 'presortDistinct': 0.076, 'uploadLevel': 0.007} None rss 25279428
+ref-gpu-mnist8m-cart-d10-r1 train 2.278 upload 0.736 staging_cpu 6.35 {'upload': 0.654, 'presortGather': 0.066, 'presortSort': 0.377, 'uploadLevel': 0.006} None rss 25303984
+ref-gpu-sorel4m-c45-d10-r1 train 3.358 upload 1.197 staging_cpu 11.75 {'upload': 1.065, 'presortGather': 0.11, 'presortSort': 0.697, 'presortDistinct': 0.145, 'uploadLevel': 0.008} None rss 41680588
+ref-gpu-sorel4m-cart-d10-r1 train 2.988 upload 1.151 staging_cpu 10.06 {'upload': 1.056, 'presortGather': 0.126, 'presortSort': 0.708, 'uploadLevel': 0.011} None rss 37739068

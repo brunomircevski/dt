@@ -1,0 +1,3 @@
+# case|args|dataset   (long: unlimited depth on chess 100M, ECBDL 15M, SOREL 4M)
+chess100m-cart-nd|--cart --no-accuracy --rows 100000000|/home/bmircevski/datasets/chess/chess_2b.f32
+chess100m-c45-nd|--c45 --no-accuracy --rows 100000000|/home/bmircevski/datasets/chess/chess_2b.f32

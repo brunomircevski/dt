@@ -1,0 +1,8 @@
+higgs-cart-d10|--cart -d 10  --no-accuracy|/home/bmircevski/datasets/higgs/train.f32
+higgs-cart-nd|--cart  --no-accuracy|/home/bmircevski/datasets/higgs/train.f32
+higgs-c45-d10|--c45 -d 10  --no-accuracy|/home/bmircevski/datasets/higgs/train.f32
+higgs-c45-nd|--c45  --no-accuracy|/home/bmircevski/datasets/higgs/train.f32
+susy-cart-d10|--cart -d 10  --no-accuracy|/home/bmircevski/datasets/susy/train.f32
+susy-cart-nd|--cart  --no-accuracy|/home/bmircevski/datasets/susy/train.f32
+susy-c45-d10|--c45 -d 10  --no-accuracy|/home/bmircevski/datasets/susy/train.f32
+susy-c45-nd|--c45  --no-accuracy|/home/bmircevski/datasets/susy/train.f32

@@ -1,0 +1,6 @@
+ref|/home/bmircevski/jobs/proposals/ref/tree_cpu|--parallel --threads 48|/usr/bin/time -f P17RSS_KIB=%M
+p0|/home/bmircevski/jobs/proposals/p17/bin/new/tree_cpu|--parallel --threads 48|/usr/bin/time -f P17RSS_KIB=%M env DT_NT_PAR_MIB=0
+p0.5|/home/bmircevski/jobs/proposals/p17/bin/new/tree_cpu|--parallel --threads 48|/usr/bin/time -f P17RSS_KIB=%M env DT_NT_PAR_MIB=0.5
+p2|/home/bmircevski/jobs/proposals/p17/bin/new/tree_cpu|--parallel --threads 48|/usr/bin/time -f P17RSS_KIB=%M env DT_NT_PAR_MIB=2
+p16|/home/bmircevski/jobs/proposals/p17/bin/new/tree_cpu|--parallel --threads 48|/usr/bin/time -f P17RSS_KIB=%M env DT_NT_PAR_MIB=16
+p100000|/home/bmircevski/jobs/proposals/p17/bin/new/tree_cpu|--parallel --threads 48|/usr/bin/time -f P17RSS_KIB=%M env DT_NT_PAR_MIB=100000

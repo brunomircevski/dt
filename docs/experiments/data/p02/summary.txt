@@ -1,0 +1,148 @@
+== /home/bmircevski/jobs/proposals/p02/ab-epyc-timing
+chess100m-c45-d10      X      ref      195.0 [140-311] new      212.5 [142-265]  +8.97% n=15/15 same
+chess100m-cart-d10     X      ref      187.7 [123-212] new      136.6 [121-257] -27.22% n=15/15 same
+chess1b-c45-d10        X      ref     1849.7 [1704-2142] new     2060.3 [1705-2126] +11.39% n=15/15 same
+chess1b-cart-d10       X      ref     1584.6 [1549-1721] new     1571.2 [1542-1943]  -0.85% n=15/15 same
+ecbdl15m-c45-d10       X      ref     4692.9 [4586-4774] new     4691.3 [4620-5028]  -0.03% n=15/15 same
+ecbdl15m-cart-d10      X      ref     4448.2 [4393-4497] new     4453.1 [4395-4554]  +0.11% n=15/15 same
+higgs-c45-d10          X      ref      336.6 [329-357] new      338.8 [335-367]  +0.65% n=15/15 same
+higgs-c45-nd           X      ref      887.1 [875-908] new      884.0 [878-900]  -0.35% n=15/15 same
+higgs-cart-d10         X      ref      306.9 [298-326] new      298.9 [294-323]  -2.61% n=15/15 same
+higgs-cart-nd          X      ref      797.5 [786-805] new      786.3 [773-804]  -1.40% n=15/15 same
+sorel4m-c45-d10        X      ref     5008.7 [4955-5102] new     5008.8 [4925-5092]  +0.00% n=15/15 same
+sorel4m-cart-d10       X      ref     4985.2 [4921-5076] new     4963.6 [4876-5000]  -0.43% n=15/15 same
+susy-c45-d10           X      ref      147.7 [143-170] new      148.8 [138-174]  +0.74% n=15/15 same
+susy-cart-d10          X      ref      134.1 [125-207] new      133.2 [121-156]  -0.67% n=15/15 same
+tree mismatches: 0
+== /home/bmircevski/jobs/proposals/p02/ab-epyc-ident
+chess10m-c45-d10       X      ref       66.5 [66-66] new       70.2 [70-70]  +5.56% n=1/1 same
+chess10m-cart-d10      X      ref       66.5 [66-66] new       56.0 [56-56] -15.79% n=1/1 same
+chess1m-c45-d10        X      ref       20.0 [20-20] new       19.8 [20-20]  -1.00% n=1/1 same
+chess1m-cart-d10       X      ref       14.3 [14-14] new       13.8 [14-14]  -3.50% n=1/1 same
+chess2b-c45-d10        X      ref     3901.9 [3902-3902] new     4281.8 [4282-4282]  +9.74% n=1/1 same
+chess2b-cart-d10       X      ref     3487.4 [3487-3487] new     3509.7 [3510-3510]  +0.64% n=1/1 same
+chess2b-cart-nd        X      ref     3455.5 [3456-3456] new     3386.3 [3386-3386]  -2.00% n=1/1 same
+chess500m-c45-d10      X      ref      910.1 [910-910] new     1433.5 [1434-1434] +57.51% n=1/1 same
+chess500m-cart-d10     X      ref     1332.8 [1333-1333] new     1266.0 [1266-1266]  -5.01% n=1/1 same
+chess50m-c45-d10       X      ref      165.0 [165-165] new      240.6 [241-241] +45.82% n=1/1 same
+chess50m-cart-d10      X      ref      134.5 [134-134] new      217.4 [217-217] +61.64% n=1/1 same
+ecbdl-c45-d10          X      ref     9780.1 [9780-9780] new     9761.9 [9762-9762]  -0.19% n=1/1 same
+ecbdl-cart-d10         X      ref     9266.6 [9267-9267] new     9235.1 [9235-9235]  -0.34% n=1/1 same
+ecbdl15m-c45-nd        X      ref    43125.6 [43126-43126] new    43300.0 [43300-43300]  +0.40% n=1/1 same
+ecbdl15m-cart-nd       X      ref    22787.1 [22787-22787] new    22780.5 [22780-22780]  -0.03% n=1/1 same
+sorel4m-c45-nd         X      ref   109913.7 [109914-109914] new   108597.5 [108598-108598]  -1.20% n=1/1 same
+sorel4m-cart-nd        X      ref    47553.8 [47554-47554] new    47289.8 [47290-47290]  -0.56% n=1/1 same
+susy-c45-nd            X      ref      290.2 [290-290] new      320.0 [320-320] +10.27% n=1/1 same
+susy-cart-nd           X      ref      329.5 [330-330] new      295.5 [296-296] -10.32% n=1/1 same
+tree mismatches: 0
+== /home/bmircevski/jobs/proposals/p02/ab-dell-timing
+chess100m-c45-d10      X      ref      435.0 [388-550] new      438.6 [372-505]  +0.83% n=15/15 same
+chess100m-cart-d10     X      ref      354.0 [328-532] new      399.5 [338-448] +12.85% n=15/15 same
+chess1b-c45-d10        X      ref     4783.9 [4447-5486] new     4760.3 [4447-5454]  -0.49% n=15/15 same
+chess1b-cart-d10       X      ref     4221.7 [4037-4412] new     4390.8 [4073-4539]  +4.01% n=15/15 same
+ecbdl15m-c45-d10       X      ref    13352.6 [12921-13716] new    13152.8 [13008-13541]  -1.50% n=15/15 same
+ecbdl15m-cart-d10      X      ref    11064.6 [10850-11200] new    11127.2 [10911-11461]  +0.57% n=15/15 same
+higgs-c45-d10          X      ref      722.4 [695-755] new      727.3 [698-762]  +0.68% n=15/15 same
+higgs-c45-nd           X      ref     1507.6 [1470-1564] new     1500.3 [1460-1565]  -0.48% n=15/15 same
+higgs-cart-d10         X      ref      603.3 [582-631] new      598.6 [578-632]  -0.78% n=15/15 same
+higgs-cart-nd          X      ref     1231.3 [1197-1272] new     1246.1 [1217-1277]  +1.20% n=15/15 same
+sorel4m-c45-d10        X      ref    13052.2 [12751-13279] new    13021.5 [12722-13165]  -0.24% n=15/15 same
+sorel4m-cart-d10       X      ref    11488.2 [11316-11924] new    11484.5 [11324-11670]  -0.03% n=15/15 same
+susy-c45-d10           X      ref      246.3 [230-261] new      241.5 [226-257]  -1.95% n=15/15 same
+susy-cart-d10          X      ref      219.5 [197-241] new      210.3 [199-223]  -4.19% n=15/15 same
+tree mismatches: 0
+== /home/bmircevski/jobs/proposals/p02/ab-dell-ident
+chess10m-c45-d10       X      ref       83.3 [83-83] new       94.6 [95-95] +13.57% n=1/1 same
+chess10m-cart-d10      X      ref      100.0 [100-100] new       84.2 [84-84] -15.80% n=1/1 same
+chess1m-c45-d10        X      ref       51.3 [51-51] new       51.1 [51-51]  -0.39% n=1/1 same
+chess1m-cart-d10       X      ref       40.6 [41-41] new       39.8 [40-40]  -1.97% n=1/1 same
+chess2b-c45-d10        X      ref     9533.5 [9534-9534] new    10636.1 [10636-10636] +11.57% n=1/1 same
+chess2b-cart-d10       X      ref     8995.2 [8995-8995] new     9440.8 [9441-9441]  +4.95% n=1/1 same
+chess2b-cart-nd        X      ref     9300.0 [9300-9300] new     9365.5 [9366-9366]  +0.70% n=1/1 same
+chess500m-c45-d10      X      ref     2219.6 [2220-2220] new     2193.3 [2193-2193]  -1.18% n=1/1 same
+chess500m-cart-d10     X      ref     2142.3 [2142-2142] new     2161.4 [2161-2161]  +0.89% n=1/1 same
+chess50m-c45-d10       X      ref      340.6 [341-341] new      393.9 [394-394] +15.65% n=1/1 same
+chess50m-cart-d10      X      ref      328.9 [329-329] new      256.8 [257-257] -21.92% n=1/1 same
+ecbdl-c45-d10          X      ref    28891.1 [28891-28891] new    28555.2 [28555-28555]  -1.16% n=1/1 same
+ecbdl-cart-d10         X      ref    24323.3 [24323-24323] new    23330.5 [23330-23330]  -4.08% n=1/1 same
+ecbdl15m-c45-nd        X      ref   107813.0 [107813-107813] new   107292.0 [107292-107292]  -0.48% n=1/1 same
+ecbdl15m-cart-nd       X      ref    56360.9 [56361-56361] new    56406.1 [56406-56406]  +0.08% n=1/1 same
+sorel4m-c45-nd         X      ref   272869.2 [272869-272869] new   273984.3 [273984-273984]  +0.41% n=1/1 same
+sorel4m-cart-nd        X      ref   117489.9 [117490-117490] new   119738.0 [119738-119738]  +1.91% n=1/1 same
+susy-c45-nd            X      ref      486.9 [487-487] new      492.5 [492-492]  +1.15% n=1/1 same
+susy-cart-nd           X      ref      450.6 [451-451] new      404.6 [405-405] -10.21% n=1/1 same
+tree mismatches: 0
+== /home/bmircevski/jobs/proposals/p02/ab-dell-serial
+chess100m-c45-d10      X      ref     6344.4 [6344-6344] new     6678.9 [6679-6679]  +5.27% n=1/1 same
+chess100m-cart-d10     X      ref     5760.5 [5760-5760] new     5229.5 [5230-5230]  -9.22% n=1/1 same
+ecbdl15m-c45-d10       X      ref   254253.6 [254254-254254] new   260461.4 [260461-260461]  +2.44% n=1/1 same
+ecbdl15m-cart-d10      X      ref   250761.9 [250762-250762] new   249946.1 [249946-249946]  -0.33% n=1/1 same
+higgs-c45-d10          X      ref    14080.7 [14081-14081] new    13661.4 [13661-13661]  -2.98% n=1/1 same
+higgs-c45-nd           X      ref    40747.4 [40747-40747] new    41064.0 [41064-41064]  +0.78% n=1/1 same
+higgs-cart-d10         X      ref    12961.7 [12962-12962] new    12748.8 [12749-12749]  -1.64% n=1/1 same
+higgs-cart-nd          X      ref    36928.1 [36928-36928] new    37542.9 [37543-37543]  +1.66% n=1/1 same
+sorel4m-c45-d10        X      ref   297049.4 [297049-297049] new   296579.1 [296579-296579]  -0.16% n=1/1 same
+sorel4m-cart-d10       X      ref   294952.0 [294952-294952] new   291799.0 [291799-291799]  -1.07% n=1/1 same
+susy-c45-d10           X      ref     3996.6 [3997-3997] new     3983.8 [3984-3984]  -0.32% n=1/1 same
+susy-cart-d10          X      ref     3934.0 [3934-3934] new     3949.4 [3949-3949]  +0.39% n=1/1 same
+tree mismatches: 0
+== /home/bmircevski/jobs/proposals/p02/ab-ampere-timing
+chess100m-c45-d10      X-gpu  ref      189.0 [185-193] new      188.6 [183-194]  -0.21% n=15/15 same
+chess100m-c45-d10      X-hyb  ref      293.3 [289-298] new      294.3 [287-298]  +0.34% n=15/15 same
+chess100m-cart-d10     X-gpu  ref      177.5 [175-181] new      177.1 [175-182]  -0.23% n=15/15 same
+chess100m-cart-d10     X-hyb  ref      283.3 [277-288] new      283.2 [278-294]  -0.04% n=15/15 same
+chess1b-c45-d10        X-gpu  ref     1252.9 [1241-1270] new     1255.8 [1240-1306]  +0.23% n=15/15 same
+chess1b-c45-d10        X-hyb  ref     1358.1 [1345-1383] new     1364.6 [1341-1381]  +0.48% n=15/15 same
+chess1b-cart-d10       X-gpu  ref     1184.0 [1171-1194] new     1181.3 [1170-1194]  -0.23% n=15/15 same
+chess1b-cart-d10       X-hyb  ref     1285.1 [1272-1306] new     1291.5 [1274-1305]  +0.50% n=15/15 same
+higgs-c45-d10          X-gpu  ref      325.2 [297-338] new      335.5 [292-343]  +3.17% n=15/15 same
+higgs-c45-d10          X-hyb  ref      410.5 [395-447] new      411.5 [398-447]  +0.24% n=15/15 same
+higgs-c45-nd           X-gpu  ref     1562.7 [1547-1597] new     1560.9 [1541-1593]  -0.12% n=15/15 same
+higgs-c45-nd           X-hyb  ref     1415.7 [1392-1448] new     1393.8 [1368-1424]  -1.55% n=15/15 same
+higgs-cart-d10         X-gpu  ref      292.1 [269-297] new      286.7 [265-302]  -1.85% n=15/15 same
+higgs-cart-d10         X-hyb  ref      397.2 [374-409] new      383.3 [372-402]  -3.50% n=15/15 same
+higgs-cart-nd          X-gpu  ref     1560.0 [1542-1595] new     1559.6 [1542-1594]  -0.03% n=15/15 same
+higgs-cart-nd          X-hyb  ref     1835.7 [1803-1866] new     1807.5 [1785-1835]  -1.54% n=15/15 same
+susy-c45-d10           X-gpu  ref      167.2 [166-170] new      167.6 [165-171]  +0.24% n=15/15 same
+susy-c45-d10           X-hyb  ref      268.0 [263-277] new      271.5 [265-276]  +1.31% n=15/15 same
+susy-cart-d10          X-gpu  ref      145.0 [143-147] new      144.5 [142-177]  -0.34% n=15/15 same
+susy-cart-d10          X-hyb  ref      249.5 [245-260] new      252.4 [245-487]  +1.16% n=15/15 same
+tree mismatches: 0
+== /home/bmircevski/jobs/proposals/p02/ab-ampere-ident
+chess10m-c45-d10       X-gpu  ref      106.2 [106-106] new      103.0 [103-103]  -3.01% n=1/1 same
+chess10m-c45-d10       X-hyb  ref      211.2 [211-211] new      214.2 [214-214]  +1.42% n=1/1 same
+chess10m-cart-d10      X-gpu  ref      104.4 [104-104] new      120.5 [120-120] +15.42% n=1/1 same
+chess10m-cart-d10      X-hyb  ref      215.5 [216-216] new      217.4 [217-217]  +0.88% n=1/1 same
+chess1m-cart-d10       X-gpu  ref       79.9 [80-80] new       90.0 [90-90] +12.64% n=1/1 same
+chess1m-cart-d10       X-hyb  ref      207.0 [207-207] new      204.7 [205-205]  -1.11% n=1/1 same
+chess500m-c45-d10      X-gpu  ref      661.0 [661-661] new      639.8 [640-640]  -3.21% n=1/1 same
+chess500m-c45-d10      X-hyb  ref      746.0 [746-746] new      746.0 [746-746]  +0.00% n=1/1 same
+chess500m-cart-d10     X-gpu  ref      599.6 [600-600] new      611.0 [611-611]  +1.90% n=1/1 same
+chess500m-cart-d10     X-hyb  ref      713.1 [713-713] new      707.9 [708-708]  -0.73% n=1/1 same
+susy-c45-nd            X-gpu  ref      241.0 [241-241] new      233.2 [233-233]  -3.24% n=1/1 same
+susy-c45-nd            X-hyb  ref      323.4 [323-323] new      327.7 [328-328]  +1.33% n=1/1 same
+susy-cart-nd           X-gpu  ref      629.5 [630-630] new      625.5 [626-626]  -0.64% n=1/1 same
+susy-cart-nd           X-hyb  ref      679.0 [679-679] new      673.4 [673-673]  -0.82% n=1/1 same
+tree mismatches: 0
+== /home/bmircevski/jobs/proposals/p02/ab-hopper-ident
+chess100m-c45-d10      X-gpu  ref      196.9 [197-197] new      187.2 [187-187]  -4.93% n=1/1 same
+chess100m-c45-d10      X-hyb  ref      272.9 [273-273] new      281.8 [282-282]  +3.26% n=1/1 same
+chess100m-cart-d10     X-gpu  ref      177.6 [178-178] new      182.7 [183-183]  +2.87% n=1/1 same
+chess100m-cart-d10     X-hyb  ref      276.5 [276-276] new      296.5 [296-296]  +7.23% n=1/1 same
+higgs-c45-d10          X-gpu  ref      380.9 [381-381] new      358.3 [358-358]  -5.93% n=1/1 same
+higgs-c45-d10          X-hyb  ref      487.4 [487-487] new      480.4 [480-480]  -1.44% n=1/1 same
+higgs-c45-nd           X-gpu  ref     2291.2 [2291-2291] new     2237.1 [2237-2237]  -2.36% n=1/1 same
+higgs-c45-nd           X-hyb  ref     1463.9 [1464-1464] new     1456.8 [1457-1457]  -0.49% n=1/1 same
+higgs-cart-d10         X-gpu  ref      344.5 [344-344] new      354.3 [354-354]  +2.84% n=1/1 same
+higgs-cart-d10         X-hyb  ref      451.5 [452-452] new      423.3 [423-423]  -6.25% n=1/1 same
+higgs-cart-nd          X-gpu  ref     2206.6 [2207-2207] new     2106.4 [2106-2106]  -4.54% n=1/1 same
+higgs-cart-nd          X-hyb  ref     1529.1 [1529-1529] new     1510.6 [1511-1511]  -1.21% n=1/1 same
+susy-c45-d10           X-gpu  ref      225.0 [225-225] new      232.1 [232-232]  +3.16% n=1/1 same
+susy-c45-d10           X-hyb  ref      305.2 [305-305] new      309.9 [310-310]  +1.54% n=1/1 same
+susy-c45-nd            X-gpu  ref      600.4 [600-600] new      593.8 [594-594]  -1.10% n=1/1 same
+susy-c45-nd            X-hyb  ref      691.4 [691-691] new      720.7 [721-721]  +4.24% n=1/1 same
+susy-cart-d10          X-gpu  ref      210.0 [210-210] new      189.1 [189-189]  -9.95% n=1/1 same
+susy-cart-d10          X-hyb  ref      303.4 [303-303] new      301.1 [301-301]  -0.76% n=1/1 same
+susy-cart-nd           X-gpu  ref     1166.1 [1166-1166] new     1139.7 [1140-1140]  -2.26% n=1/1 same
+susy-cart-nd           X-hyb  ref      780.8 [781-781] new      745.5 [746-746]  -4.52% n=1/1 same
+tree mismatches: 0

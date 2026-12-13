@@ -1,0 +1,5 @@
+case,ref_train_med,new_train_med,delta%,ref_range,new_range,n,ref_prune_med,new_prune_med,prune_delta%,prune_n,ref_rss_max_MiB,new_rss_max_MiB,trees
+ecbdl15m,44726,44718,-0.0,44386-45367,44529-45502,15,1204,1220,+1.4,5,115061,115047,same
+higgs,1086,1087,+0.1,1067-1117,1064-1134,15,193,190,-1.2,5,6198,6199,same
+mnist8m,17937,17936,-0.0,17796-18076,17888-18070,15,795,813,+2.3,5,76116,76109,same
+sorel4m,113099,113048,-0.0,111588-113790,112098-114270,15,3788,3637,-4.0,5,115608,115572,same

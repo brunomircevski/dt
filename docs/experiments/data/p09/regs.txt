@@ -1,0 +1,134 @@
+## sm_80
+tileBoundKernel                                         ref:48  s1:-  s2:-  s3:-  s4:-
+tileBoundKernel<Entropy>                                ref:-  s1:48  s2:48  s3:48  s4:48
+tileBoundKernel<Gini>                                   ref:-  s1:56  s2:56  s3:54  s4:54
+tileBoundKernel<Runtime>                                ref:-  s1:-  s2:-  s3:-  s4:48
+tileExactKernel<10, Entropy>                            ref:-  s1:64  s2:64  s3:64  s4:-
+tileExactKernel<10, Gini>                               ref:-  s1:73  s2:73  s3:73  s4:-
+tileExactKernel<10, Runtime>                            ref:-  s1:-  s2:-  s3:-  s4:64
+tileExactKernel<10>                                     ref:64  s1:-  s2:-  s3:-  s4:-
+tileExactKernel<16, Entropy>                            ref:-  s1:80  s2:80  s3:80  s4:-
+tileExactKernel<16, Gini>                               ref:-  s1:79  s2:79  s3:79  s4:-
+tileExactKernel<16, Runtime>                            ref:-  s1:-  s2:-  s3:-  s4:80
+tileExactKernel<16>                                     ref:80  s1:-  s2:-  s3:-  s4:-
+tileExactKernel<2, Entropy>                             ref:-  s1:56  s2:54  s3:54  s4:54
+tileExactKernel<2, Gini>                                ref:-  s1:60  s2:58  s3:58  s4:58
+tileExactKernel<2>                                      ref:64  s1:-  s2:-  s3:-  s4:-
+tileExactKernel<32, Entropy>                            ref:-  s1:117  s2:117  s3:117  s4:-
+tileExactKernel<32, Gini>                               ref:-  s1:119  s2:119  s3:119  s4:-
+tileExactKernel<32, Runtime>                            ref:-  s1:-  s2:-  s3:-  s4:114
+tileExactKernel<32>                                     ref:114  s1:-  s2:-  s3:-  s4:-
+tileExactKernel<4, Entropy>                             ref:-  s1:59  s2:59  s3:59  s4:-
+tileExactKernel<4, Gini>                                ref:-  s1:58  s2:58  s3:58  s4:-
+tileExactKernel<4, Runtime>                             ref:-  s1:-  s2:-  s3:-  s4:61
+tileExactKernel<4>                                      ref:61  s1:-  s2:-  s3:-  s4:-
+tileExactKernel<64, Entropy>                            ref:-  s1:128  s2:128  s3:128  s4:-
+tileExactKernel<64, Gini>                               ref:-  s1:128  s2:128  s3:128  s4:-
+tileExactKernel<64, Runtime>                            ref:-  s1:-  s2:-  s3:-  s4:164
+tileExactKernel<64>                                     ref:164  s1:-  s2:-  s3:-  s4:-
+tileExactKernel<7, Entropy>                             ref:-  s1:60  s2:60  s3:60  s4:-
+tileExactKernel<7, Gini>                                ref:-  s1:69  s2:69  s3:69  s4:-
+tileExactKernel<7, Runtime>                             ref:-  s1:-  s2:-  s3:-  s4:64
+tileExactKernel<7>                                      ref:64  s1:-  s2:-  s3:-  s4:-
+tileExactKernel<8, Entropy>                             ref:-  s1:58  s2:58  s3:58  s4:-
+tileExactKernel<8, Gini>                                ref:-  s1:72  s2:72  s3:72  s4:-
+tileExactKernel<8, Runtime>                             ref:-  s1:-  s2:-  s3:-  s4:68
+tileExactKernel<8>                                      ref:68  s1:-  s2:-  s3:-  s4:-
+tileExactSmallKernel<10, Entropy>                       ref:-  s1:74  s2:74  s3:74  s4:-
+tileExactSmallKernel<10, Gini>                          ref:-  s1:72  s2:72  s3:72  s4:-
+tileExactSmallKernel<10, Runtime>                       ref:-  s1:-  s2:-  s3:-  s4:76
+tileExactSmallKernel<10>                                ref:76  s1:-  s2:-  s3:-  s4:-
+tileExactSmallKernel<16, Entropy>                       ref:-  s1:80  s2:80  s3:80  s4:-
+tileExactSmallKernel<16, Gini>                          ref:-  s1:80  s2:80  s3:80  s4:-
+tileExactSmallKernel<16, Runtime>                       ref:-  s1:-  s2:-  s3:-  s4:80
+tileExactSmallKernel<16>                                ref:80  s1:-  s2:-  s3:-  s4:-
+tileExactSmallKernel<2, Entropy>                        ref:-  s1:58  s2:56  s3:56  s4:56
+tileExactSmallKernel<2, Gini>                           ref:-  s1:64  s2:64  s3:64  s4:64
+tileExactSmallKernel<2>                                 ref:68  s1:-  s2:-  s3:-  s4:-
+tileExactSmallKernel<32, Entropy>                       ref:-  s1:119  s2:119  s3:119  s4:-
+tileExactSmallKernel<32, Gini>                          ref:-  s1:119  s2:119  s3:119  s4:-
+tileExactSmallKernel<32, Runtime>                       ref:-  s1:-  s2:-  s3:-  s4:110
+tileExactSmallKernel<32>                                ref:110  s1:-  s2:-  s3:-  s4:-
+tileExactSmallKernel<4, Entropy>                        ref:-  s1:62  s2:62  s3:62  s4:-
+tileExactSmallKernel<4, Gini>                           ref:-  s1:66  s2:66  s3:66  s4:-
+tileExactSmallKernel<4, Runtime>                        ref:-  s1:-  s2:-  s3:-  s4:64
+tileExactSmallKernel<4>                                 ref:64  s1:-  s2:-  s3:-  s4:-
+tileExactSmallKernel<64, Entropy>                       ref:-  s1:128  s2:128  s3:128  s4:-
+tileExactSmallKernel<64, Gini>                          ref:-  s1:156  s2:156  s3:156  s4:-
+tileExactSmallKernel<64, Runtime>                       ref:-  s1:-  s2:-  s3:-  s4:158
+tileExactSmallKernel<64>                                ref:158  s1:-  s2:-  s3:-  s4:-
+tileExactSmallKernel<7, Entropy>                        ref:-  s1:69  s2:69  s3:69  s4:-
+tileExactSmallKernel<7, Gini>                           ref:-  s1:70  s2:70  s3:70  s4:-
+tileExactSmallKernel<7, Runtime>                        ref:-  s1:-  s2:-  s3:-  s4:70
+tileExactSmallKernel<7>                                 ref:70  s1:-  s2:-  s3:-  s4:-
+tileExactSmallKernel<8, Entropy>                        ref:-  s1:71  s2:71  s3:71  s4:-
+tileExactSmallKernel<8, Gini>                           ref:-  s1:70  s2:70  s3:70  s4:-
+tileExactSmallKernel<8, Runtime>                        ref:-  s1:-  s2:-  s3:-  s4:75
+tileExactSmallKernel<8>                                 ref:75  s1:-  s2:-  s3:-  s4:-
+## sm_90
+tileBoundKernel                                         ref:50  s1:-  s2:-  s3:-  s4:-
+tileBoundKernel<Entropy>                                ref:-  s1:48  s2:48  s3:48  s4:48
+tileBoundKernel<Gini>                                   ref:-  s1:56  s2:56  s3:54  s4:54
+tileBoundKernel<Runtime>                                ref:-  s1:-  s2:-  s3:-  s4:50
+tileExactKernel<10, Entropy>                            ref:-  s1:64  s2:64  s3:64  s4:-
+tileExactKernel<10, Gini>                               ref:-  s1:78  s2:78  s3:78  s4:-
+tileExactKernel<10, Runtime>                            ref:-  s1:-  s2:-  s3:-  s4:64
+tileExactKernel<10>                                     ref:64  s1:-  s2:-  s3:-  s4:-
+tileExactKernel<16, Entropy>                            ref:-  s1:80  s2:80  s3:80  s4:-
+tileExactKernel<16, Gini>                               ref:-  s1:84  s2:84  s3:84  s4:-
+tileExactKernel<16, Runtime>                            ref:-  s1:-  s2:-  s3:-  s4:80
+tileExactKernel<16>                                     ref:80  s1:-  s2:-  s3:-  s4:-
+tileExactKernel<2, Entropy>                             ref:-  s1:56  s2:54  s3:54  s4:54
+tileExactKernel<2, Gini>                                ref:-  s1:58  s2:58  s3:58  s4:58
+tileExactKernel<2>                                      ref:62  s1:-  s2:-  s3:-  s4:-
+tileExactKernel<32, Entropy>                            ref:-  s1:128  s2:128  s3:128  s4:-
+tileExactKernel<32, Gini>                               ref:-  s1:128  s2:128  s3:128  s4:-
+tileExactKernel<32, Runtime>                            ref:-  s1:-  s2:-  s3:-  s4:128
+tileExactKernel<32>                                     ref:128  s1:-  s2:-  s3:-  s4:-
+tileExactKernel<4, Entropy>                             ref:-  s1:62  s2:62  s3:62  s4:-
+tileExactKernel<4, Gini>                                ref:-  s1:62  s2:62  s3:62  s4:-
+tileExactKernel<4, Runtime>                             ref:-  s1:-  s2:-  s3:-  s4:64
+tileExactKernel<4>                                      ref:64  s1:-  s2:-  s3:-  s4:-
+tileExactKernel<64, Entropy>                            ref:-  s1:255  s2:255  s3:255  s4:-
+tileExactKernel<64, Gini>                               ref:-  s1:254  s2:254  s3:254  s4:-
+tileExactKernel<64, Runtime>                            ref:-  s1:-  s2:-  s3:-  s4:255
+tileExactKernel<64>                                     ref:255  s1:-  s2:-  s3:-  s4:-
+tileExactKernel<7, Entropy>                             ref:-  s1:64  s2:64  s3:64  s4:-
+tileExactKernel<7, Gini>                                ref:-  s1:64  s2:64  s3:64  s4:-
+tileExactKernel<7, Runtime>                             ref:-  s1:-  s2:-  s3:-  s4:64
+tileExactKernel<7>                                      ref:64  s1:-  s2:-  s3:-  s4:-
+tileExactKernel<8, Entropy>                             ref:-  s1:62  s2:62  s3:62  s4:-
+tileExactKernel<8, Gini>                                ref:-  s1:72  s2:72  s3:72  s4:-
+tileExactKernel<8, Runtime>                             ref:-  s1:-  s2:-  s3:-  s4:64
+tileExactKernel<8>                                      ref:64  s1:-  s2:-  s3:-  s4:-
+tileExactSmallKernel<10, Entropy>                       ref:-  s1:70  s2:70  s3:70  s4:-
+tileExactSmallKernel<10, Gini>                          ref:-  s1:76  s2:76  s3:76  s4:-
+tileExactSmallKernel<10, Runtime>                       ref:-  s1:-  s2:-  s3:-  s4:80
+tileExactSmallKernel<10>                                ref:80  s1:-  s2:-  s3:-  s4:-
+tileExactSmallKernel<16, Entropy>                       ref:-  s1:80  s2:80  s3:80  s4:-
+tileExactSmallKernel<16, Gini>                          ref:-  s1:86  s2:86  s3:86  s4:-
+tileExactSmallKernel<16, Runtime>                       ref:-  s1:-  s2:-  s3:-  s4:88
+tileExactSmallKernel<16>                                ref:88  s1:-  s2:-  s3:-  s4:-
+tileExactSmallKernel<2, Entropy>                        ref:-  s1:60  s2:58  s3:58  s4:58
+tileExactSmallKernel<2, Gini>                           ref:-  s1:64  s2:64  s3:64  s4:64
+tileExactSmallKernel<2>                                 ref:64  s1:-  s2:-  s3:-  s4:-
+tileExactSmallKernel<32, Entropy>                       ref:-  s1:128  s2:128  s3:128  s4:-
+tileExactSmallKernel<32, Gini>                          ref:-  s1:128  s2:128  s3:128  s4:-
+tileExactSmallKernel<32, Runtime>                       ref:-  s1:-  s2:-  s3:-  s4:128
+tileExactSmallKernel<32>                                ref:128  s1:-  s2:-  s3:-  s4:-
+tileExactSmallKernel<4, Entropy>                        ref:-  s1:60  s2:60  s3:60  s4:-
+tileExactSmallKernel<4, Gini>                           ref:-  s1:67  s2:67  s3:67  s4:-
+tileExactSmallKernel<4, Runtime>                        ref:-  s1:-  s2:-  s3:-  s4:70
+tileExactSmallKernel<4>                                 ref:70  s1:-  s2:-  s3:-  s4:-
+tileExactSmallKernel<64, Entropy>                       ref:-  s1:255  s2:255  s3:255  s4:-
+tileExactSmallKernel<64, Gini>                          ref:-  s1:255  s2:255  s3:255  s4:-
+tileExactSmallKernel<64, Runtime>                       ref:-  s1:-  s2:-  s3:-  s4:255
+tileExactSmallKernel<64>                                ref:255  s1:-  s2:-  s3:-  s4:-
+tileExactSmallKernel<7, Entropy>                        ref:-  s1:64  s2:64  s3:64  s4:-
+tileExactSmallKernel<7, Gini>                           ref:-  s1:69  s2:69  s3:69  s4:-
+tileExactSmallKernel<7, Runtime>                        ref:-  s1:-  s2:-  s3:-  s4:76
+tileExactSmallKernel<7>                                 ref:76  s1:-  s2:-  s3:-  s4:-
+tileExactSmallKernel<8, Entropy>                        ref:-  s1:64  s2:64  s3:64  s4:-
+tileExactSmallKernel<8, Gini>                           ref:-  s1:73  s2:73  s3:73  s4:-
+tileExactSmallKernel<8, Runtime>                        ref:-  s1:-  s2:-  s3:-  s4:76
+tileExactSmallKernel<8>                                 ref:76  s1:-  s2:-  s3:-  s4:-

@@ -1,0 +1,10 @@
+higgs-cart-d10|--cart -d 10 --no-accuracy|/home/bmircevski/datasets/higgs/train.f32
+higgs-cart-none|--cart --no-accuracy|/home/bmircevski/datasets/higgs/train.f32
+mnist1m-cart-d10|--cart -d 10 --no-accuracy --rows 1000000|/home/bmircevski/datasets/mnist8m/train.f32
+sorel500k-cart-d10|--cart -d 10 --no-accuracy --rows 500000|/home/bmircevski/datasets/sorel/train.f32
+ecbdl1500k-cart-d10|--cart -d 10 --no-accuracy --rows 1500000|/home/bmircevski/datasets/ecbdl/train.f32
+higgs-c45-d10|--c45 -d 10 --no-accuracy|/home/bmircevski/datasets/higgs/train.f32
+higgs-c45-none|--c45 --no-accuracy|/home/bmircevski/datasets/higgs/train.f32
+mnist1m-c45-d10|--c45 -d 10 --no-accuracy --rows 1000000|/home/bmircevski/datasets/mnist8m/train.f32
+sorel500k-c45-d10|--c45 -d 10 --no-accuracy --rows 500000|/home/bmircevski/datasets/sorel/train.f32
+ecbdl1500k-c45-d10|--c45 -d 10 --no-accuracy --rows 1500000|/home/bmircevski/datasets/ecbdl/train.f32

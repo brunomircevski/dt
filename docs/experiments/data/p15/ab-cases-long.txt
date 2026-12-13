@@ -1,0 +1,5 @@
+par-cart-nodepth-mnist8m|--parallel --cart -d -1 --no-accuracy|/home/bmircevski/datasets/mnist8m/train.f32
+par-c45-nodepth-mnist8m|--parallel --c45 -d -1 --no-accuracy|/home/bmircevski/datasets/mnist8m/train.f32
+par-cart-nodepth-ecbdl_15m|--parallel --cart -d -1 --no-accuracy --rows 15000000|/home/bmircevski/datasets/ecbdl/train.f32
+ser-cart-d10-mnist8m|--optimized --cart -d 10 --no-accuracy|/home/bmircevski/datasets/mnist8m/train.f32
+ser-c45-d10-ecbdl_15m|--optimized --c45 -d 10 --no-accuracy --rows 15000000|/home/bmircevski/datasets/ecbdl/train.f32

@@ -1,0 +1,3 @@
+ser-c45-d10-higgs|--optimized --c45 -d 10 --no-accuracy|/home/bmircevski/datasets/higgs/train.f32
+par-c45-nodepth-higgs|--parallel --c45 -d -1 --no-accuracy|/home/bmircevski/datasets/higgs/train.f32
+par-cart-d10-chess_500m|--parallel --cart -d 10 --no-accuracy --rows 500000000|/home/bmircevski/datasets/chess/chess_2b.f32

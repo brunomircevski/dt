@@ -1,0 +1,21 @@
+case                    be      ref part ms       ks        k        s      off   written/read (ks, k, s, off)
+chess_2b-c45-d10        gpu           453.7    461.2                      466.2   0.60 - - 1.00
+chess_2b-c45-d10        hybrid        453.6    461.1                      466.2   0.60 - - 1.00
+chess_2b-cart-d10       gpu           454.2    461.7                      466.1   0.60 - - 1.00
+chess_2b-cart-d10       hybrid        453.7    461.2                      466.3   0.60 - - 1.00
+chess_500m-c45-d10      gpu            88.8     90.7                       92.3   0.60 - - 1.00
+chess_500m-c45-d10      hybrid         88.9     90.7                       92.3   0.60 - - 1.00
+chess_500m-cart-d10     gpu            88.9     90.7                       92.3   0.60 - - 1.00
+chess_500m-cart-d10     hybrid         88.9     90.7                       92.3   0.60 - - 1.00
+ecbdl_15m-c45-d10       gpu          1450.8   1675.6                     1665.4   1.00 - - 1.00
+ecbdl_15m-c45-d10       hybrid       1449.6   1665.2                     1665.2   1.00 - - 1.00
+ecbdl_15m-cart-d10      gpu          1428.9   1642.3                     1642.5   1.00 - - 1.00
+ecbdl_15m-cart-d10      hybrid       1418.5   1640.2                     1640.2   1.00 - - 1.00
+higgs-c45-d10           gpu            49.7     57.7                       57.9   1.00 - - 1.00
+higgs-c45-d10           hybrid         49.7     57.6                       57.6   1.00 - - 1.00
+higgs-c45-nod           gpu           196.5    226.5                      226.5   0.99 - - 1.00
+higgs-c45-nod           hybrid        140.5    162.2                      162.2   1.00 - - 1.00
+higgs-cart-d10          gpu            49.4     57.2                       57.2   1.00 - - 1.00
+higgs-cart-d10          hybrid         49.3     57.2                       57.2   1.00 - - 1.00
+higgs-cart-nod          gpu           207.1    238.1                      238.4   0.98 - - 1.00
+higgs-cart-nod          hybrid        104.2    120.1                      120.0   1.00 - - 1.00

@@ -1,0 +1,12 @@
+par-cart-d10-mnist8m|--parallel --cart -d 10|/home/bmircevski/datasets/mnist8m/train.f32
+par-cart-nodepth-mnist8m|--parallel --cart -d -1|/home/bmircevski/datasets/mnist8m/train.f32
+par-c45-d10-mnist8m|--parallel --c45 -d 10|/home/bmircevski/datasets/mnist8m/train.f32
+par-c45-nodepth-mnist8m|--parallel --c45 -d -1|/home/bmircevski/datasets/mnist8m/train.f32
+par-cart-d10-ecbdl_15m|--parallel --cart -d 10|--rows 15000000 /home/bmircevski/datasets/ecbdl/train.f32
+par-cart-nodepth-ecbdl_15m|--parallel --cart -d -1|--rows 15000000 /home/bmircevski/datasets/ecbdl/train.f32
+par-c45-d10-ecbdl_15m|--parallel --c45 -d 10|--rows 15000000 /home/bmircevski/datasets/ecbdl/train.f32
+par-c45-nodepth-ecbdl_15m|--parallel --c45 -d -1|--rows 15000000 /home/bmircevski/datasets/ecbdl/train.f32
+par-cart-d10-sorel_4m|--parallel --cart -d 10|--rows 4000000 /home/bmircevski/datasets/sorel/train.f32
+par-cart-nodepth-sorel_4m|--parallel --cart -d -1|--rows 4000000 /home/bmircevski/datasets/sorel/train.f32
+par-c45-d10-sorel_4m|--parallel --c45 -d 10|--rows 4000000 /home/bmircevski/datasets/sorel/train.f32
+par-c45-nodepth-sorel_4m|--parallel --c45 -d -1|--rows 4000000 /home/bmircevski/datasets/sorel/train.f32

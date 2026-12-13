@@ -1,0 +1,4 @@
+ecbdl15m-cart-d10|--cart -d 10 --no-accuracy --handoff-rows 4096 --rows 15000000|/home/bmircevski/datasets/ecbdl/train.f32
+ecbdl15m-c45-d10|--c45 -d 10 --no-accuracy --handoff-rows 4096 --rows 15000000|/home/bmircevski/datasets/ecbdl/train.f32
+sorel4m-cart-d10|--cart -d 10 --no-accuracy --handoff-rows 1024 --rows 4000000|/home/bmircevski/datasets/sorel/train.f32
+sorel4m-c45-d10|--c45 -d 10 --no-accuracy --handoff-rows 1024 --rows 4000000|/home/bmircevski/datasets/sorel/train.f32

@@ -1,0 +1,24 @@
+susy-cart-d10|--cart -d 10  --no-accuracy|/home/bmircevski/datasets/susy/train.f32
+susy-cart-nd|--cart  --no-accuracy|/home/bmircevski/datasets/susy/train.f32
+susy-c45-d10|--c45 -d 10  --no-accuracy|/home/bmircevski/datasets/susy/train.f32
+susy-c45-nd|--c45  --no-accuracy|/home/bmircevski/datasets/susy/train.f32
+higgs-cart-d10|--cart -d 10  --no-accuracy|/home/bmircevski/datasets/higgs/train.f32
+higgs-cart-nd|--cart  --no-accuracy|/home/bmircevski/datasets/higgs/train.f32
+higgs-c45-d10|--c45 -d 10  --no-accuracy|/home/bmircevski/datasets/higgs/train.f32
+higgs-c45-nd|--c45  --no-accuracy|/home/bmircevski/datasets/higgs/train.f32
+chess100m-cart-d10|--cart -d 10 --rows 100000000 --no-accuracy|/home/bmircevski/datasets/chess/chess_2b.f32
+chess100m-cart-nd|--cart --rows 100000000 --no-accuracy|/home/bmircevski/datasets/chess/chess_2b.f32
+chess100m-c45-d10|--c45 -d 10 --rows 100000000 --no-accuracy|/home/bmircevski/datasets/chess/chess_2b.f32
+chess100m-c45-nd|--c45 --rows 100000000 --no-accuracy|/home/bmircevski/datasets/chess/chess_2b.f32
+ecbdl5m-cart-d10|--cart -d 10 --rows 5000000 --no-accuracy|/home/bmircevski/datasets/ecbdl/train.f32
+ecbdl5m-cart-nd|--cart --rows 5000000 --no-accuracy|/home/bmircevski/datasets/ecbdl/train.f32
+ecbdl5m-c45-d10|--c45 -d 10 --rows 5000000 --no-accuracy|/home/bmircevski/datasets/ecbdl/train.f32
+ecbdl5m-c45-nd|--c45 --rows 5000000 --no-accuracy|/home/bmircevski/datasets/ecbdl/train.f32
+sorel1400k-cart-d10|--cart -d 10 --handoff-rows 16384 --rows 1400000 --no-accuracy|/home/bmircevski/datasets/sorel/train.f32
+sorel1400k-cart-nd|--cart --handoff-rows 16384 --rows 1400000 --no-accuracy|/home/bmircevski/datasets/sorel/train.f32
+sorel1400k-c45-d10|--c45 -d 10 --handoff-rows 16384 --rows 1400000 --no-accuracy|/home/bmircevski/datasets/sorel/train.f32
+sorel1400k-c45-nd|--c45 --handoff-rows 16384 --rows 1400000 --no-accuracy|/home/bmircevski/datasets/sorel/train.f32
+mnist4m-cart-d10|--cart -d 10 --rows 4000000 --no-accuracy|/home/bmircevski/datasets/mnist8m/train.f32
+mnist4m-cart-nd|--cart --rows 4000000 --no-accuracy|/home/bmircevski/datasets/mnist8m/train.f32
+mnist4m-c45-d10|--c45 -d 10 --rows 4000000 --no-accuracy|/home/bmircevski/datasets/mnist8m/train.f32
+mnist4m-c45-nd|--c45 --rows 4000000 --no-accuracy|/home/bmircevski/datasets/mnist8m/train.f32

@@ -1,0 +1,4 @@
+ref-hyb|/home/bmircevski/jobs/proposals/p05/bin/ref/tree|--hybrid --threads 16|
+final-hyb|/home/bmircevski/jobs/proposals/p05/bin/final/tree|--hybrid --threads 16|
+ref-gpu|/home/bmircevski/jobs/proposals/p05/bin/ref/tree|--gpu-only --threads 16|
+final-gpu|/home/bmircevski/jobs/proposals/p05/bin/final/tree|--gpu-only --threads 16|

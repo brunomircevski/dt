@@ -1,0 +1,115 @@
+job 722 on epyc1 2026-12-13 16:45:56
+== mnist8m cart d10 ref profile
+Tree:
+  nodes 2047, leaves 1024, depth 10
+  train accuracy 80.7678%
+Timings:
+  load                102694.7 ms
+  presort                796.3 ms
+  build                 2652.6 ms
+  prune                    0.0 ms
+  train total           3449.0 ms
+  evaluate               177.4 ms
+Memory:
+  peak after training 77617636 KiB
+== mnist8m cart d10 gate
+loaded /home/bmircevski/datasets/mnist8m/train.f32: 8100000 rows, 784 features, 10 classes (82.8 s)
+share >= 0.5: 588 features, omit 65.8% of the non-constant features' entries
+share >= 0.6: 545 features, omit 62.8% of the non-constant features' entries
+share >= 0.8: 434 features, omit 52.9% of the non-constant features' entries
+share >= 0.9: 357 features, omit 44.5% of the non-constant features' entries
+share >= 0.60: 545 sparse features of 784 (783 non-constant); they omit 62.8% of all entries, 62.8% of the non-constant features' entries
+round 0 dense : big nodes 2.467 s (sweep 0.108, mark 0.199, partition 2.151, post-sweep 0.000), 266 nodes, presort 0.555 s; levels 0.425 0.234 0.237 0.251 0.269 0.280 0.284 0.259 0.228 0.000
+round 0 sparse: big nodes 3.115 s (sweep 0.047, mark 0.184, partition 1.170, post-sweep 0.125), 266 nodes, presort 0.549 s; levels 0.185 0.135 0.137 0.158 0.179 0.196 0.200 0.186 0.162 0.000
+round 1 sparse: big nodes 3.111 s (sweep 0.048, mark 0.183, partition 1.180, post-sweep 0.132), 266 nodes, presort 0.550 s; levels 0.183 0.136 0.139 0.158 0.181 0.198 0.202 0.186 0.175 0.000
+round 1 dense : big nodes 2.379 s (sweep 0.107, mark 0.199, partition 2.068, post-sweep 0.000), 266 nodes, presort 0.550 s; levels 0.339 0.235 0.236 0.250 0.270 0.280 0.283 0.258 0.228 0.000
+round 2 dense : big nodes 2.390 s (sweep 0.111, mark 0.198, partition 2.073, post-sweep 0.000), 266 nodes, presort 0.552 s; levels 0.344 0.235 0.241 0.251 0.269 0.279 0.282 0.259 0.228 0.000
+round 2 sparse: big nodes 3.170 s (sweep 0.049, mark 0.183, partition 1.179, post-sweep 0.134), 266 nodes, presort 0.549 s; levels 0.184 0.138 0.142 0.161 0.177 0.202 0.203 0.186 0.163 0.000
+identity: 266 nodes, 208544 (node, feature) cuts compared: 0 decision mismatches, 0 cut mismatches; C4.5 tries dense > sparse 0, dense < sparse 0
+== mnist8m c45 d10 ref profile
+Tree:
+  nodes 1453, leaves 727, depth 10
+  train accuracy 70.9633%
+Timings:
+  load                 88219.7 ms
+  presort                891.0 ms
+  build                 2470.7 ms
+  prune                    0.5 ms
+  train total           3362.2 ms
+  evaluate               175.8 ms
+Memory:
+  peak after training 77605844 KiB
+== mnist8m c45 d10 gate
+loaded /home/bmircevski/datasets/mnist8m/train.f32: 8100000 rows, 784 features, 10 classes (100.0 s)
+share >= 0.5: 588 features, omit 65.8% of the non-constant features' entries
+share >= 0.6: 545 features, omit 62.8% of the non-constant features' entries
+share >= 0.8: 434 features, omit 52.9% of the non-constant features' entries
+share >= 0.9: 357 features, omit 44.5% of the non-constant features' entries
+share >= 0.60: 545 sparse features of 784 (783 non-constant); they omit 62.8% of all entries, 62.8% of the non-constant features' entries
+round 0 dense : big nodes 2.451 s (sweep 0.111, mark 0.116, partition 2.216, post-sweep 0.000), 177 nodes, presort 0.571 s; levels 0.428 0.236 0.238 0.244 0.254 0.257 0.264 0.263 0.265 0.001
+round 0 sparse: big nodes 3.069 s (sweep 0.049, mark 0.101, partition 1.245, post-sweep 0.106), 177 nodes, presort 0.566 s; levels 0.190 0.145 0.154 0.152 0.163 0.171 0.178 0.179 0.181 0.001
+round 1 sparse: big nodes 3.231 s (sweep 0.053, mark 0.101, partition 1.247, post-sweep 0.106), 177 nodes, presort 0.566 s; levels 0.202 0.147 0.145 0.156 0.162 0.166 0.181 0.181 0.180 0.001
+round 1 dense : big nodes 2.368 s (sweep 0.109, mark 0.116, partition 2.137, post-sweep 0.000), 177 nodes, presort 0.565 s; levels 0.347 0.237 0.239 0.242 0.254 0.257 0.263 0.262 0.265 0.001
+round 2 dense : big nodes 2.379 s (sweep 0.110, mark 0.116, partition 2.147, post-sweep 0.000), 177 nodes, presort 0.562 s; levels 0.346 0.237 0.239 0.245 0.255 0.257 0.264 0.271 0.265 0.001
+round 2 sparse: big nodes 3.058 s (sweep 0.054, mark 0.101, partition 1.253, post-sweep 0.110), 177 nodes, presort 0.559 s; levels 0.202 0.147 0.151 0.156 0.161 0.168 0.178 0.184 0.182 0.001
+identity: 177 nodes, 138768 (node, feature) cuts compared: 0 decision mismatches, 0 cut mismatches; C4.5 tries dense > sparse 0, dense < sparse 0
+== sorel_4m cart d10 ref profile
+Tree:
+  nodes 1619, leaves 810, depth 10
+  train accuracy 91.9153%
+Timings:
+  load                144755.0 ms
+  presort               1225.1 ms
+  build                 3847.8 ms
+  prune                    0.0 ms
+  train total           5073.0 ms
+  evaluate               325.0 ms
+Memory:
+  peak after training 113657780 KiB
+== sorel_4m cart d10 gate
+loaded /home/bmircevski/datasets/sorel/train.f32: 4000000 rows, 2381 features, 2 classes (139.9 s)
+share >= 0.5: 1743 features, omit 68.5% of the non-constant features' entries
+share >= 0.6: 1704 features, omit 67.6% of the non-constant features' entries
+share >= 0.8: 1546 features, omit 62.6% of the non-constant features' entries
+share >= 0.9: 1272 features, omit 52.5% of the non-constant features' entries
+share >= 0.60: 1704 sparse features of 2381 (2338 non-constant); they omit 66.4% of all entries, 67.6% of the non-constant features' entries
+round 0 dense : big nodes 3.487 s (sweep 0.168, mark 0.031, partition 3.282, post-sweep 0.000), 102 nodes, presort 1.121 s; levels 0.659 0.365 0.369 0.369 0.367 0.359 0.349 0.328 0.322 0.000
+round 0 sparse: big nodes 3.847 s (sweep 0.079, mark 0.033, partition 1.231, post-sweep 0.093), 102 nodes, presort 1.115 s; levels 0.255 0.149 0.152 0.155 0.158 0.157 0.152 0.142 0.141 0.000
+round 1 sparse: big nodes 3.844 s (sweep 0.076, mark 0.033, partition 1.230, post-sweep 0.092), 102 nodes, presort 1.122 s; levels 0.248 0.148 0.153 0.155 0.156 0.156 0.152 0.143 0.141 0.000
+round 1 dense : big nodes 3.375 s (sweep 0.168, mark 0.031, partition 3.169, post-sweep 0.000), 102 nodes, presort 1.115 s; levels 0.545 0.366 0.367 0.369 0.367 0.359 0.350 0.330 0.322 0.000
+round 2 dense : big nodes 3.379 s (sweep 0.169, mark 0.031, partition 3.170, post-sweep 0.000), 102 nodes, presort 1.114 s; levels 0.549 0.370 0.369 0.369 0.366 0.358 0.348 0.327 0.321 0.000
+round 2 sparse: big nodes 3.943 s (sweep 0.067, mark 0.033, partition 1.238, post-sweep 0.093), 102 nodes, presort 1.117 s; levels 0.242 0.153 0.152 0.157 0.156 0.159 0.152 0.143 0.140 0.000
+identity: 102 nodes, 242862 (node, feature) cuts compared: 0 decision mismatches, 0 cut mismatches; C4.5 tries dense > sparse 0, dense < sparse 0
+== sorel_4m c45 d10 ref profile
+Tree:
+  nodes 299, leaves 150, depth 10
+  train accuracy 81.9223%
+Timings:
+  load                140345.1 ms
+  presort               1697.1 ms
+  build                 3534.6 ms
+  prune                    0.4 ms
+  train total           5232.1 ms
+  evaluate               318.8 ms
+Memory:
+  peak after training 117729484 KiB
+== sorel_4m c45 d10 gate
+loaded /home/bmircevski/datasets/sorel/train.f32: 4000000 rows, 2381 features, 2 classes (134.4 s)
+share >= 0.5: 1743 features, omit 68.5% of the non-constant features' entries
+share >= 0.6: 1704 features, omit 67.6% of the non-constant features' entries
+share >= 0.8: 1546 features, omit 62.6% of the non-constant features' entries
+share >= 0.9: 1272 features, omit 52.5% of the non-constant features' entries
+share >= 0.60: 1704 sparse features of 2381 (2338 non-constant); they omit 66.4% of all entries, 67.6% of the non-constant features' entries
+round 0 dense : big nodes 3.200 s (sweep 0.160, mark 0.014, partition 3.021, post-sweep 0.000), 34 nodes, presort 1.119 s; levels 0.625 0.329 0.327 0.324 0.322 0.320 0.321 0.318 0.313 0.000
+round 0 sparse: big nodes 3.574 s (sweep 0.068, mark 0.013, partition 1.081, post-sweep 0.089), 34 nodes, presort 1.127 s; levels 0.204 0.132 0.132 0.132 0.133 0.130 0.129 0.128 0.141 0.000
+round 1 sparse: big nodes 3.537 s (sweep 0.067, mark 0.012, partition 1.084, post-sweep 0.089), 34 nodes, presort 1.117 s; levels 0.205 0.133 0.131 0.132 0.134 0.130 0.129 0.128 0.143 0.000
+round 1 dense : big nodes 3.059 s (sweep 0.159, mark 0.014, partition 2.881, post-sweep 0.000), 34 nodes, presort 1.108 s; levels 0.489 0.329 0.325 0.324 0.323 0.321 0.319 0.317 0.313 0.000
+round 2 dense : big nodes 3.059 s (sweep 0.157, mark 0.014, partition 2.884, post-sweep 0.000), 34 nodes, presort 1.113 s; levels 0.491 0.328 0.327 0.323 0.320 0.320 0.318 0.317 0.314 0.000
+round 2 sparse: big nodes 3.552 s (sweep 0.069, mark 0.012, partition 1.079, post-sweep 0.089), 34 nodes, presort 1.111 s; levels 0.215 0.132 0.131 0.131 0.133 0.129 0.129 0.128 0.141 0.000
+tries differ node 1 feature 687: dense 267, sparse 248
+tries differ node 1 feature 1266: dense 46, sparse 39
+tries differ node 1 feature 1280: dense 59, sparse 43
+tries differ node 1 feature 1447: dense 82, sparse 76
+tries differ node 1 feature 1566: dense 56, sparse 43
+identity: 34 nodes, 80954 (node, feature) cuts compared: 0 decision mismatches, 0 cut mismatches; C4.5 tries dense > sparse 312, dense < sparse 0
+done 2026-12-13 17:03:28

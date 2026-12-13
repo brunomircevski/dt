@@ -1,0 +1,13 @@
+label,case,round,run,train_ms,sha256
+ref,ser-c45-d10-higgs,1,1,7532.9,0978d478e2f50bb7
+new,ser-c45-d10-higgs,1,1,6331.2,0978d478e2f50bb7
+ref,par-c45-nodepth-higgs,1,1,994.7,56e2ccaf256795bc
+new,par-c45-nodepth-higgs,1,1,831.1,56e2ccaf256795bc
+ref,par-cart-d10-chess_500m,1,1,841.0,9dcf180e82499f77
+new,par-cart-d10-chess_500m,1,1,1243.2,9dcf180e82499f77
+new,ser-c45-d10-higgs,2,1,6337.6,0978d478e2f50bb7
+ref,ser-c45-d10-higgs,2,1,7515.0,0978d478e2f50bb7
+new,par-c45-nodepth-higgs,2,1,819.3,56e2ccaf256795bc
+ref,par-c45-nodepth-higgs,2,1,1018.9,56e2ccaf256795bc
+new,par-cart-d10-chess_500m,2,1,791.1,9dcf180e82499f77
+ref,par-cart-d10-chess_500m,2,1,1124.6,9dcf180e82499f77

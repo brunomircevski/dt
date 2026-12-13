@@ -1,0 +1,7 @@
+ref|/home/bmircevski/jobs/proposals/ref/tree_cpu|--optimized|/usr/bin/time -f P17RSS_KIB=%M taskset -c 0
+nt0|/home/bmircevski/jobs/proposals/p17/bin/new/tree_cpu|--optimized|/usr/bin/time -f P17RSS_KIB=%M env DT_NT_MIB=0 taskset -c 0
+nt8|/home/bmircevski/jobs/proposals/p17/bin/new/tree_cpu|--optimized|/usr/bin/time -f P17RSS_KIB=%M env DT_NT_MIB=8 taskset -c 0
+nt16|/home/bmircevski/jobs/proposals/p17/bin/new/tree_cpu|--optimized|/usr/bin/time -f P17RSS_KIB=%M env DT_NT_MIB=16 taskset -c 0
+nt32|/home/bmircevski/jobs/proposals/p17/bin/new/tree_cpu|--optimized|/usr/bin/time -f P17RSS_KIB=%M env DT_NT_MIB=32 taskset -c 0
+nt64|/home/bmircevski/jobs/proposals/p17/bin/new/tree_cpu|--optimized|/usr/bin/time -f P17RSS_KIB=%M env DT_NT_MIB=64 taskset -c 0
+nt100000|/home/bmircevski/jobs/proposals/p17/bin/new/tree_cpu|--optimized|/usr/bin/time -f P17RSS_KIB=%M env DT_NT_MIB=100000 taskset -c 0

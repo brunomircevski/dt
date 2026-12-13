@@ -1,0 +1,13 @@
+label,case,round,run,train_ms,sha256
+ref,ecbdl-cart-d10,1,1,9290.7,a32d4652c7aee236
+numa,ecbdl-cart-d10,1,1,8535.6,a32d4652c7aee236
+ref,ecbdl-c45-d10,1,1,10155.4,afff578b474ee0b2
+numa,ecbdl-c45-d10,1,1,9129.9,afff578b474ee0b2
+numa,ecbdl-cart-d10,2,1,8601.4,a32d4652c7aee236
+ref,ecbdl-cart-d10,2,1,9278.1,a32d4652c7aee236
+numa,ecbdl-c45-d10,2,1,9187.3,afff578b474ee0b2
+ref,ecbdl-c45-d10,2,1,9792.8,afff578b474ee0b2
+ref,ecbdl-cart-d10,3,1,9439.6,a32d4652c7aee236
+numa,ecbdl-cart-d10,3,1,8478.0,a32d4652c7aee236
+ref,ecbdl-c45-d10,3,1,9761.2,afff578b474ee0b2
+numa,ecbdl-c45-d10,3,1,9163.2,afff578b474ee0b2

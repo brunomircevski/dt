@@ -1,0 +1,5 @@
+higgs-cart-nd|--cart --no-accuracy|/home/bmircevski/datasets/higgs/train.f32
+higgs-c45-nd|--c45 --no-accuracy|/home/bmircevski/datasets/higgs/train.f32
+susy-c45-nd|--c45 --no-accuracy|/home/bmircevski/datasets/susy/train.f32
+ecbdl15m-cart-d10|--cart -d 10 --rows 15000000 --no-accuracy|/home/bmircevski/datasets/ecbdl/train.f32
+mnist-c45-d10|--c45 -d 10 --no-accuracy|/home/bmircevski/datasets/mnist8m/train.f32

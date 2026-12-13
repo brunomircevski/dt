@@ -1,0 +1,125 @@
+variant,case,crit,backend,line
+ref,susy-d10,cart,parallel,P02STATS cpu blocks 40567209 skipped 32035821 skippedCuts 662899455 cuts 809961372 sha b4b927530b8265bb
+new,susy-d10,cart,parallel,P02STATS cpu blocks 40567209 skipped 32035821 skippedCuts 662899455 cuts 809961372 sha b4b927530b8265bb
+ref,susy-d10,cart,gpu-only,P02STATS gpu tiles 401363 skipped 343223 sha b4b927530b8265bb
+ref,susy-d10,cart,gpu-only,P02STATS cpu blocks 0 skipped 0 skippedCuts 0 cuts 0 sha b4b927530b8265bb
+new,susy-d10,cart,gpu-only,P02STATS gpu tiles 401363 skipped 343223 sha b4b927530b8265bb
+new,susy-d10,cart,gpu-only,P02STATS cpu blocks 0 skipped 0 skippedCuts 0 cuts 0 sha b4b927530b8265bb
+ref,susy-d10,cart,hybrid,P02STATS gpu tiles 397009 skipped 343223 sha b4b927530b8265bb
+ref,susy-d10,cart,hybrid,P02STATS cpu blocks 97308 skipped 63228 skippedCuts 989179 cuts 1549404 sha b4b927530b8265bb
+new,susy-d10,cart,hybrid,P02STATS gpu tiles 397009 skipped 343223 sha b4b927530b8265bb
+new,susy-d10,cart,hybrid,P02STATS cpu blocks 97308 skipped 63228 skippedCuts 989179 cuts 1549404 sha b4b927530b8265bb
+ref,susy-d10,c45,parallel,P02STATS cpu blocks 27835900 skipped 20553558 skippedCuts 435326815 cuts 805950635 sha c4948bc23841a3fc
+new,susy-d10,c45,parallel,P02STATS cpu blocks 27835900 skipped 20553558 skippedCuts 435326815 cuts 805950635 sha c4948bc23841a3fc
+ref,susy-d10,c45,gpu-only,P02STATS gpu tiles 215974 skipped 79836 sha c4948bc23841a3fc
+ref,susy-d10,c45,gpu-only,P02STATS cpu blocks 0 skipped 0 skippedCuts 0 cuts 0 sha c4948bc23841a3fc
+new,susy-d10,c45,gpu-only,P02STATS gpu tiles 215974 skipped 79836 sha c4948bc23841a3fc
+new,susy-d10,c45,gpu-only,P02STATS cpu blocks 0 skipped 0 skippedCuts 0 cuts 0 sha c4948bc23841a3fc
+ref,susy-d10,c45,hybrid,P02STATS gpu tiles 210020 skipped 79836 sha c4948bc23841a3fc
+ref,susy-d10,c45,hybrid,P02STATS cpu blocks 115839 skipped 72306 skippedCuts 1125461 cuts 1840716 sha c4948bc23841a3fc
+new,susy-d10,c45,hybrid,P02STATS gpu tiles 210020 skipped 79836 sha c4948bc23841a3fc
+new,susy-d10,c45,hybrid,P02STATS cpu blocks 115839 skipped 72306 skippedCuts 1125461 cuts 1840716 sha c4948bc23841a3fc
+ref,susy-nd,cart,parallel,P02STATS cpu blocks 129640377 skipped 99842030 skippedCuts 1730573951 cuts 2226938609 sha 285446957b7e4cf2
+new,susy-nd,cart,parallel,P02STATS cpu blocks 129640377 skipped 99842030 skippedCuts 1730573951 cuts 2226938609 sha 285446957b7e4cf2
+ref,susy-nd,cart,gpu-only,P02STATS gpu tiles 11378102 skipped 388549 sha 285446957b7e4cf2
+ref,susy-nd,cart,gpu-only,P02STATS cpu blocks 0 skipped 0 skippedCuts 0 cuts 0 sha 285446957b7e4cf2
+new,susy-nd,cart,gpu-only,P02STATS gpu tiles 11378102 skipped 388549 sha 285446957b7e4cf2
+new,susy-nd,cart,gpu-only,P02STATS cpu blocks 0 skipped 0 skippedCuts 0 cuts 0 sha 285446957b7e4cf2
+ref,susy-nd,cart,hybrid,P02STATS gpu tiles 885350 skipped 388549 sha 285446957b7e4cf2
+ref,susy-nd,cart,hybrid,P02STATS cpu blocks 39561218 skipped 23478779 skippedCuts 359455156 cuts 617569048 sha 285446957b7e4cf2
+new,susy-nd,cart,hybrid,P02STATS gpu tiles 885350 skipped 388549 sha 285446957b7e4cf2
+new,susy-nd,cart,hybrid,P02STATS cpu blocks 39561218 skipped 23478779 skippedCuts 359455156 cuts 617569048 sha 285446957b7e4cf2
+ref,susy-nd,c45,parallel,P02STATS cpu blocks 82770947 skipped 64895333 skippedCuts 1168313380 cuts 1817454762 sha e46838ef85f55927
+new,susy-nd,c45,parallel,P02STATS cpu blocks 82770947 skipped 64895333 skippedCuts 1168313380 cuts 1817454762 sha e46838ef85f55927
+ref,susy-nd,c45,gpu-only,P02STATS gpu tiles 938940 skipped 131126 sha e46838ef85f55927
+ref,susy-nd,c45,gpu-only,P02STATS cpu blocks 0 skipped 0 skippedCuts 0 cuts 0 sha e46838ef85f55927
+new,susy-nd,c45,gpu-only,P02STATS gpu tiles 938940 skipped 131126 sha e46838ef85f55927
+new,susy-nd,c45,gpu-only,P02STATS cpu blocks 0 skipped 0 skippedCuts 0 cuts 0 sha e46838ef85f55927
+ref,susy-nd,c45,hybrid,P02STATS gpu tiles 625698 skipped 131126 sha e46838ef85f55927
+ref,susy-nd,c45,hybrid,P02STATS cpu blocks 3164417 skipped 1851416 skippedCuts 28652655 cuts 49989730 sha e46838ef85f55927
+new,susy-nd,c45,hybrid,P02STATS gpu tiles 625698 skipped 131126 sha e46838ef85f55927
+new,susy-nd,c45,hybrid,P02STATS cpu blocks 3164417 skipped 1851416 skippedCuts 28652655 cuts 49989730 sha e46838ef85f55927
+ref,higgs-d10,cart,parallel,P02STATS cpu blocks 67477335 skipped 54868201 skippedCuts 1244701400 cuts 2939441692 sha 4c01bec85a4914cd
+new,higgs-d10,cart,parallel,P02STATS cpu blocks 67477335 skipped 54868201 skippedCuts 1244701400 cuts 2939441692 sha 4c01bec85a4914cd
+ref,higgs-d10,cart,gpu-only,P02STATS gpu tiles 1240389 skipped 1145510 sha 4c01bec85a4914cd
+ref,higgs-d10,cart,gpu-only,P02STATS cpu blocks 0 skipped 0 skippedCuts 0 cuts 0 sha 4c01bec85a4914cd
+new,higgs-d10,cart,gpu-only,P02STATS gpu tiles 1240389 skipped 1145510 sha 4c01bec85a4914cd
+new,higgs-d10,cart,gpu-only,P02STATS cpu blocks 0 skipped 0 skippedCuts 0 cuts 0 sha 4c01bec85a4914cd
+ref,higgs-d10,cart,hybrid,P02STATS gpu tiles 1237122 skipped 1145510 sha 4c01bec85a4914cd
+ref,higgs-d10,cart,hybrid,P02STATS cpu blocks 67129 skipped 43207 skippedCuts 677761 cuts 1218342 sha 4c01bec85a4914cd
+new,higgs-d10,cart,hybrid,P02STATS gpu tiles 1237122 skipped 1145510 sha 4c01bec85a4914cd
+new,higgs-d10,cart,hybrid,P02STATS cpu blocks 67129 skipped 43207 skippedCuts 677761 cuts 1218342 sha 4c01bec85a4914cd
+ref,higgs-d10,c45,parallel,P02STATS cpu blocks 30491590 skipped 24667849 skippedCuts 494290996 cuts 2938362658 sha 0978d478e2f50bb7
+new,higgs-d10,c45,parallel,P02STATS cpu blocks 30491590 skipped 24667849 skippedCuts 494290996 cuts 2938362658 sha 0978d478e2f50bb7
+ref,higgs-d10,c45,gpu-only,P02STATS gpu tiles 882507 skipped 362269 sha 0978d478e2f50bb7
+ref,higgs-d10,c45,gpu-only,P02STATS cpu blocks 0 skipped 0 skippedCuts 0 cuts 0 sha 0978d478e2f50bb7
+new,higgs-d10,c45,gpu-only,P02STATS gpu tiles 882507 skipped 362269 sha 0978d478e2f50bb7
+new,higgs-d10,c45,gpu-only,P02STATS cpu blocks 0 skipped 0 skippedCuts 0 cuts 0 sha 0978d478e2f50bb7
+ref,higgs-d10,c45,hybrid,P02STATS gpu tiles 872407 skipped 362269 sha 0978d478e2f50bb7
+ref,higgs-d10,c45,hybrid,P02STATS cpu blocks 142664 skipped 87666 skippedCuts 1359132 cuts 2552703 sha 0978d478e2f50bb7
+new,higgs-d10,c45,hybrid,P02STATS gpu tiles 872407 skipped 362269 sha 0978d478e2f50bb7
+new,higgs-d10,c45,hybrid,P02STATS cpu blocks 142664 skipped 87666 skippedCuts 1359132 cuts 2552703 sha 0978d478e2f50bb7
+ref,higgs-nd,cart,parallel,P02STATS cpu blocks 348085431 skipped 262779997 skippedCuts 4524014706 cuts 8092043214 sha e3e0109b140f3f20
+new,higgs-nd,cart,parallel,P02STATS cpu blocks 348085431 skipped 262779997 skippedCuts 4524014706 cuts 8092043214 sha e3e0109b140f3f20
+ref,higgs-nd,cart,gpu-only,P02STATS gpu tiles 41303285 skipped 1373633 sha e3e0109b140f3f20
+ref,higgs-nd,cart,gpu-only,P02STATS cpu blocks 0 skipped 0 skippedCuts 0 cuts 0 sha e3e0109b140f3f20
+new,higgs-nd,cart,gpu-only,P02STATS gpu tiles 41303285 skipped 1373633 sha e3e0109b140f3f20
+new,higgs-nd,cart,gpu-only,P02STATS cpu blocks 0 skipped 0 skippedCuts 0 cuts 0 sha e3e0109b140f3f20
+ref,higgs-nd,cart,hybrid,P02STATS gpu tiles 2838074 skipped 1373633 sha e3e0109b140f3f20
+ref,higgs-nd,cart,hybrid,P02STATS cpu blocks 131170602 skipped 75305913 skippedCuts 1151062213 cuts 2299331415 sha e3e0109b140f3f20
+new,higgs-nd,cart,hybrid,P02STATS gpu tiles 2838074 skipped 1373633 sha e3e0109b140f3f20
+new,higgs-nd,cart,hybrid,P02STATS cpu blocks 131170602 skipped 75305913 skippedCuts 1151062213 cuts 2299331415 sha e3e0109b140f3f20
+ref,higgs-nd,c45,parallel,P02STATS cpu blocks 256491166 skipped 194684486 skippedCuts 3260022748 cuts 8734849960 sha 56e2ccaf256795bc
+new,higgs-nd,c45,parallel,P02STATS cpu blocks 256491166 skipped 194684486 skippedCuts 3260022748 cuts 8734849960 sha 56e2ccaf256795bc
+ref,higgs-nd,c45,gpu-only,P02STATS gpu tiles 25199155 skipped 619047 sha 56e2ccaf256795bc
+ref,higgs-nd,c45,gpu-only,P02STATS cpu blocks 0 skipped 0 skippedCuts 0 cuts 0 sha 56e2ccaf256795bc
+new,higgs-nd,c45,gpu-only,P02STATS gpu tiles 25199155 skipped 619047 sha 56e2ccaf256795bc
+new,higgs-nd,c45,gpu-only,P02STATS cpu blocks 0 skipped 0 skippedCuts 0 cuts 0 sha 56e2ccaf256795bc
+ref,higgs-nd,c45,hybrid,P02STATS gpu tiles 2922012 skipped 619047 sha 56e2ccaf256795bc
+ref,higgs-nd,c45,hybrid,P02STATS cpu blocks 61863866 skipped 31331138 skippedCuts 473980067 cuts 1052438583 sha 56e2ccaf256795bc
+new,higgs-nd,c45,hybrid,P02STATS gpu tiles 2922012 skipped 619047 sha 56e2ccaf256795bc
+new,higgs-nd,c45,hybrid,P02STATS cpu blocks 61863866 skipped 31331138 skippedCuts 473980067 cuts 1052438583 sha 56e2ccaf256795bc
+ref,ecbdl15m-d10,cart,parallel,P02STATS cpu blocks 14989191 skipped 11894072 skippedCuts 196402228 cuts 94607866922 sha fe35c128be1549b4
+new,ecbdl15m-d10,cart,parallel,P02STATS cpu blocks 14989191 skipped 11894072 skippedCuts 196402228 cuts 94607866922 sha fe35c128be1549b4
+ref,ecbdl15m-d10,cart,gpu-only,P02STATS cpu blocks 0 skipped 0 skippedCuts 0 cuts 0 sha fe35c128be1549b4
+new,ecbdl15m-d10,cart,gpu-only,P02STATS cpu blocks 0 skipped 0 skippedCuts 0 cuts 0 sha fe35c128be1549b4
+ref,ecbdl15m-d10,cart,hybrid,P02STATS cpu blocks 0 skipped 0 skippedCuts 0 cuts 0 sha fe35c128be1549b4
+new,ecbdl15m-d10,cart,hybrid,P02STATS cpu blocks 0 skipped 0 skippedCuts 0 cuts 0 sha fe35c128be1549b4
+ref,ecbdl15m-d10,c45,parallel,P02STATS cpu blocks 5117462 skipped 3960203 skippedCuts 83154915 cuts 94601438171 sha 5ca577a6f04e134e
+new,ecbdl15m-d10,c45,parallel,P02STATS cpu blocks 5117462 skipped 3960203 skippedCuts 83154915 cuts 94601438171 sha 5ca577a6f04e134e
+ref,ecbdl15m-d10,c45,gpu-only,P02STATS cpu blocks 0 skipped 0 skippedCuts 0 cuts 0 sha 5ca577a6f04e134e
+new,ecbdl15m-d10,c45,gpu-only,P02STATS cpu blocks 0 skipped 0 skippedCuts 0 cuts 0 sha 5ca577a6f04e134e
+ref,ecbdl15m-d10,c45,hybrid,P02STATS cpu blocks 0 skipped 0 skippedCuts 0 cuts 0 sha 5ca577a6f04e134e
+new,ecbdl15m-d10,c45,hybrid,P02STATS cpu blocks 0 skipped 0 skippedCuts 0 cuts 0 sha 5ca577a6f04e134e
+ref,sorel4m-d10,cart,parallel,P02STATS cpu blocks 418123029 skipped 339338165 skippedCuts 17332571038 cuts 92869202475 sha b414ee6d9a5e1ab8
+new,sorel4m-d10,cart,parallel,P02STATS cpu blocks 418123029 skipped 339338165 skippedCuts 17332571038 cuts 92869202475 sha b414ee6d9a5e1ab8
+ref,sorel4m-d10,cart,gpu-only,P02STATS cpu blocks 0 skipped 0 skippedCuts 0 cuts 0 sha b414ee6d9a5e1ab8
+new,sorel4m-d10,cart,gpu-only,P02STATS cpu blocks 0 skipped 0 skippedCuts 0 cuts 0 sha b414ee6d9a5e1ab8
+ref,sorel4m-d10,cart,hybrid,P02STATS cpu blocks 0 skipped 0 skippedCuts 0 cuts 0 sha b414ee6d9a5e1ab8
+new,sorel4m-d10,cart,hybrid,P02STATS cpu blocks 0 skipped 0 skippedCuts 0 cuts 0 sha b414ee6d9a5e1ab8
+ref,sorel4m-d10,c45,parallel,P02STATS cpu blocks 25389337 skipped 15401972 skippedCuts 697331451 cuts 93088096877 sha 089479c66f0ad680
+new,sorel4m-d10,c45,parallel,P02STATS cpu blocks 25389337 skipped 15401972 skippedCuts 697331451 cuts 93088096877 sha 089479c66f0ad680
+ref,sorel4m-d10,c45,gpu-only,P02STATS cpu blocks 0 skipped 0 skippedCuts 0 cuts 0 sha 089479c66f0ad680
+new,sorel4m-d10,c45,gpu-only,P02STATS cpu blocks 0 skipped 0 skippedCuts 0 cuts 0 sha 089479c66f0ad680
+ref,sorel4m-d10,c45,hybrid,P02STATS cpu blocks 0 skipped 0 skippedCuts 0 cuts 0 sha 089479c66f0ad680
+new,sorel4m-d10,c45,hybrid,P02STATS cpu blocks 0 skipped 0 skippedCuts 0 cuts 0 sha 089479c66f0ad680
+ref,chess100m-d10,cart,parallel,P02STATS cpu blocks 288817 skipped 144678 skippedCuts 141127055 cuts 666623164 sha f15d2c5d940b4350
+new,chess100m-d10,cart,parallel,P02STATS cpu blocks 288817 skipped 144678 skippedCuts 141127055 cuts 666623164 sha f15d2c5d940b4350
+ref,chess100m-d10,cart,gpu-only,P02STATS gpu tiles 265391 skipped 254547 sha f15d2c5d940b4350
+ref,chess100m-d10,cart,gpu-only,P02STATS cpu blocks 0 skipped 0 skippedCuts 0 cuts 0 sha f15d2c5d940b4350
+new,chess100m-d10,cart,gpu-only,P02STATS gpu tiles 265391 skipped 254547 sha f15d2c5d940b4350
+new,chess100m-d10,cart,gpu-only,P02STATS cpu blocks 0 skipped 0 skippedCuts 0 cuts 0 sha f15d2c5d940b4350
+ref,chess100m-d10,cart,hybrid,P02STATS gpu tiles 265391 skipped 254547 sha f15d2c5d940b4350
+ref,chess100m-d10,cart,hybrid,P02STATS cpu blocks 0 skipped 0 skippedCuts 0 cuts 0 sha f15d2c5d940b4350
+new,chess100m-d10,cart,hybrid,P02STATS gpu tiles 265391 skipped 254547 sha f15d2c5d940b4350
+new,chess100m-d10,cart,hybrid,P02STATS cpu blocks 0 skipped 0 skippedCuts 0 cuts 0 sha f15d2c5d940b4350
+ref,chess100m-d10,c45,parallel,P02STATS cpu blocks 316105 skipped 158913 skippedCuts 60095052 cuts 666622396 sha 8dd00c86f12b3999
+new,chess100m-d10,c45,parallel,P02STATS cpu blocks 316105 skipped 158913 skippedCuts 60095052 cuts 666622396 sha 8dd00c86f12b3999
+ref,chess100m-d10,c45,gpu-only,P02STATS gpu tiles 265391 skipped 237774 sha 8dd00c86f12b3999
+ref,chess100m-d10,c45,gpu-only,P02STATS cpu blocks 0 skipped 0 skippedCuts 0 cuts 0 sha 8dd00c86f12b3999
+new,chess100m-d10,c45,gpu-only,P02STATS gpu tiles 265391 skipped 237774 sha 8dd00c86f12b3999
+new,chess100m-d10,c45,gpu-only,P02STATS cpu blocks 0 skipped 0 skippedCuts 0 cuts 0 sha 8dd00c86f12b3999
+ref,chess100m-d10,c45,hybrid,P02STATS gpu tiles 265391 skipped 237774 sha 8dd00c86f12b3999
+ref,chess100m-d10,c45,hybrid,P02STATS cpu blocks 0 skipped 0 skippedCuts 0 cuts 0 sha 8dd00c86f12b3999
+new,chess100m-d10,c45,hybrid,P02STATS gpu tiles 265391 skipped 237774 sha 8dd00c86f12b3999
+new,chess100m-d10,c45,hybrid,P02STATS cpu blocks 0 skipped 0 skippedCuts 0 cuts 0 sha 8dd00c86f12b3999

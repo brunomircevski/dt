@@ -1,0 +1,180 @@
+== ref
+sm_80 partitionKernel<true> REG 57 STACK 24 SHARED 16900
+sm_80 partitionKernel<false> REG 48 STACK 40 SHARED 17960
+sm_90 partitionKernel<true> REG 55 STACK 0 SHARED 17924
+sm_90 partitionKernel<false> REG 48 STACK 40 SHARED 18984
+== final
+sm_80 partitionKernel<true> REG 56 STACK 24 SHARED 16900
+sm_80 partitionKernel<false> REG 40 STACK 40 SHARED 17960
+sm_90 partitionKernel<true> REG 56 STACK 0 SHARED 17924
+sm_90 partitionKernel<false> REG 40 STACK 56 SHARED 18984
+== stream
+sm_80 partitionKernel<true, false, false> REG 56 STACK 24 SHARED 16900
+sm_80 partitionKernel<false, false, false> REG 48 STACK 40 SHARED 17960
+sm_80 partitionKernel<true, false, true> REG 54 STACK 24 SHARED 16900
+sm_80 partitionKernel<false, false, true> REG 48 STACK 40 SHARED 17960
+sm_80 partitionKernel<true, true, false> REG 56 STACK 24 SHARED 16900
+sm_80 partitionKernel<false, true, false> REG 40 STACK 40 SHARED 17960
+sm_80 partitionKernel<true, true, true> REG 54 STACK 24 SHARED 16900
+sm_80 partitionKernel<false, true, true> REG 40 STACK 40 SHARED 17960
+sm_90 partitionKernel<true, false, false> REG 56 STACK 0 SHARED 17924
+sm_90 partitionKernel<false, false, false> REG 48 STACK 40 SHARED 18984
+sm_90 partitionKernel<true, false, true> REG 55 STACK 0 SHARED 17924
+sm_90 partitionKernel<false, false, true> REG 48 STACK 40 SHARED 18984
+sm_90 partitionKernel<true, true, false> REG 55 STACK 0 SHARED 17924
+sm_90 partitionKernel<false, true, false> REG 40 STACK 56 SHARED 18984
+sm_90 partitionKernel<true, true, true> REG 54 STACK 0 SHARED 17924
+sm_90 partitionKernel<false, true, true> REG 40 STACK 56 SHARED 18984
+== two
+sm_80 partitionKernel<true, false, false> REG 57 STACK 24 SHARED 16900
+sm_80 partitionKernel<false, false, false> REG 61 STACK 0 SHARED 17960
+sm_80 partitionKernel<true, false, true> REG 55 STACK 24 SHARED 16900
+sm_80 partitionKernel<false, false, true> REG 61 STACK 0 SHARED 17960
+sm_80 partitionKernel<true, true, false> REG 57 STACK 24 SHARED 16900
+sm_80 partitionKernel<false, true, false> REG 48 STACK 40 SHARED 17960
+sm_80 partitionKernel<true, true, true> REG 55 STACK 24 SHARED 16900
+sm_80 partitionKernel<false, true, true> REG 48 STACK 40 SHARED 17960
+sm_90 partitionKernel<true, false, false> REG 54 STACK 0 SHARED 17924
+sm_90 partitionKernel<false, false, false> REG 62 STACK 0 SHARED 18984
+sm_90 partitionKernel<true, false, true> REG 54 STACK 0 SHARED 17924
+sm_90 partitionKernel<false, false, true> REG 62 STACK 0 SHARED 18984
+sm_90 partitionKernel<true, true, false> REG 54 STACK 0 SHARED 17924
+sm_90 partitionKernel<false, true, false> REG 48 STACK 40 SHARED 18984
+sm_90 partitionKernel<true, true, true> REG 54 STACK 0 SHARED 17924
+sm_90 partitionKernel<false, true, true> REG 48 STACK 40 SHARED 18984
+== gap
+sm_80 partitionKernel<true, false, false> REG 57 STACK 24 SHARED 16900
+sm_80 partitionKernel<false, false, false> REG 61 STACK 0 SHARED 17960
+sm_80 partitionKernel<true, false, true> REG 55 STACK 24 SHARED 16900
+sm_80 partitionKernel<false, false, true> REG 61 STACK 0 SHARED 17960
+sm_80 partitionKernel<true, true, false> REG 57 STACK 24 SHARED 16900
+sm_80 partitionKernel<false, true, false> REG 48 STACK 40 SHARED 17960
+sm_80 partitionKernel<true, true, true> REG 55 STACK 24 SHARED 16900
+sm_80 partitionKernel<false, true, true> REG 48 STACK 40 SHARED 17960
+sm_90 partitionKernel<true, false, false> REG 54 STACK 0 SHARED 17924
+sm_90 partitionKernel<false, false, false> REG 62 STACK 0 SHARED 18984
+sm_90 partitionKernel<true, false, true> REG 54 STACK 0 SHARED 17924
+sm_90 partitionKernel<false, false, true> REG 62 STACK 0 SHARED 18984
+sm_90 partitionKernel<true, true, false> REG 54 STACK 0 SHARED 17924
+sm_90 partitionKernel<false, true, false> REG 48 STACK 40 SHARED 18984
+sm_90 partitionKernel<true, true, true> REG 54 STACK 0 SHARED 17924
+sm_90 partitionKernel<false, true, true> REG 48 STACK 40 SHARED 18984
+== pad
+sm_80 partitionKernel<true, false, false> REG 57 STACK 24 SHARED 16900
+sm_80 partitionKernel<false, false, false> REG 61 STACK 0 SHARED 17960
+sm_80 partitionKernel<true, false, true> REG 56 STACK 24 SHARED 16900
+sm_80 partitionKernel<false, false, true> REG 61 STACK 0 SHARED 17960
+sm_80 partitionKernel<true, true, false> REG 57 STACK 24 SHARED 16900
+sm_80 partitionKernel<false, true, false> REG 48 STACK 40 SHARED 17960
+sm_80 partitionKernel<true, true, true> REG 56 STACK 24 SHARED 16900
+sm_80 partitionKernel<false, true, true> REG 48 STACK 40 SHARED 17960
+sm_90 partitionKernel<true, false, false> REG 56 STACK 0 SHARED 17924
+sm_90 partitionKernel<false, false, false> REG 62 STACK 0 SHARED 18984
+sm_90 partitionKernel<true, false, true> REG 56 STACK 0 SHARED 17924
+sm_90 partitionKernel<false, false, true> REG 62 STACK 0 SHARED 18984
+sm_90 partitionKernel<true, true, false> REG 56 STACK 0 SHARED 17924
+sm_90 partitionKernel<false, true, false> REG 48 STACK 40 SHARED 18984
+sm_90 partitionKernel<true, true, true> REG 56 STACK 0 SHARED 17924
+sm_90 partitionKernel<false, true, true> REG 48 STACK 40 SHARED 18984
+== sel
+sm_80 partitionKernel<true, false, false> REG 57 STACK 24 SHARED 16900
+sm_80 partitionKernel<false, false, false> REG 58 STACK 40 SHARED 17960
+sm_80 partitionKernel<true, false, true> REG 55 STACK 24 SHARED 16900
+sm_80 partitionKernel<false, false, true> REG 58 STACK 40 SHARED 17960
+sm_80 partitionKernel<true, true, false> REG 57 STACK 24 SHARED 16900
+sm_80 partitionKernel<false, true, false> REG 58 STACK 40 SHARED 17960
+sm_80 partitionKernel<true, true, true> REG 55 STACK 24 SHARED 16900
+sm_80 partitionKernel<false, true, true> REG 58 STACK 40 SHARED 17960
+sm_90 partitionKernel<true, false, false> REG 54 STACK 0 SHARED 17924
+sm_90 partitionKernel<false, false, false> REG 64 STACK 40 SHARED 18984
+sm_90 partitionKernel<true, false, true> REG 54 STACK 0 SHARED 17924
+sm_90 partitionKernel<false, false, true> REG 64 STACK 40 SHARED 18984
+sm_90 partitionKernel<true, true, false> REG 54 STACK 0 SHARED 17924
+sm_90 partitionKernel<false, true, false> REG 64 STACK 40 SHARED 18984
+sm_90 partitionKernel<true, true, true> REG 54 STACK 0 SHARED 17924
+sm_90 partitionKernel<false, true, true> REG 64 STACK 40 SHARED 18984
+== l2win
+sm_80 partitionKernel<true, false, false> REG 57 STACK 24 SHARED 16900
+sm_80 partitionKernel<false, false, false> REG 61 STACK 0 SHARED 17960
+sm_80 partitionKernel<true, false, true> REG 55 STACK 24 SHARED 16900
+sm_80 partitionKernel<false, false, true> REG 61 STACK 0 SHARED 17960
+sm_80 partitionKernel<true, true, false> REG 57 STACK 24 SHARED 16900
+sm_80 partitionKernel<false, true, false> REG 48 STACK 40 SHARED 17960
+sm_80 partitionKernel<true, true, true> REG 55 STACK 24 SHARED 16900
+sm_80 partitionKernel<false, true, true> REG 48 STACK 40 SHARED 17960
+sm_90 partitionKernel<true, false, false> REG 54 STACK 0 SHARED 17924
+sm_90 partitionKernel<false, false, false> REG 62 STACK 0 SHARED 18984
+sm_90 partitionKernel<true, false, true> REG 54 STACK 0 SHARED 17924
+sm_90 partitionKernel<false, false, true> REG 62 STACK 0 SHARED 18984
+sm_90 partitionKernel<true, true, false> REG 54 STACK 0 SHARED 17924
+sm_90 partitionKernel<false, true, false> REG 48 STACK 40 SHARED 18984
+sm_90 partitionKernel<true, true, true> REG 54 STACK 0 SHARED 17924
+sm_90 partitionKernel<false, true, true> REG 48 STACK 40 SHARED 18984
+== st2
+sm_80 partitionKernel<true, false, false> REG 56 STACK 24 SHARED 16900
+sm_80 partitionKernel<false, false, false> REG 56 STACK 40 SHARED 17960
+sm_80 partitionKernel<true, false, true> REG 54 STACK 24 SHARED 16900
+sm_80 partitionKernel<false, false, true> REG 56 STACK 40 SHARED 17960
+sm_80 partitionKernel<true, true, false> REG 56 STACK 24 SHARED 16900
+sm_80 partitionKernel<false, true, false> REG 56 STACK 40 SHARED 17960
+sm_80 partitionKernel<true, true, true> REG 54 STACK 24 SHARED 16900
+sm_80 partitionKernel<false, true, true> REG 56 STACK 40 SHARED 17960
+sm_90 partitionKernel<true, false, false> REG 56 STACK 0 SHARED 17924
+sm_90 partitionKernel<false, false, false> REG 56 STACK 40 SHARED 18984
+sm_90 partitionKernel<true, false, true> REG 56 STACK 0 SHARED 17924
+sm_90 partitionKernel<false, false, true> REG 56 STACK 40 SHARED 18984
+sm_90 partitionKernel<true, true, false> REG 56 STACK 0 SHARED 17924
+sm_90 partitionKernel<false, true, false> REG 56 STACK 40 SHARED 18984
+sm_90 partitionKernel<true, true, true> REG 56 STACK 0 SHARED 17924
+sm_90 partitionKernel<false, true, true> REG 56 STACK 40 SHARED 18984
+== st2mb5
+sm_80 partitionKernel<true, false, false> REG 46 STACK 24 SHARED 16900
+sm_80 partitionKernel<false, false, false> REG 48 STACK 40 SHARED 17960
+sm_80 partitionKernel<true, false, true> REG 46 STACK 24 SHARED 16900
+sm_80 partitionKernel<false, false, true> REG 48 STACK 40 SHARED 17960
+sm_80 partitionKernel<true, true, false> REG 46 STACK 24 SHARED 16900
+sm_80 partitionKernel<false, true, false> REG 48 STACK 40 SHARED 17960
+sm_80 partitionKernel<true, true, true> REG 46 STACK 24 SHARED 16900
+sm_80 partitionKernel<false, true, true> REG 48 STACK 40 SHARED 17960
+sm_90 partitionKernel<true, false, false> REG 46 STACK 0 SHARED 17924
+sm_90 partitionKernel<false, false, false> REG 48 STACK 48 SHARED 18984
+sm_90 partitionKernel<true, false, true> REG 46 STACK 0 SHARED 17924
+sm_90 partitionKernel<false, false, true> REG 48 STACK 48 SHARED 18984
+sm_90 partitionKernel<true, true, false> REG 46 STACK 0 SHARED 17924
+sm_90 partitionKernel<false, true, false> REG 48 STACK 40 SHARED 18984
+sm_90 partitionKernel<true, true, true> REG 46 STACK 0 SHARED 17924
+sm_90 partitionKernel<false, true, true> REG 48 STACK 40 SHARED 18984
+== st2gap5
+sm_80 partitionKernel<true, false, false> REG 46 STACK 24 SHARED 16900
+sm_80 partitionKernel<false, false, false> REG 48 STACK 40 SHARED 17960
+sm_80 partitionKernel<true, false, true> REG 46 STACK 24 SHARED 16900
+sm_80 partitionKernel<false, false, true> REG 48 STACK 40 SHARED 17960
+sm_80 partitionKernel<true, true, false> REG 46 STACK 24 SHARED 16900
+sm_80 partitionKernel<false, true, false> REG 48 STACK 40 SHARED 17960
+sm_80 partitionKernel<true, true, true> REG 46 STACK 24 SHARED 16900
+sm_80 partitionKernel<false, true, true> REG 48 STACK 40 SHARED 17960
+sm_90 partitionKernel<true, false, false> REG 46 STACK 0 SHARED 17924
+sm_90 partitionKernel<false, false, false> REG 48 STACK 48 SHARED 18984
+sm_90 partitionKernel<true, false, true> REG 46 STACK 0 SHARED 17924
+sm_90 partitionKernel<false, false, true> REG 48 STACK 48 SHARED 18984
+sm_90 partitionKernel<true, true, false> REG 46 STACK 0 SHARED 17924
+sm_90 partitionKernel<false, true, false> REG 48 STACK 40 SHARED 18984
+sm_90 partitionKernel<true, true, true> REG 46 STACK 0 SHARED 17924
+sm_90 partitionKernel<false, true, true> REG 48 STACK 40 SHARED 18984
+== all
+sm_80 partitionKernel<true, false, false> REG 44 STACK 24 SHARED 16900
+sm_80 partitionKernel<false, false, false> REG 48 STACK 40 SHARED 17960
+sm_80 partitionKernel<true, false, true> REG 44 STACK 24 SHARED 16900
+sm_80 partitionKernel<false, false, true> REG 48 STACK 40 SHARED 17960
+sm_80 partitionKernel<true, true, false> REG 44 STACK 24 SHARED 16900
+sm_80 partitionKernel<false, true, false> REG 48 STACK 40 SHARED 17960
+sm_80 partitionKernel<true, true, true> REG 44 STACK 24 SHARED 16900
+sm_80 partitionKernel<false, true, true> REG 48 STACK 40 SHARED 17960
+sm_90 partitionKernel<true, false, false> REG 45 STACK 0 SHARED 17924
+sm_90 partitionKernel<false, false, false> REG 48 STACK 40 SHARED 18984
+sm_90 partitionKernel<true, false, true> REG 45 STACK 0 SHARED 17924
+sm_90 partitionKernel<false, false, true> REG 48 STACK 40 SHARED 18984
+sm_90 partitionKernel<true, true, false> REG 45 STACK 0 SHARED 17924
+sm_90 partitionKernel<false, true, false> REG 48 STACK 40 SHARED 18984
+sm_90 partitionKernel<true, true, true> REG 45 STACK 0 SHARED 17924
+sm_90 partitionKernel<false, true, true> REG 48 STACK 40 SHARED 18984

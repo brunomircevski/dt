@@ -1,0 +1,17 @@
+label,case,round,run,train_ms,sha256
+ref,sorel4m-cart-d10,1,1,11806.0,b414ee6d9a5e1ab8
+new,sorel4m-cart-d10,1,1,11747.7,b414ee6d9a5e1ab8
+ref,sorel4m-cart-nd,1,1,116532.3,1345e05c257d39ee
+new,sorel4m-cart-nd,1,1,117032.7,1345e05c257d39ee
+ref,sorel4m-c45-d10,1,1,13248.4,089479c66f0ad680
+new,sorel4m-c45-d10,1,1,13133.4,089479c66f0ad680
+ref,sorel4m-c45-nd,1,1,273012.3,b843d4fc0f5e5149
+new,sorel4m-c45-nd,1,1,272105.7,b843d4fc0f5e5149
+ref,chess100m-cart-d10,1,1,490.3,f15d2c5d940b4350
+new,chess100m-cart-d10,1,1,353.8,f15d2c5d940b4350
+ref,chess100m-cart-nd,1,1,465.6,f15d2c5d940b4350
+new,chess100m-cart-nd,1,1,460.3,f15d2c5d940b4350
+ref,chess100m-c45-d10,1,1,503.0,8dd00c86f12b3999
+new,chess100m-c45-d10,1,1,480.5,8dd00c86f12b3999
+ref,chess100m-c45-nd,1,1,548.6,8dd00c86f12b3999
+new,chess100m-c45-nd,1,1,499.5,8dd00c86f12b3999

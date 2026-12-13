@@ -1,0 +1,2 @@
+ref|/home/bmircevski/jobs/proposals/ref/tree_cpu|--optimized|/usr/bin/time -f P06RSS_KIB=%M
+new|/home/bmircevski/jobs/proposals/p06/bin/new/tree_cpu|--optimized|/usr/bin/time -f P06RSS_KIB=%M

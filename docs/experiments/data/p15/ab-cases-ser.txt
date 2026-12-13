@@ -1,0 +1,8 @@
+ser-cart-d10-susy|--optimized --cart -d 10 --no-accuracy|/home/bmircevski/datasets/susy/train.f32
+ser-cart-nodepth-susy|--optimized --cart -d -1 --no-accuracy|/home/bmircevski/datasets/susy/train.f32
+ser-c45-d10-susy|--optimized --c45 -d 10 --no-accuracy|/home/bmircevski/datasets/susy/train.f32
+ser-c45-nodepth-susy|--optimized --c45 -d -1 --no-accuracy|/home/bmircevski/datasets/susy/train.f32
+ser-cart-d10-higgs|--optimized --cart -d 10 --no-accuracy|/home/bmircevski/datasets/higgs/train.f32
+ser-cart-nodepth-higgs|--optimized --cart -d -1 --no-accuracy|/home/bmircevski/datasets/higgs/train.f32
+ser-c45-d10-higgs|--optimized --c45 -d 10 --no-accuracy|/home/bmircevski/datasets/higgs/train.f32
+ser-c45-nodepth-higgs|--optimized --c45 -d -1 --no-accuracy|/home/bmircevski/datasets/higgs/train.f32

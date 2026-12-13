@@ -1,0 +1,5 @@
+label,case,round,run,train_ms,sha256
+ref,mnist-cart-d10-ser,1,1,208174.1,68704f653e0057e6
+new,mnist-cart-d10-ser,1,1,49139.3,68704f653e0057e6
+ref,mnist-c45-d10-ser,1,1,209600.1,5638c03fef59ad96
+new,mnist-c45-d10-ser,1,1,45741.6,5638c03fef59ad96

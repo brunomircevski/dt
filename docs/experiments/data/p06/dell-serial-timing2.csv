@@ -1,0 +1,7 @@
+label,case,round,run,train_ms,sha256
+ref,serial-ecbdl15m-d10,1,1,269223.9,5ca577a6f04e134e
+new,serial-ecbdl15m-d10,1,1,260540.8,5ca577a6f04e134e
+new,serial-ecbdl15m-d10,2,1,261140.6,5ca577a6f04e134e
+ref,serial-ecbdl15m-d10,2,1,268761.4,5ca577a6f04e134e
+ref,serial-ecbdl15m-d10,3,1,263585.5,5ca577a6f04e134e
+new,serial-ecbdl15m-d10,3,1,257972.7,5ca577a6f04e134e
