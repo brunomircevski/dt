@@ -136,3 +136,42 @@ lines; on the large datasets at depth 10 that buys 27-70%.
 - **Single runs.** Full SOREL and full ECBDL'14 timings are 1-3 runs each.
 - **The P1 gate** simulates the top tree levels; it is not the real
   task-based builder.
+
+## Final merge decisions (2026-12-14)
+
+In addition to the performance and simplicity rules above, two methodological
+requirements from the paper governed the final merge set:
+
+1. **Same core algorithm across CPU and GPU** so hardware comparisons remain
+   apples-to-apples (no CPU-only or GPU-only algorithmic shortcuts that skew
+   device comparisons).
+2. **No dataset-specific special casing** (avoid large code paths that exist
+   only for one benchmark dataset).
+
+### Merged into `main` (5 proposals + 1 bugfix, 0 conflicts, ~560 net lines)
+
+| # | Proposal | Scope | Reason merged |
+|---|---|---|---|
+| **P10** | GPU column slots aligned to 64 KiB | GPU / Hybrid | Pure alignment constant (+6/−4 lines); saves 3.4 GiB VRAM on SOREL 4M and 0.9 GiB on ECBDL'14 15M at zero time cost. |
+| **P16** | GPU partition: 64-bit streamed (`.cs`) loads/stores (`stream` sub-item only) | GPU / Hybrid | Clean 42-line kernel change; reduces registers (48→40), speeds up GPU partition by 7–10% and H100 d10 training by 4–7% on large datasets. |
+| **P5** | Shared huge-page upload and first hand-off staging buffer | GPU / Hybrid | Cuts host pinned staging from 384 to 128 MiB (−256 MiB RSS) and cuts `--hybrid` setup by 150–190 ms (`--gpu` by 30–45 ms), closing the shallow-tree `--hybrid` vs `--gpu` gap. |
+| **P7** | Partition blocks read each row flag once into a stack bitmap | Parallel CPU | 34 lines inside `partitionInBlocks()`; cuts random `leftBits` misses on narrow, very large datasets (chess 500M/2B −4..−11% on dell), neutral elsewhere. |
+| **P14** | Socket-affine column slots and NUMA-aware `ThreadPool` | Parallel CPU | Broadest CPU win across both EPYC and Xeon and every large dataset (ECBDL −9..−16%, SOREL −7..−11%, MNIST8M −5..−10%, chess −4..−10%) with zero regressions and same presorted algorithm. |
+| **Fix** | Clamp `TwoClassSweep::advance` fused further-skip limit to `lastCut + 1` (found during P12) | CPU C4.5 | 1-line bugfix matching `KClassSweep::advance` and the GPU's exact threshold count (`tries`). |
+
+### Dropped (12 proposals) and why
+
+| # | Proposal | Reason dropped |
+|---|---|---|
+| **P3** | Exact 1-byte histograms for low-cardinality features (CPU) | CPU-only and effectively targets a single benchmark dataset (MNIST8M, +859 lines); would give CPU an algorithmic advantage not shared with GPU and skew the device comparison. |
+| **P12** | Sparse (mode-omitted) presorted columns (CPU) | CPU-only (+729 lines, conflicts with P14); causes 48T CPU to tie/beat H100 on SOREL 4M and MNIST8M solely because the GPU still moves dense columns. Kept as a candidate for future cross-device work. |
+| **P6** | C4.5 thresholds from raw columns (skip upfront `DistinctValues`) | Moderate C4.5-only gain on CPU (+341 lines), but on GPU the post-build host scan regresses ECBDL'14 15M and MNIST8M by ~1–3% while helping only SOREL 4M; dropped to keep the codebase simple and regression-free across both devices. |
+| **P4** | Bounded count tables (CPU) | Unresolved +0.8..+6.5% regression on HIGGS C4.5 (epyc) despite never entering the new code path; main wins are synthetic chess only. |
+| **P9** | GPU split kernel criterion/2-class specialization | Small gain (0–4% on A100 prefixes, untested on H100) for partial-template kernel duplication (+96 lines). |
+| **P15** | AVX-512 partition sweep (runtime dispatch) | Only −1..−2% at 48 threads on large d10 sets for +399 lines of x86-only intrinsics; conflicts with P7. |
+| **P17** | Cache-aware non-temporal store threshold | Neutral at 48 threads; modest 1-thread gain partly unexplained; conflicts with P7. |
+| **P2** | Binary gain bound from two corners | Within measurement noise (same block skip counts). |
+| **P11** | C4.5 pruning: leaf as largest branch shortcut | Within measurement noise; only affects pruning (not depth-10 unpruned training). |
+| **P8** | GPU partition writes fewer bytes | Slower on H100 (+6..+19%). |
+| **P13** | Packing / bit range in GPU staging copy | Slower on H100 (+2..+17%). |
+| **P1** | Compact 4-byte presorted entries | Rejected at gate (1.23–1.29× slower on epyc). |

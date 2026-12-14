@@ -6,8 +6,10 @@ profiles, `docs/PERFORMANCE.md`, `docs/CPU.md` and the git history (including
 the archived `SUGGESTIONS.MD`, `git show 4a03c76f:SUGGESTIONS.MD`). Each one
 was a separate experiment for a separate agent.
 
-**All 17 were tried in December 2026 (none merged yet):** results, verdicts
-and the recommended merge order are in
+**All 17 were tried in December 2026; 5 pure hardware/systems proposals
+(P10, P16, P5, P7, P14) plus the 1-line C4.5 `tries` fix were merged into
+`main` on 2026-12-14, and the remaining 12 were dropped.** Results, verdicts,
+and the rationale for every merged and dropped proposal are recorded in
 [docs/experiments/2026-12-proposals-report.md](docs/experiments/2026-12-proposals-report.md);
 each proposal's own report and data are in `docs/experiments/`.
 
