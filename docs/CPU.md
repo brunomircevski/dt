@@ -211,6 +211,19 @@ One thread pool (`ThreadPool`), two kinds of work:
 that are already running on another thread, so it can be nested inside pool
 tasks without deadlocks.
 
+**Sockets.** On a machine with two or more sockets, `--parallel` pins its
+threads by socket (in proportion to each socket's CPUs) and slot s belongs
+to socket `s % sockets`. The presort writes each column on the socket of
+its slot. A big node's out-of-place partition moves a column into a free slot
+of the same socket, and that socket's threads move it, unless only another
+socket has a slot that is free now. The wide sweeps run on the socket of
+their column (`ThreadPool::parallelForDomains`; threads take other sockets'
+items when theirs are done). So the big nodes read and write their columns in
+local memory. Small subtrees run on any thread. Trees 2–36% faster on epyc
+and dell, the same trees and RAM
+([experiment](experiments/2026-12-p14-numa-pool.md)). `DT_NUMA=0` turns it
+off, `DT_NUMA=node` uses a domain per NUMA node.
+
 ## Memory
 
 The columns take `8 · (F + spare) · n` bytes: a slot per feature and `spare`

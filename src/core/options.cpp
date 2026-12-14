@@ -1,4 +1,5 @@
 #include "core/options.h"
+#include "core/thread_pool.h"
 
 #include <algorithm>
 #include <sched.h>
@@ -37,9 +38,9 @@ unsigned threadCount(const Options &options) {
   }
   // The CPUs this process may run on (taskset, numactl --cpunodebind, a
   // SLURM allocation), not every CPU of the machine.
-  cpu_set_t allowed;
-  CPU_ZERO(&allowed);
-  if (sched_getaffinity(0, sizeof allowed, &allowed) == 0 && CPU_COUNT(&allowed) > 0) {
+  // (as before any thread was pinned: processCpus()).
+  const cpu_set_t &allowed = processCpus();
+  if (CPU_COUNT(&allowed) > 0) {
     return static_cast<unsigned>(CPU_COUNT(&allowed));
   }
   return std::max(1u, std::thread::hardware_concurrency());

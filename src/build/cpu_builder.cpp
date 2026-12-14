@@ -324,11 +324,22 @@ void CpuTreeBuilder::split(const Columns &columns, Subtree &item, std::vector<Su
     sweepInChunks(columns, item, counts, parentWeighted, minChild, cuts.data(), cutLefts.data());
   } else {
     trace::Doing doing(trace::Work::Sweep);
-    parallelFor(widePool, features.size(), [&](std::size_t index) {
+    auto sweepOne = [&](std::size_t index) {
       const std::uint32_t feature = features[index];
       cuts[feature] = scanFeature(columnOf(columns, item, feature) + begin, count, counts,
                                   parentWeighted, minChild, cutLefts.data() + feature * classes);
-    });
+    };
+    if (widePool) { // each column on the domain that owns its slot
+      widePool->parallelForDomains(
+          features.size(),
+          [&](std::size_t index) {
+            const std::uint32_t feature = features[index];
+            return widePool->slotDomain(item.slots ? (*item.slots)[feature] : feature);
+          },
+          sweepOne);
+    } else {
+      parallelFor(widePool, features.size(), sweepOne);
+    }
   }
 
   // 2. Pick the feature (CART or C4.5 rule).
@@ -515,24 +526,54 @@ std::shared_ptr<const SlotMap> CpuTreeBuilder::partition(const Columns &columns,
     for (const std::uint32_t feature : features) {
       taken[(*slots)[feature]] = true;
     }
-    std::deque<std::pair<std::uint32_t, std::uint32_t>> free; // (slot, index of the column leaving it)
+    // On NUMA domains (ThreadPool::slotDomain) each domain has its own list
+    // of free slots, so a column moves within its domain. If its domain has
+    // no slot that is free now (one would have to wait for a column to leave
+    // it) and another domain has, it moves there instead: with few columns
+    // (SUSY's 18 on 2 or 4 domains) waiting made big nodes' partitions take
+    // two steps.
+    const unsigned domains = pool_ ? pool_->domainCount() : 1u;
+    auto domainOf = [&](std::uint32_t slot) {
+      return domains > 1 ? pool_->slotDomain(slot) : 0u;
+    };
+    std::vector<std::deque<std::pair<std::uint32_t, std::uint32_t>>> free(
+        domains); // (slot, index of the column leaving it)
     for (std::uint32_t slot = 0; slot < slotCount; ++slot) {
       if (!taken[slot]) {
-        free.emplace_back(slot, kNone);
+        free[domainOf(slot)].emplace_back(slot, kNone);
       }
     }
     std::vector<std::uint32_t> from(features.size());
     std::vector<std::uint32_t> waitFor(features.size(), kNone);
+    // The domain whose threads move a column: its target slot's, or that of
+    // the column it waits for (same list, earlier: it has started first).
+    std::vector<unsigned> itemDomain(features.size(), 0u);
     for (std::size_t index = 0; index < features.size(); ++index) {
       const std::uint32_t feature = features[index];
       from[index] = (*slots)[feature];
       if (static_cast<int>(feature) == winner) {
+        itemDomain[index] = domainOf(from[index]);
         continue;
       }
-      const auto [slot, leaving] = free.front();
-      free.pop_front();
+      const unsigned home = domainOf(from[index]);
+      unsigned domain = home;
+      if (free[home].empty() || free[home].front().second != kNone) {
+        for (unsigned step = 1; step < domains; ++step) {
+          const unsigned other = (home + step) % domains;
+          if (!free[other].empty() && free[other].front().second == kNone) {
+            domain = other;
+            break;
+          }
+        }
+        for (unsigned step = 0; step < domains && free[domain].empty(); ++step) {
+          domain = (domain + 1) % domains;
+        }
+      }
+      const auto [slot, leaving] = free[domain].front();
+      free[domain].pop_front();
       waitFor[index] = leaving;
-      free.emplace_back(from[index], static_cast<std::uint32_t>(index));
+      itemDomain[index] = leaving != kNone ? itemDomain[leaving] : domainOf(slot);
+      free[domainOf(from[index])].emplace_back(from[index], static_cast<std::uint32_t>(index));
       (*slots)[feature] = slot;
     }
     if (blocked) {
@@ -556,8 +597,7 @@ std::shared_ptr<const SlotMap> CpuTreeBuilder::partition(const Columns &columns,
         new std::atomic<std::uint32_t>[features.size()]());
     const bool sweep = children[0] || children[1];
     const bool gini = rules_.criterion() == Criterion::Gini;
-    parallelFor(pool_ && count >= options_.featureParallelRows ? pool_ : nullptr,
-                features.size(), [&](std::size_t index) {
+    auto moveOne = [&](std::size_t index) {
                   const std::uint32_t feature = features[index];
                   const bool isWinner = static_cast<int>(feature) == winner;
                   const Entry *source = columns.slot(from[index]) + item.begin;
@@ -582,7 +622,15 @@ std::shared_ptr<const SlotMap> CpuTreeBuilder::partition(const Columns &columns,
                                                leftBits);
                   }
                   done[index].store(1, std::memory_order_release);
-                });
+                };
+    if (pool_ && count >= options_.featureParallelRows) {
+      pool_->parallelForDomains(
+          features.size(), [&](std::size_t index) { return itemDomain[index]; }, moveOne);
+    } else {
+      for (std::size_t index = 0; index < features.size(); ++index) {
+        moveOne(index);
+      }
+    }
     return slots;
   }
   thread_local std::vector<std::uint32_t> threadOthers;

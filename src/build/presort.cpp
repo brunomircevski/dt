@@ -534,12 +534,17 @@ SlotMap presortBig(const Dataset &dataset, const EntryCodec &codec, Entry *data,
   const std::uint16_t *labels = dataset.labels.data();
   SlotMap slotOf(features);
   std::iota(slotOf.begin(), slotOf.end(), 0u);
+  // On NUMA nodes (ThreadPool::slotDomain), a column is written by the
+  // threads of the domain that owns its slot, so its pages are local there.
+  auto domainOfFeature = [&](std::size_t feature) { return pool->slotDomain(feature); };
   if (chunks == 1) {
-    parallelFor(pool, features, [&](std::size_t feature) {
+    pool->parallelForDomains(features, domainOfFeature, [&](std::size_t feature) {
       sortWholeColumn(dataset.column(feature), labels, rows, codec, data + feature * rows);
     });
     return slotOf;
   }
+  // With fewer columns than twice the domains, some would be idle: as before.
+  const bool byDomain = features >= 2 * std::size_t{pool->domainCount()};
   auto chunkBegin = [&](std::size_t chunk) { return rows * chunk / chunks; };
 
   // 1-2. Stats and key plans.
@@ -618,7 +623,7 @@ SlotMap presortBig(const Dataset &dataset, const EntryCodec &codec, Entry *data,
     }
     plan.bucketStart[plan.buckets] = offset;
   });
-  parallelFor(pool, features * chunks, [&](std::size_t task) {
+  auto scatter = [&](std::size_t task) {
     const std::size_t feature = task / chunks;
     const KeyPlan &plan = plans[feature];
     const float *values = dataset.column(feature);
@@ -640,7 +645,14 @@ SlotMap presortBig(const Dataset &dataset, const EntryCodec &codec, Entry *data,
       const float value = values[row] + 0.0f;
       out[offset[bucketOf[plan.prefix(plan.key(value))]]++] = entryOf(row, value);
     }
-  });
+  };
+  if (byDomain) {
+    pool->parallelForDomains(
+        features * chunks, [&](std::size_t task) { return domainOfFeature(task / chunks); },
+        scatter);
+  } else {
+    parallelFor(pool, features * chunks, scatter);
+  }
 
   // 4. The buckets of the columns with more varying bits than the prefix's,
   //    in groups of about the same number of entries.
@@ -669,7 +681,7 @@ SlotMap presortBig(const Dataset &dataset, const EntryCodec &codec, Entry *data,
                         static_cast<std::uint32_t>(plan.buckets)});
     }
   }
-  parallelFor(pool, groups.size(), [&](std::size_t index) {
+  auto sortGroup = [&](std::size_t index) {
     const Group &group = groups[index];
     const KeyPlan &plan = plans[group.feature];
     Entry *out = data + std::size_t{group.feature} * rows;
@@ -678,7 +690,14 @@ SlotMap presortBig(const Dataset &dataset, const EntryCodec &codec, Entry *data,
       const std::uint32_t begin = plan.bucketStart[bucket];
       sortBucket(out + begin, plan.bucketStart[bucket + 1] - begin, plan, buffer);
     }
-  });
+  };
+  if (byDomain) {
+    pool->parallelForDomains(
+        groups.size(), [&](std::size_t index) { return domainOfFeature(groups[index].feature); },
+        sortGroup);
+  } else {
+    parallelFor(pool, groups.size(), sortGroup);
+  }
   return slotOf;
 }
 
