@@ -16,6 +16,7 @@ Working note for `paper/main.tex` and `paper/sections/*.tex` (per `paper-writing
 - Tense: present tense for paper narrative, methods, results, and conclusion; past tense where historically appropriate (e.g., "Fayyad and Irani showed").
 - Active voice for author actions ("we evaluate", "we subsample"); concise passive is fine for algorithm/system behavior.
 - Plain, direct language; no colloquialisms ("cheap", "blew up") and no empty hype words ("novel", "powerful", "delve", "seamlessly").
+- Keep subject--verb agency and comparisons strictly literal: attribute actions to the right actor (implementations *store* data; optimizations *require storing* it), compare only like-for-like categories, and verify generalizations (e.g., "most existing libraries") against the figures and tables.
 - Keep sentences short and readable: generally at most two rendered lines in `llncs` (~24 words / ~145 characters), verified with `pdftotext` after building.
 
 ## Chosen Terminology (One Term per Concept)
