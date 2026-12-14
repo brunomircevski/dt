@@ -56,7 +56,7 @@ The same for every tool (`bench/tools/cluster/gpubench.py` for the libraries, ./
 
 | Category | ./tree | cuML | XGBoost |
 |---|---|---|---|
-| set-up | staging buffers, copy threads; `--hybrid`'s 256 MB of hand-off buffers; device memory; the x·log x table and its copy | staging buffers, copy threads | the same |
+| set-up | staging buffers (one 128 MiB block, also `--hybrid`'s first hand-off buffer; the second only when a hand-off needs it), copy threads; device memory; the x·log x table and its copy | staging buffers, copy threads | the same |
 | upload | labels and columns through the staging buffers | the same code (`bench/tools/adapters/uploader.cpp`) | the same |
 | prepare | the presort: its GPU kernels' span (CUDA events), during the upload | input checks: NaN/inf scan, classes, lazy kernel loading | `QuantileDMatrix(max_bin=256)`, then the raw device copy is freed |
 | build | all levels, the hand-offs, the host tree; `--hybrid`'s CPU subtrees as their own span | `_fit_forest`: row-sample quantiles, then the tree | `xgb.train`, one round |

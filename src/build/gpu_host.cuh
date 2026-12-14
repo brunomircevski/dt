@@ -12,6 +12,7 @@
 #include <algorithm>
 #include <cstddef>
 #include <cstdio>
+#include <cstdint>
 #include <cstdlib>
 #include <functional>
 #include <memory>
@@ -317,6 +318,17 @@ std::vector<int> gpuNodeCpus() {
 // CPUs: with the copies spread over both sockets of the A100 node, the
 // traffic between the sockets slowed the transfers to half the PCIe speed
 // (6 GB uploaded in 0.55-0.75 s instead of 0.3 s).
+//
+// The four upload buffers are one 128 MiB block, which is also --hybrid's
+// first hand-off buffer: the upload and presort are over before the first
+// hand-off. The second hand-off buffer is made only when a hand-off needs
+// more than one piece (until then the hand-offs take turns on the first).
+// Every buffer is 2 MiB-aligned memory on huge pages, page-locked with
+// cudaHostRegister (as PinnedBuffer). Against four 32 MiB and two 128 MiB
+// cudaMallocHost buffers (4 KiB pages), the set-up took 14-17 ms instead of
+// 180-200 ms with --hybrid and 60-70 ms with --gpu (HIGGS, A100 node), and
+// --hybrid page-locks 128 MiB instead of 384 MiB for shallow trees
+// (docs/experiments/2026-12-p05-staging-buffers.md).
 struct Staging {
   static constexpr int kBuffers = 4;
   static constexpr std::size_t kBytes = std::size_t{32} << 20;
@@ -328,21 +340,73 @@ struct Staging {
   static constexpr std::size_t kMinCopyThreads = 8;
   char *buffers[kBuffers] = {};
   // The hand-offs' own (GpuGrower::handOff), one per copy stream, each a
-  // part of the device's hand-off ring: only --hybrid hands off, so only it
-  // makes them (prepareHandOff(); 256 MB of page-locked memory, tens of ms).
+  // part of the device's hand-off ring: the first is the upload buffers'
+  // block, the second is made when a hand-off needs it (prepareSecondHandOff()).
   static constexpr int kHandOffBuffers = 2;
   static constexpr std::size_t kHandOffBytes = std::size_t{128} << 20;
+  static_assert(kBuffers * kBytes == kHandOffBytes, "the upload buffers are one hand-off buffer");
   char *handOff[kHandOffBuffers] = {};
   cudaEvent_t done[kBuffers] = {};
   std::unique_ptr<ThreadPool> copiers; // on the GPU's node, if it is known
   std::once_flag once;
-  std::once_flag handOffOnce;
+  std::once_flag secondOnce;
+  std::vector<int> nodeCpus; // gpuNodeCpus(), set by prepare()
+  std::size_t pinnedBytes = 0; // page-locked so far
+
+  // `bytes` of page-locked memory, on the calling thread's node.
+  char *allocatePinned(std::size_t bytes) {
+    pinnedBytes += bytes;
+    // 2 MiB aligned and on huge pages: page-locking faults the pages in,
+    // with huge pages 4x faster (see PinnedBuffer).
+    constexpr std::size_t kHuge = std::size_t{2} << 20;
+    const std::size_t rounded = (bytes + kHuge - 1) / kHuge * kHuge;
+    void *mapped = mmap(nullptr, rounded + kHuge, PROT_READ | PROT_WRITE,
+                        MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE, -1, 0);
+    if (mapped == MAP_FAILED) {
+      throw std::bad_alloc();
+    }
+    const auto address = reinterpret_cast<std::uintptr_t>(mapped);
+    const std::uintptr_t aligned = (address + kHuge - 1) / kHuge * kHuge;
+    if (aligned > address) {
+      munmap(mapped, aligned - address);
+    }
+    if (const std::uintptr_t tail = address + rounded + kHuge - (aligned + rounded); tail > 0) {
+      munmap(reinterpret_cast<void *>(aligned + rounded), tail);
+    }
+    char *memory = reinterpret_cast<char *>(aligned);
+    madvise(memory, rounded, MADV_HUGEPAGE); // only a hint
+    if (cudaHostRegister(memory, rounded, cudaHostRegisterDefault) != cudaSuccess) {
+      (void)cudaGetLastError(); // cannot register: the runtime's own page-locked memory
+      munmap(memory, rounded);
+      void *fallback = nullptr;
+      CUDA_CHECK(cudaMallocHost(&fallback, bytes));
+      return static_cast<char *>(fallback);
+    }
+    return memory;
+  }
+
+  // Runs `make` on a thread pinned to the GPU's node (page-locked memory is
+  // placed when it is allocated: on the node of the allocating thread).
+  template <typename Make> void onGpuNode(Make &&make) {
+    std::thread([&]() {
+      if (!nodeCpus.empty()) {
+        cpu_set_t set;
+        CPU_ZERO(&set);
+        for (const int cpu : nodeCpus) {
+          CPU_SET(cpu, &set);
+        }
+        pthread_setaffinity_np(pthread_self(), sizeof set, &set);
+      }
+      make();
+    }).join();
+  }
 
   // `threads` (--threads): at most this many threads copy (the caller
   // included), but at least kMinCopyThreads; the first call decides.
   void prepare(unsigned threads = kCopyThreads) {
     std::call_once(once, [this, threads]() {
       const std::vector<int> cpus = gpuNodeCpus();
+      nodeCpus = cpus;
       auto pin = [cpus]() {
         cpu_set_t set;
         CPU_ZERO(&set);
@@ -351,19 +415,13 @@ struct Staging {
         }
         pthread_setaffinity_np(pthread_self(), sizeof set, &set);
       };
-      // Page-locked memory is placed when it is allocated: on the node of
-      // the allocating thread.
-      std::thread([&]() {
-        if (!cpus.empty()) {
-          pin();
-        }
+      onGpuNode([&]() {
+        handOff[0] = allocatePinned(kHandOffBytes); // one block: the first hand-off buffer too
         for (int buffer = 0; buffer < kBuffers; ++buffer) {
-          void *memory = nullptr;
-          CUDA_CHECK(cudaMallocHost(&memory, kBytes));
-          buffers[buffer] = static_cast<char *>(memory);
+          buffers[buffer] = handOff[0] + buffer * kBytes;
           CUDA_CHECK(cudaEventCreateWithFlags(&done[buffer], cudaEventDisableTiming));
         }
-      }).join();
+      });
       // Without the GPU's node, the caller's pool copies when it has enough
       // threads, else unpinned copiers. Never more than the CPUs this process
       // may run on: under `taskset -c 0` (the benchmarks' one-thread runs),
@@ -384,25 +442,12 @@ struct Staging {
     });
   }
 
-  // The hand-off buffers (--hybrid), on the GPU's node like the others.
-  void prepareHandOff() {
-    std::call_once(handOffOnce, [this]() {
-      const std::vector<int> cpus = gpuNodeCpus();
-      std::thread([&]() {
-        if (!cpus.empty()) {
-          cpu_set_t set;
-          CPU_ZERO(&set);
-          for (const int cpu : cpus) {
-            CPU_SET(cpu, &set);
-          }
-          pthread_setaffinity_np(pthread_self(), sizeof set, &set);
-        }
-        for (char *&buffer : handOff) {
-          void *memory = nullptr;
-          CUDA_CHECK(cudaMallocHost(&memory, kHandOffBytes));
-          buffer = static_cast<char *>(memory);
-        }
-      }).join();
+  // Both hand-off buffers (--hybrid) exist after this, on the GPU's node
+  // like the others.
+  void prepareSecondHandOff() {
+    prepare();
+    std::call_once(secondOnce, [this]() {
+      onGpuNode([&]() { handOff[1] = allocatePinned(kHandOffBytes); });
     });
   }
 

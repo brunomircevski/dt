@@ -262,6 +262,7 @@ public:
       }
       pool_.waitIdle();
     }
+    trace::add("staging_pinned_bytes", static_cast<double>(staging().pinnedBytes));
     if (cpuTasks_ > 0) { // --hybrid: from the first CPU subtree's start to the last one's end
       timeline::add("cpu subtrees", cpuFirst_.load(), cpuLast_.load(),
                     cpuBusy_.load() / 1e9, cpuTasks_.load());
@@ -425,18 +426,12 @@ private:
   // memory, the upload of the data with the presort, the host arena.
   void setup(GpuSetupTimings &timings) {
     {
-      // The page-locked staging buffers and the copy threads, sized by
-      // --threads, and --hybrid's hand-off buffers (timed, as the GPU
+      // The page-locked staging buffers (also --hybrid's first hand-off
+      // buffer) and the copy threads, sized by --threads (timed, as the GPU
       // libraries' own; gpuPrepare() makes only the context).
       ScopedTimer timer(timings.buffersSeconds);
-      {
-        timeline::Section section("staging buffers");
-        staging().prepare(threadCount(options_));
-      }
-      if (options_.backend == Backend::Hybrid) {
-        timeline::Section section("hand-off buffers");
-        staging().prepareHandOff();
-      }
+      timeline::Section section("staging buffers");
+      staging().prepare(threadCount(options_));
     }
     {
       ScopedTimer timer(timings.allocateSeconds);
@@ -1788,8 +1783,15 @@ private:
       upload(copyJobs_, jobs);
     }
     staging().prepare();
-    staging().prepareHandOff(); // made by setup() (--hybrid); here only if not
     Staging &staging = dt::staging();
+    if (pieces.size() > 1) {
+      staging.prepareSecondHandOff(); // the first hand-off that needs it
+    }
+    // Hand-off buffer 0 is the upload buffers: its copies (on
+    // copyStreams_[0]) wait for their last uploads and downloads.
+    for (cudaEvent_t event : staging.done) {
+      CUDA_CHECK(cudaStreamWaitEvent(copyStreams_[0], event, 0));
+    }
     for (const Piece &piece : pieces) {
       const std::size_t part = ringNext_++ % kRingParts;
       Entry *ring = ring_.get() + part * ringPartEntries_;
@@ -1801,7 +1803,10 @@ private:
       CUDA_CHECK(cudaGetLastError());
       // Buffer b is only used on stream b: its next download waits there for
       // its copy into the arena.
-      const int buffer = static_cast<int>(handOffNext_++ % Staging::kHandOffBuffers);
+      // Only one buffer (no hand-off needed two so far): buffer 0.
+      const int buffer = staging.handOff[1]
+                             ? static_cast<int>(handOffNext_++ % Staging::kHandOffBuffers)
+                             : 0;
       cudaStream_t stream = copyStreams_[buffer];
       CUDA_CHECK(cudaEventRecord(gathered_, stream_));
       CUDA_CHECK(cudaStreamWaitEvent(stream, gathered_, 0));
@@ -1812,6 +1817,9 @@ private:
       }, "copy");
       CUDA_CHECK(cudaLaunchHostFunc(stream, drain, new Drain{this, host + piece.begin, stage, bytes}));
       CUDA_CHECK(cudaEventRecord(ringFree_[part], stream));
+    }
+    for (cudaEvent_t event : staging.done) { // the next staged copies wait until buffer 0 is drained
+      CUDA_CHECK(cudaEventRecord(event, copyStreams_[0]));
     }
     // Both streams' pieces are in the arena before the tasks start.
     CUDA_CHECK(cudaEventRecord(copied_, copyStreams_[1]));
