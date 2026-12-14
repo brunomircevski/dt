@@ -26,7 +26,7 @@ entries of one (node, feature) column range — a *segment*. Every kernel runs
 one block per tile (or per segment).
 
 One copy of the columns lives on the device, in a buffer of **slots**: one per
-feature and one more (each `8 × rows` bytes, rounded up to 2 MiB). The
+feature and one more (each `8 × rows` bytes, rounded up to 64 KiB). The
 partition moves every column it writes to a free slot: first the slot that
 holds no column of the level, then the ones the moved columns leave, so column
 `f` usually goes to the slot column `f − 1` just left. A node's rows keep their

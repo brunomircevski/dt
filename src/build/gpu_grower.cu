@@ -517,9 +517,11 @@ private:
     ringPartEntries_ = ringBytes > 0 ? std::max<std::size_t>(kTile, std::min(ringBytes, total * sizeof(Entry)) /
                                                                          kRingParts / sizeof(Entry))
                                      : 0;
-    // Slots start at page boundaries: then a column's old and new place
-    // have the same alignment, as in two separate buffers (unaligned slots
-    // made the partition 5% slower on airline).
+    // Slots start at 64 KiB boundaries: then a column's old and new place
+    // have the same alignment for every cache line, sector and DRAM burst, as
+    // in two separate buffers (unaligned slots made the partition 5% slower on
+    // airline). 64 KiB instead of 2 MiB (pages) wastes less: up to 3.7 GB on
+    // SOREL 4M (2,382 slots).
     slotEntries_ = (rows_ + kSlotAlign - 1) / kSlotAlign * kSlotAlign;
     const std::size_t needed = (slotCount_ * slotEntries_ + kRingParts * ringPartEntries_) * sizeof(Entry) +
                                rows_ * 7 +
@@ -2001,7 +2003,7 @@ private:
   std::size_t columnBase(std::size_t feature) const {
     return std::size_t{slot_[feature]} * slotEntries_;
   }
-  static constexpr std::size_t kSlotAlign = (std::size_t{2} << 20) / sizeof(Entry); // 2 MiB
+  static constexpr std::size_t kSlotAlign = (std::size_t{64} << 10) / sizeof(Entry); // 64 KiB
   std::size_t slotEntries_ = 0; // rows_, rounded up to kSlotAlign
   // Hand-off staging (see handOff()).
   static constexpr std::size_t kRingBytes = std::size_t{512} << 20;
