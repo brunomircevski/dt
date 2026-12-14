@@ -269,7 +269,9 @@ public:
           // Far below the best cut, the cuts after the block cannot reach it
           // either (the gain grows by at most maxGainStep / n per row): they
           // are skipped too, without the bound's table lookups.
-          const std::uint32_t limit = (available < count ? available - 1 : lastCut + 1) - blockEnd;
+          const std::uint32_t maxEnd =
+              available < count ? std::min(lastCut + 1, available - 1) : lastCut + 1;
+          const std::uint32_t limit = maxEnd - blockEnd;
           const std::uint32_t further =
               skippableSteps(bestGain, upper, kMargin, rowsPerGain, limit);
           const std::uint32_t skipEnd = blockEnd + (further >= kMinFurtherSkip ? further : 0);
