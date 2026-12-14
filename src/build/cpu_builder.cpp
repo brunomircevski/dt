@@ -617,23 +617,24 @@ std::shared_ptr<const SlotMap> CpuTreeBuilder::partition(const Columns &columns,
   return item.slots;
 }
 
-// Moves `count` entries of `source` to `target` by leftBits: left rows to
+// Moves `count` entries of `source` to `target` by isLeft(index, word) (1 if
+// entry `index`, whose word is `word`, goes left): left rows to
 // target[left], target[left + 1], ..., right rows to target[right], ... (only
 // those of `keep`'s side if one child is a leaf), with non-temporal stores
 // (streamEntry(); the caller fences).
+template <class IsLeft>
 void CpuTreeBuilder::moveRows(const Entry *source, std::uint32_t count, Entry *target,
                               std::uint32_t left, std::uint32_t right, Keep keep,
-                              const std::uint64_t *leftBits) const {
-  const EntryCodec codec = codec_;
+                              IsLeft isLeft) const {
   if (keep == Keep::Both) {
     for (std::uint32_t index = 0; index < count; ++index) {
       const std::uint64_t word = entryWord(source[index]);
-      const std::uint32_t isLeft = leftBit(leftBits, codec, word);
-      // isLeft ? left : right, without a branch: GCC turned the conditional
+      const std::uint32_t goes = isLeft(index, word);
+      // goes ? left : right, without a branch: GCC turned the conditional
       // into one, mispredicted on every other row of an even split.
-      streamEntry(target + (right ^ ((left ^ right) & (0u - isLeft))), word);
-      left += isLeft;
-      right += 1 - isLeft;
+      streamEntry(target + (right ^ ((left ^ right) & (0u - goes))), word);
+      left += goes;
+      right += 1 - goes;
     }
     return;
   }
@@ -642,7 +643,7 @@ void CpuTreeBuilder::moveRows(const Entry *source, std::uint32_t count, Entry *t
   Entry *write = target + (keep == Keep::Left ? left : right);
   for (std::uint32_t index = 0; index < count; ++index) {
     const std::uint64_t word = entryWord(source[index]);
-    if (leftBit(leftBits, codec, word) == wanted) {
+    if (isLeft(index, word) == wanted) {
       streamEntry(write++, word);
     }
   }
@@ -653,7 +654,9 @@ void CpuTreeBuilder::moveRows(const Entry *source, std::uint32_t count, Entry *t
 void CpuTreeBuilder::partitionFeatureOutOfPlace(const Entry *source, Entry *target,
                                                 std::uint32_t count, std::uint32_t leftCount,
                                                 Keep keep, const std::uint64_t *leftBits) const {
-  moveRows(source, count, target, 0, leftCount, keep, leftBits);
+  const EntryCodec codec = codec_;
+  moveRows(source, count, target, 0, leftCount, keep,
+           [&](std::uint32_t, std::uint64_t word) { return leftBit(leftBits, codec, word); });
 #if defined(__SSE2__)
   _mm_sfence(); // the stores are visible before another thread reads them
 #endif
@@ -663,8 +666,9 @@ void CpuTreeBuilder::partitionFeatureOutOfPlace(const Entry *source, Entry *targ
 // `targets`, in blocks of kPartitionBlock entries taken in order (column by
 // column) by all threads. A block counts its left rows (which brings it into
 // the cache), takes the left rows before it from the block before it (a
-// chain: that block has started), publishes its own, and writes its rows. A
-// column writes once every block of the column that leaves its target slot
+// chain: that block has started), publishes its own, and writes its rows by
+// the flags it read while counting (each row's flag is read once). A column
+// writes once every block of the column that leaves its target slot
 // (waitFor, an earlier one) is done with it.
 void CpuTreeBuilder::partitionInBlocks(const std::vector<const Entry *> &sources,
                                        const std::vector<Entry *> &targets,
@@ -684,9 +688,20 @@ void CpuTreeBuilder::partitionInBlocks(const std::vector<const Entry *> &sources
     const std::uint32_t start = static_cast<std::uint32_t>(block * kPartitionBlock);
     const std::uint32_t length = std::min(kPartitionBlock, count - start);
     const Entry *source = sources[column] + start;
+    // The block's flags (2 KiB), read once from leftBits (random reads by row
+    // id, into a bitmap bigger than the caches on big data) while counting,
+    // and in order from here while moving.
+    std::uint64_t flags[kPartitionBlock / 64];
     std::uint32_t mine = 0;
-    for (std::uint32_t index = 0; index < length; ++index) {
-      mine += leftBit(leftBits, codec, entryWord(source[index]));
+    for (std::uint32_t first = 0; first < length; first += 64) {
+      const std::uint32_t end = std::min(first + 64, length);
+      std::uint64_t bits = 0;
+      for (std::uint32_t index = first; index < end; ++index) {
+        const std::uint32_t bit = leftBit(leftBits, codec, entryWord(source[index]));
+        bits |= std::uint64_t{bit} << (index - first);
+        mine += bit; // not std::popcount: without -mpopcnt it is a libgcc call
+      }
+      flags[first / 64] = bits;
     }
     std::uint32_t before = 0; // left rows of the column before this block
     if (block > 0) {
@@ -700,7 +715,9 @@ void CpuTreeBuilder::partitionInBlocks(const std::vector<const Entry *> &sources
       }
     }
     moveRows(source, length, targets[column], before, leftCount + (start - before), keep,
-             leftBits);
+             [&](std::uint32_t index, std::uint64_t) {
+               return static_cast<std::uint32_t>(flags[index >> 6] >> (index & 63)) & 1u;
+             });
 #if defined(__SSE2__)
     _mm_sfence(); // the stores are visible before another thread reads them
 #endif
