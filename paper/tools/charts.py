@@ -533,7 +533,9 @@ def gpulibs():
         return rf"{tt}\,s"
 
     def split_intervals(tool):
-        segs, pts = [], set()
+        # Include 0 and train_seconds so uninstrumented stretches (between prepare and
+        # build, and C4.5's post-build threshold pass) become empty active sets.
+        segs, pts = [], {0.0, tool["mean"]}
         for s in tool["sections"]:
             for a, b in s["segments"]:
                 segs.append((a, b, s["name"]))
@@ -546,8 +548,7 @@ def gpulibs():
                 continue
             mid = 0.5 * (a + b)
             active = {name for sa, sb, name in segs if sa <= mid <= sb}
-            if active:
-                out.append((a, b, active))
+            out.append((a, b, active))
         return out
 
     HW = 1.45  # hatch line width (pt): with "////" the stripes take about half the bar
@@ -557,7 +558,12 @@ def gpulibs():
         for a, b, active in split_intervals(tool):
             max_x = max(max_x, b)
             w = b - a
-            if "build" in active and "CPU build" in active:
+            if not active:
+                # Skip sub-ms float seams between abutting sections; paint real gaps as other.
+                if w < 1e-3:
+                    continue
+                ax.barh(yi, w, left=a, height=h, color=PHASE_C["other"], lw=0, zorder=2)
+            elif "build" in active and "CPU build" in active:
                 ax.barh(yi, w, left=a, height=h, fc=PHASE_C["gpu"], ec=PHASE_C["cpu"],
                         hatch=hatch, hatch_linewidth=HW, lw=0, zorder=2)
             elif "upload" in active and "prepare" in active:
@@ -566,11 +572,6 @@ def gpulibs():
             else:
                 name = next(iter(active))
                 ax.barh(yi, w, left=a, height=h, color=sec_color[name], lw=0, zorder=2)
-        # C4.5 runs a brief post-build threshold-adjustment pass included in train_seconds.
-        if tool["mean"] - max_x > 1e-3:
-            ax.barh(yi, tool["mean"] - max_x, left=max_x, height=h,
-                    color=PHASE_C["other"], lw=0, zorder=2)
-            max_x = tool["mean"]
         return max_x
 
     fig, axes = plt.subplots(1, 2, figsize=(FULL, 0.62), sharey=True,
