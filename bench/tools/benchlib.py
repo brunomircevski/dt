@@ -37,7 +37,11 @@ import functools
 import json
 import os
 import platform
+import re
+import shutil
 import subprocess
+import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -385,12 +389,13 @@ def verify_dataset(dataset):
     (full SOREL: 27 min a check; a benchmark split into parts runs it once)."""
     m = meta(dataset)
     files = _dataset_files(dataset, m)
-    signature = [[str(p), *(lambda s: (s.st_size, s.st_mtime_ns, s.st_ino))(p.stat())]
+    signature = [[str(p.resolve()), *(lambda s: (s.st_size, s.st_mtime_ns, s.st_ino))(p.stat())]
                  for p in [meta_path(dataset), *files] if p.exists()]
     memo = folder(dataset) / f".verified-{dataset}.json"
     try:
         known = json.loads(memo.read_text())
-        if known["signature"] == signature:
+        known_sig = [[str(Path(row[0]).resolve()), *row[1:]] for row in known["signature"]]
+        if known_sig == signature:
             return known["hashes"]
     except (OSError, ValueError, KeyError):
         pass
@@ -443,6 +448,297 @@ def _verify_dataset(dataset, m):
         if part == "train":
             check_csv(f"{train}.csv", X, y, header=True, classes=csv_names(m)[1], prefix=prefix)
     return hashes
+
+
+# ------------------------------------------------------------------ /dev/shm staging
+
+_SHM_COPY_SCRIPT = r"""
+import json, os, sys
+from pathlib import Path
+
+manifest = json.load(sys.stdin)
+CHUNK = 16 << 20
+FORGET = 64 << 20
+
+for src, dst, nbytes in manifest["copies"]:
+    Path(dst).parent.mkdir(parents=True, exist_ok=True)
+    src_fd = os.open(src, os.O_RDONLY)
+    try:
+        try:
+            os.posix_fadvise(src_fd, 0, 0, os.POSIX_FADV_SEQUENTIAL)
+        except (AttributeError, OSError):
+            pass
+        dst_fd = os.open(dst, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o644)
+        try:
+            done = 0
+            forgotten = 0
+            while done < nbytes:
+                want = min(CHUNK, nbytes - done)
+                buf = os.read(src_fd, want)
+                if not buf:
+                    raise RuntimeError(f"{src}: EOF after {done} bytes, expected {nbytes}")
+                view = memoryview(buf)
+                written = 0
+                while written < len(view):
+                    written += os.write(dst_fd, view[written:])
+                done += len(buf)
+                if done - forgotten >= FORGET:
+                    try:
+                        os.posix_fadvise(src_fd, forgotten, done - forgotten, os.POSIX_FADV_DONTNEED)
+                    except (AttributeError, OSError):
+                        pass
+                    forgotten = done
+            try:
+                os.posix_fadvise(src_fd, 0, 0, os.POSIX_FADV_DONTNEED)
+            except (AttributeError, OSError):
+                pass
+        finally:
+            os.close(dst_fd)
+    finally:
+        os.close(src_fd)
+
+for target, link in manifest["symlinks"]:
+    Path(link).parent.mkdir(parents=True, exist_ok=True)
+    os.symlink(target, link)
+"""
+
+
+def numa_mem_free_kb():
+    """Free RAM (KiB) per NUMA node from sysfs; empty dict if unavailable."""
+    free = {}
+    for node in sorted(Path("/sys/devices/system/node").glob("node[0-9]*")):
+        try:
+            text = (node / "meminfo").read_text()
+        except OSError:
+            continue
+        match = re.search(r"MemFree:\s+(\d+)", text)
+        if match:
+            free[node.name] = int(match.group(1))
+    return free
+
+
+def _parse_int_list(text):
+    out = []
+    for part in str(text).split(","):
+        part = part.strip()
+        if "-" in part:
+            first, last = map(int, part.split("-", 1))
+            out.extend(range(first, last + 1))
+        elif part:
+            out.append(int(part))
+    return out
+
+
+def staging_numa_policy(gpu_numa_node=None, membind=None, needed_bytes=0, numa_free=None):
+    """Choose a numactl command and policy label for /dev/shm staging or tool
+    prewarming: non-GPU NUMA node(s) on GPU nodes, non-bound nodes when membind
+    is given (if they have enough free RAM), else --interleave=all on multi-node
+    hosts. Returns (numa_cmd, numa_policy, error_reason_or_None)."""
+    if numa_free is None:
+        numa_free = numa_mem_free_kb()
+    node_ids = sorted(int(k[4:]) for k in numa_free if k.startswith("node") and k[4:].isdigit())
+    has_numactl = shutil.which("numactl") is not None
+    if gpu_numa_node is not None and len(node_ids) > 1 and has_numactl:
+        non_gpu = [n for n in node_ids if n != gpu_numa_node]
+        if non_gpu:
+            target_free = sum(numa_free.get(f"node{n}", 0) for n in non_gpu) * 1024
+            if needed_bytes and needed_bytes > 0.25 * target_free:
+                return ([], "default",
+                        f"staged size {needed_bytes / 2**30:.2f} GiB exceeds 25% of "
+                        f"non-GPU NUMA node(s) {non_gpu} free RAM ({target_free / 2**30:.1f} GiB)")
+            if len(non_gpu) == 1:
+                return ([f"numactl", f"--membind={non_gpu[0]}"], f"membind={non_gpu[0]}", None)
+            spec = ",".join(map(str, non_gpu))
+            return (["numactl", f"--interleave={spec}"], f"interleave={spec}", None)
+    elif membind is not None and len(node_ids) > 1 and has_numactl:
+        bound = set(_parse_int_list(membind))
+        others = [n for n in node_ids if n not in bound]
+        other_free = sum(numa_free.get(f"node{n}", 0) for n in others) * 1024
+        if others and (not needed_bytes or needed_bytes <= 0.25 * other_free):
+            if len(others) == 1:
+                return (["numactl", f"--membind={others[0]}"], f"membind={others[0]}", None)
+            spec = ",".join(map(str, others))
+            return (["numactl", f"--interleave={spec}"], f"interleave={spec}", None)
+        return (["numactl", "--interleave=all"], "interleave=all", None)
+    elif len(node_ids) > 1 and has_numactl:
+        return (["numactl", "--interleave=all"], "interleave=all", None)
+    return ([], "default", None)
+
+
+def stage_to_shm(datasets, impls_used, need_test_eval, gpu_numa_node=None, membind=None,
+                 shm_root=Path("/dev/shm"), max_shm_fraction=0.20,
+                 max_test_copy_bytes=2 << 30):
+    """Stage only the active datasets' required files into /dev/shm/dt-<job>-<pid>-XXXXXX/.
+
+    For prefix_of datasets (e.g. chess_10m, ecbdl_15m, sorel_4m), copies only the exact
+    n_train prefix bytes of the parent's .f32 and .y.i32 files. Huge test sets (> 2 GiB)
+    are symlinked to NFS since test evaluation is untimed and cached after rep 0.
+    Uses numactl --interleave=all on CPU nodes and pins to the non-GPU NUMA node(s) on
+    GPU nodes so the GPU's NUMA node keeps ~100% of its free RAM. Drops the NFS source
+    from page cache as it copies.
+
+    Returns a metadata dict with keys: staged (bool), reason (if not staged), dir (Path
+    as str), bytes, files, symlinks, numa_policy, numa_cmd, stage_seconds,
+    numa_mem_free_after_kb.
+    """
+    nfs_root = DATA
+    if not shm_root.is_dir():
+        return {"staged": False, "reason": f"{shm_root} is not available"}
+
+    copies = {}    # rel_str -> (src_path, nbytes)
+    symlinks = {}  # rel_str -> resolved_src_path
+
+    def add_copy(path, nbytes=None):
+        src = Path(path)
+        if not src.exists():
+            return
+        size = src.stat().st_size
+        want = size if nbytes is None else int(nbytes)
+        if want > size:
+            raise ValueError(f"{src}: requested {want} bytes, file has only {size}")
+        rel = str(src.relative_to(nfs_root))
+        symlinks.pop(rel, None)
+        prev = copies.get(rel)
+        if prev is None or want > prev[1]:
+            copies[rel] = (src, want)
+
+    def add_symlink(path):
+        src = Path(path)
+        if not src.exists():
+            return
+        rel = str(src.relative_to(nfs_root))
+        if rel not in copies:
+            symlinks[rel] = src.resolve()
+
+    for ds in datasets:
+        mp = meta_path(ds)
+        if mp is None:
+            raise FileNotFoundError(f"{ds}: not prepared")
+        add_copy(mp)
+        m = meta(ds)
+        cur = m
+        seen = {ds}
+        while "prefix_of" in cur:
+            parent = cur["prefix_of"]
+            if parent in seen:
+                break
+            seen.add(parent)
+            pmp = meta_path(parent)
+            if pmp is not None:
+                add_copy(pmp)
+            cur = meta(parent)
+
+        t_stem = stem(ds, "train")
+        f32 = Path(f"{t_stem}.f32")
+        yi32 = Path(f"{t_stem}.y.i32")
+        if "prefix_of" in m:
+            add_copy(f32, 4 * len(m["features"]) * m["n_train"])
+            add_copy(yi32, 4 * m["n_train"])
+        else:
+            add_copy(f32)
+            add_copy(yi32)
+
+        if m["n_test"] > 0 and (need_test_eval or ds == BASELINE):
+            ts_stem = stem(ds, "test")
+            tf32 = Path(f"{ts_stem}.f32")
+            ty = Path(f"{ts_stem}.y.i32")
+            if tf32.exists() and ty.exists():
+                if tf32.stat().st_size <= max_test_copy_bytes:
+                    add_copy(tf32)
+                    add_copy(ty)
+                else:
+                    add_symlink(tf32)
+                    add_symlink(ty)
+
+        if "yadt" in impls_used and "prefix_of" not in m:
+            y_dir = folder(ds)
+            for name in ("yadt.names", "train.yadt.csv"):
+                add_copy(y_dir / name)
+            if m["n_test"] > 0 and (need_test_eval or ds == BASELINE):
+                tyadt = y_dir / "test.yadt.csv"
+                if tyadt.exists():
+                    if tyadt.stat().st_size <= max_test_copy_bytes:
+                        add_copy(tyadt)
+                    else:
+                        add_symlink(tyadt)
+
+    total_bytes = sum(n for _, n in copies.values())
+    shm_free = shutil.disk_usage(shm_root).free
+    numa_free = numa_mem_free_kb()
+    if numa_free:
+        total_ram_free = sum(numa_free.values()) * 1024
+    else:
+        meminfo = Path("/proc/meminfo").read_text() if Path("/proc/meminfo").exists() else ""
+        match = re.search(r"MemAvailable:\s+(\d+)", meminfo) or re.search(r"MemFree:\s+(\d+)", meminfo)
+        total_ram_free = int(match.group(1)) * 1024 if match else 0
+
+    if total_bytes > max_shm_fraction * shm_free:
+        return {
+            "staged": False,
+            "bytes": total_bytes,
+            "reason": (f"staged size {total_bytes / 2**30:.2f} GiB exceeds "
+                       f"{int(max_shm_fraction * 100)}% of free {shm_root} "
+                       f"({shm_free / 2**30:.1f} GiB)"),
+        }
+    if total_ram_free > 0:
+        if total_ram_free >= 64 << 30:
+            min_headroom = max(32 << 30, int(3.5 * total_bytes))
+            if total_ram_free - total_bytes < min_headroom or total_bytes > 0.15 * total_ram_free:
+                return {
+                    "staged": False,
+                    "bytes": total_bytes,
+                    "reason": (f"staged size {total_bytes / 2**30:.2f} GiB leaves insufficient "
+                               f"RAM headroom (free RAM {total_ram_free / 2**30:.1f} GiB)"),
+                }
+        elif total_bytes > 0.20 * total_ram_free:
+            return {
+                "staged": False,
+                "bytes": total_bytes,
+                "reason": (f"staged size {total_bytes / 2**30:.2f} GiB exceeds 20% of free RAM "
+                           f"({total_ram_free / 2**30:.1f} GiB)"),
+            }
+
+    numa_cmd, numa_policy, numa_err = staging_numa_policy(
+        gpu_numa_node=gpu_numa_node, membind=membind,
+        needed_bytes=total_bytes, numa_free=numa_free,
+    )
+    if numa_err:
+        return {"staged": False, "bytes": total_bytes, "reason": numa_err}
+
+    job_tag = os.environ.get("SLURM_JOB_ID") or "local"
+    shm_dir = Path(tempfile.mkdtemp(prefix=f"dt-{job_tag}-{os.getpid()}-", dir=str(shm_root)))
+    manifest = {
+        "copies": [[str(src), str(shm_dir / rel), nbytes]
+                   for rel, (src, nbytes) in sorted(copies.items())],
+        "symlinks": [[str(target), str(shm_dir / rel)]
+                     for rel, target in sorted(symlinks.items())],
+    }
+    start = time.perf_counter()
+    try:
+        proc = subprocess.run(
+            numa_cmd + [sys.executable, "-c", _SHM_COPY_SCRIPT],
+            input=json.dumps(manifest), text=True, capture_output=True, check=False,
+        )
+        if proc.returncode != 0:
+            shutil.rmtree(shm_dir, ignore_errors=True)
+            err = (proc.stderr or proc.stdout).strip()[-500:]
+            return {"staged": False, "bytes": total_bytes, "reason": f"copy failed: {err}"}
+    except BaseException:
+        shutil.rmtree(shm_dir, ignore_errors=True)
+        raise
+
+    return {
+        "staged": True,
+        "dir": str(shm_dir),
+        "bytes": total_bytes,
+        "files": len(copies),
+        "symlinks": len(symlinks),
+        "symlink_targets": sorted(str(t) for t in symlinks.values()),
+        "numa_policy": numa_policy,
+        "numa_cmd": numa_cmd,
+        "stage_seconds": round(time.perf_counter() - start, 3),
+        "numa_mem_free_after_kb": numa_mem_free_kb(),
+    }
 
 
 # ------------------------------------------------------------------ ./tree dumps

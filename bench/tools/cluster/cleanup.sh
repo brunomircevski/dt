@@ -14,5 +14,10 @@
 #   dd iflag=nocache count=0 is posix_fadvise DONTNEED on the whole file.
 dir="${1:-}" data="${2:-}"
 case "$dir" in /tmp/dt-*) rm -rf -- "$dir" ;; esac  # only a folder job.sh made
+# Also remove any /dev/shm staging folder created by this SLURM job (catches
+# SIGKILL / timeout where run.py's finally block did not run).
+if [[ "${SLURM_JOB_ID:-}" =~ ^[0-9]+(_[0-9]+)?$ ]]; then
+  rm -rf -- /dev/shm/dt-"$SLURM_JOB_ID"-*
+fi
 [ -z "$data" ] || find -L "$data" -type f -exec dd if={} iflag=nocache count=0 status=none \; 2>/dev/null
 true

@@ -104,6 +104,193 @@ def gpu_name():
     return _GPU_NAME[gpu_index()]
 
 
+def gpu_numa_node():
+    """The NUMA node attached to gpu_index(), or None if unknown / single-node."""
+    try:
+        out = subprocess.run(
+            ["nvidia-smi", "--query-gpu=pci.bus_id", "--format=csv,noheader", f"--id={gpu_index()}"],
+            capture_output=True, text=True, timeout=30, check=True,
+        )
+        bus = out.stdout.strip().splitlines()[0].strip().lower()[-12:]
+        node = int(Path(f"/sys/bus/pci/devices/{bus}/numa_node").read_text().strip())
+        return node if node >= 0 else None
+    except (OSError, ValueError, IndexError, subprocess.SubprocessError):
+        return None
+
+
+_SPIN_SCRIPT = r"""
+import os, signal, sys, time
+
+seconds = float(sys.argv[1])
+cpus = [int(c) for c in sys.argv[2].split(",") if c]
+if seconds <= 0 or not cpus:
+    sys.exit(0)
+
+deadline = time.monotonic() + seconds
+pids = []
+
+def _stop(signum, frame):
+    for p in pids:
+        try:
+            os.kill(p, signal.SIGKILL)
+        except OSError:
+            pass
+    os._exit(128 + signum)
+
+signal.signal(signal.SIGTERM, _stop)
+signal.signal(signal.SIGINT, _stop)
+
+for cpu in cpus:
+    pid = os.fork()
+    if pid == 0:
+        try:
+            os.sched_setaffinity(0, {cpu})
+        except (AttributeError, OSError):
+            pass
+        x = 1.0000001
+        while time.monotonic() < deadline:
+            for _ in range(5000):
+                x = x * 1.0000001 + 1.0
+            if x > 1e100:
+                x = 1.0
+        os._exit(0)
+    pids.append(pid)
+
+for pid in pids:
+    try:
+        os.waitpid(pid, 0)
+    except ChildProcessError:
+        pass
+"""
+
+
+def spin_cpus(cpus, seconds):
+    """Keep every logical CPU in `cpus` ALU/FPU-busy for `seconds` (untimed)
+    in a tiny subprocess in its own process group so powersave/schedutil clocks
+    wake before a run and signals cleanly terminate every worker."""
+    cpu_list = list(cpus)
+    if seconds <= 0 or not cpu_list:
+        return
+    proc = subprocess.Popen(
+        [PYTHON, "-c", _SPIN_SCRIPT, f"{seconds:.6f}", ",".join(map(str, cpu_list))],
+        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True,
+    )
+    try:
+        proc.wait()
+    except BaseException:
+        try:
+            os.killpg(proc.pid, signal.SIGKILL)
+        except OSError:
+            pass
+        proc.wait()
+        raise
+
+
+_PREWARM_SCRIPT = r"""
+import json, os, sys
+paths = json.load(sys.stdin)
+CHUNK = 16 << 20
+total = 0
+count = 0
+for p in paths:
+    try:
+        with open(p, "rb") as f:
+            while chunk := f.read(CHUNK):
+                total += len(chunk)
+        count += 1
+    except OSError:
+        pass
+print(json.dumps({"files": count, "bytes": total}))
+"""
+
+
+def prewarm_tools(impls_used, numa_cmd=()):
+    """Read active tools' executables and shared libraries sequentially into the
+    OS page cache once before rep 0 (untimed, read-only, no fit executed).
+    Avoids NFS cold-cache page faults inside timed regions under
+    CUDA_MODULE_LOADING=LAZY or lazy JVM/R/Python loading."""
+    paths = [B.RUSAGE]
+    if any(i in ("tree", "tree_simple") for i in impls_used):
+        paths.append(B.TREE)
+    if any(i in ("tree_cuda", "tree_gpu_only") for i in impls_used):
+        paths.append(B.TREE_CUDA)
+    if "yadt" in impls_used and B.YADT.exists():
+        paths.append(B.YADT)
+        paths.extend(sorted(B.YADT.parent.glob("*.so*")))
+    if "j48" in impls_used:
+        for jar in (B.TOOLS / "weka.jar", B.TOOLS / "bounce.jar"):
+            if jar.exists():
+                paths.append(jar)
+        cls_dir = B.TOOLS / "classes"
+        if cls_dir.is_dir():
+            paths.extend(sorted(cls_dir.rglob("*.class")))
+    if "sklearn" in impls_used:
+        for sp in sorted((Path(PYTHON).parents[1] / "lib").glob("python*/site-packages")):
+            for pkg in ("sklearn", "numpy", "scipy"):
+                pkg_dir = sp / pkg
+                if pkg_dir.is_dir():
+                    paths.extend(sorted(p for p in pkg_dir.rglob("*.so*") if p.is_file()))
+    if "rpart" in impls_used:
+        rscript = shutil.which("Rscript")
+        if rscript:
+            r_lib = Path(rscript).resolve().parents[1] / "lib" / "R" / "library" / "rpart"
+            if r_lib.is_dir():
+                paths.extend(sorted(p for p in r_lib.rglob("*.so*") if p.is_file()))
+    if any(i in ("cuml", "xgboost", "xgb_cpu") for i in impls_used):
+        if any(i in ("cuml", "xgboost") for i in impls_used):
+            uploader = B.TOOLS / "libuploader.so"
+            if uploader.exists():
+                paths.append(uploader)
+        sp_dirs = sorted((GPU_PYTHON.parents[1] / "lib").glob("python*/site-packages"))
+        pkgs = []
+        if "cuml" in impls_used:
+            pkgs += ["libcuml", "libraft", "libnvforest", "librmm", "libcudf", "libcuvs",
+                     "cuml", "cupy", "nvidia"]
+        if "xgboost" in impls_used:
+            pkgs += ["xgboost", "cupy", "nvidia"]
+        elif "xgb_cpu" in impls_used:
+            pkgs += ["xgboost"]
+        for sp in sp_dirs:
+            for pkg in dict.fromkeys(pkgs):
+                pkg_dir = sp / pkg
+                if pkg_dir.is_dir():
+                    paths.extend(sorted(p for p in pkg_dir.rglob("*.so*") if p.is_file()))
+    # Deduplicate by resolved path so symlinks (e.g. libnccl.so -> libnccl.so.2) are read once.
+    seen_real = set()
+    unique = []
+    est_bytes = 0
+    for p in paths:
+        try:
+            real = Path(p).resolve()
+            if real in seen_real or not real.is_file():
+                continue
+            seen_real.add(real)
+            est_bytes += real.stat().st_size
+            unique.append(str(real))
+        except OSError:
+            pass
+    if not unique:
+        return {"files": 0, "bytes": 0, "seconds": 0.0}
+    # Safety guard for small hosts: skip prewarm if tool libs exceed 15% of free RAM.
+    numa_free = numa_mem_free_kb()
+    free_ram = sum(numa_free.values()) * 1024 if numa_free else 0
+    if free_ram > 0 and est_bytes > 0.15 * free_ram:
+        return {"files": 0, "bytes": 0, "seconds": 0.0,
+                "skipped": f"{est_bytes / 2**30:.2f} GiB exceeds 15% of free RAM"}
+    start = time.perf_counter()
+    proc = subprocess.run(
+        list(numa_cmd) + [PYTHON, "-c", _PREWARM_SCRIPT],
+        input=json.dumps(unique), text=True, capture_output=True, check=False,
+    )
+    elapsed = round(time.perf_counter() - start, 3)
+    try:
+        info = json.loads(proc.stdout.strip().splitlines()[-1])
+    except (ValueError, IndexError):
+        info = {"files": 0, "bytes": 0}
+    info["seconds"] = elapsed
+    return info
+
+
 def measure(command, env, timeout, pin=(), gpu=False):
     """Run `command` to completion and measure it from the outside.
 
@@ -339,6 +526,11 @@ def build_command(case, kind, args, scratch, rep=0):
                     key = (dataset, part, digest)
                     if key not in ACCURACY:
                         X, y = B.load(dataset, part)
+                        if args.drop_cache:
+                            for ext in (".f32", ".y.i32"):
+                                fp = Path(f"{B.stem(dataset, part)}{ext}")
+                                if fp.is_symlink():
+                                    drop_file_cache(fp.resolve())
                         ACCURACY[key] = float(np.mean(B.predict_tree(
                             B.parse_tree_dump(dump, *B.csv_names(m)), X) == y))
                         del X, y  # never held while the next process runs
@@ -482,7 +674,7 @@ def file_sha256(path):
         return None
 
 
-def machine_info(args):
+def machine_info(args, shm_info=None, prewarm_info=None):
     cpus = sorted(Path("/sys/devices/system/cpu").glob("cpu[0-9]*"),
                   key=lambda p: int(p.name[3:]))
     governors = {read_text(c / "cpufreq/scaling_governor") for c in cpus} - {None}
@@ -541,11 +733,15 @@ def machine_info(args):
         # (e.g. by /dev/shm or page cache) sends a pinned run's pages to the other.
         "numa_mem_free_kb": numa_mem_free_kb(),
         "gpu_index": gpu_index(),
+        **({"shm": {k: v for k, v in shm_info.items() if k != "numa_cmd"}} if shm_info is not None else {}),
+        **({"prewarm_tools": prewarm_info} if prewarm_info is not None else {}),
         "settings": {"alpha": args.alpha,
                      "long_runs": args.long_runs, "long_seconds": args.long_seconds,
                      "java_heap": args.java_heap, "cpus": args.cpus, "membind": args.membind,
                      "drop_cache": args.drop_cache, "reps": args.reps,
-                     "timeout": args.timeout, "cooldown": args.cooldown},
+                     "timeout": args.timeout, "cooldown": args.cooldown,
+                     "spin": args.spin, "per_run_spin": args.per_run_spin,
+                     "shm": args.shm, "prewarm_tools": args.prewarm_tools},
     }
 
 
@@ -563,12 +759,7 @@ def parse_cpus(text):
 
 
 def numa_mem_free_kb():
-    free = {}
-    for node in sorted(Path("/sys/devices/system/node").glob("node[0-9]*")):
-        match = re.search(r"MemFree:\s+(\d+)", read_text(node / "meminfo") or "")
-        if match:
-            free[node.name] = int(match.group(1))
-    return free
+    return B.numa_mem_free_kb()
 
 
 VMSTAT = ("pgscan_kswapd", "pgscan_direct", "pgsteal_kswapd", "pgsteal_direct", "allocstall_normal",
@@ -620,21 +811,27 @@ def vmstat():
     return {k: int(counters[k]) for k in VMSTAT if k in counters}
 
 
+def drop_file_cache(path):
+    """Drop one regular file from the OS page cache via posix_fadvise(DONTNEED)."""
+    try:
+        path = Path(path)
+        if path.is_file():
+            fd = os.open(path, os.O_RDONLY)
+            try:
+                os.posix_fadvise(fd, 0, 0, os.POSIX_FADV_DONTNEED)
+            finally:
+                os.close(fd)
+    except OSError:
+        pass
+
+
 def drop_page_cache(root):
     """Drop root's files (the datasets) from the page cache: posix_fadvise
     DONTNEED, which needs no privileges. Cached CSVs of earlier runs pile up
     on one NUMA node (236 GiB of epyc1's node 1 on 2026-10-20) and send a
     whole-node run's pages to the other socket."""
     for path in Path(root).resolve().rglob("*"):
-        try:
-            if path.is_file():
-                fd = os.open(path, os.O_RDONLY)
-                try:
-                    os.posix_fadvise(fd, 0, 0, os.POSIX_FADV_DONTNEED)
-                finally:
-                    os.close(fd)
-        except OSError:
-            pass
+        drop_file_cache(path)
 
 
 def plan_cases(args):
@@ -697,6 +894,17 @@ def main():
                         help="seconds of every CPU busy (untimed) right before the first run, "
                              "after the dataset check: a node idle for a while runs its first "
                              "seconds slow (powersave governor)")
+    parser.add_argument("--per-run-spin", type=float, default=2.0,
+                        help="seconds of busy CPU load on the run's CPUs right before each "
+                             "measured process (untimed; wakes powersave/schedutil clocks; "
+                             "default 2.0, 0 to disable)")
+    parser.add_argument("--shm", action=argparse.BooleanOptionalAction, default=True,
+                        help="stage active datasets into /dev/shm when they fit safely in RAM "
+                             "(default: on; --no-shm disables)")
+    parser.add_argument("--prewarm-tools", action=argparse.BooleanOptionalAction, default=True,
+                        help="read active tool binaries and shared libraries into the OS page "
+                             "cache once before rep 0 (untimed; avoids NFS cold-cache faults on "
+                             "rep 0; default: on; --no-prewarm-tools disables)")
     parser.add_argument("--timeout", type=float, default=1800, help="seconds per process")
     parser.add_argument("--cooldown", type=float, default=0, help="seconds of rest between processes")
     parser.add_argument("--java-heap", default=None, help="JVM -Xmx (default: half of RAM)")
@@ -748,7 +956,12 @@ def main():
     args.out_dir = out_dir
     if args.profile:
         (out_dir / "profiles").mkdir(exist_ok=True)
-    json.dump(machine_info(args), open(out_dir / "machine.json", "w"), indent=1)
+
+    def stop(signum, frame):  # `kill` stops the run like Ctrl+C: measure() kills the tool
+        raise KeyboardInterrupt
+    signal.signal(signal.SIGTERM, stop)
+
+    nfs_data = B.DATA
     datasets = sorted({case[0] for case in cases} | {B.BASELINE})
     print("checking the data (SHA-256 of every file, every CSV row against the binary files):")
     data_files = {}
@@ -765,153 +978,196 @@ def main():
     json.dump({"cases": cases, "protocols": B.PROTOCOLS, "impls": B.IMPLS,
                "datasets": {d: B.meta(d) for d in datasets}, "data_files": data_files},
               open(out_dir / "plan.json", "w"), indent=1)
-    results = open(out_dir / "results.jsonl", "a")
 
-    failed = set()  # cases that timed out or failed: their other runs are skipped
-    env = base_env()
+    shm_dir = None
+    shm_info = {"staged": False, "reason": "disabled (--no-shm)"}
+    prewarm_info = None
+    results = None
     scratch = Path(tempfile.mkdtemp(prefix="bench-"))
-    total = (len(cases) + len(impls_used)) * args.reps
-    progress = {"done": 0, "started": time.perf_counter()}
-    walls = defaultdict(list)  # case -> whole-process seconds, for the time left
-    # case -> its first run's training time (whole process if it failed): the
-    # --long-seconds rule (3 runs where one run trains for over an hour)
-    first_train = {}
-
-    def clock(seconds):
-        seconds = int(seconds)
-        return f"{seconds // 3600}h{seconds % 3600 // 60:02d}m" if seconds >= 3600 \
-            else f"{seconds // 60}m{seconds % 60:02d}s"
-
-    def describe(case):
-        dataset, protocol, impl, threads = case
-        algorithm = "CART" if protocol.startswith("cart") else "C4.5"
-        return (f"{algorithm} {B.IMPLS[impl]['label']}, {threads} thread"
-                f"{'s' if threads > 1 else ''}, {dataset}")
-
-    def time_left(pending):
-        """Seconds still to go, from the measured runs of the same cases (None
-        while some pending case has not run yet)."""
-        if any(not walls[case] for case in pending):
-            return None
-        return sum(statistics.median(walls[case]) for case in pending)
-
-    def execute(case, kind, rep, pending):
-        if case in failed:
-            progress["done"] += 1
-            print(f"[{progress['done']}/{total}] skipped (failed before): {describe(case)}")
-            return
-        dataset, protocol, impl, threads = case
-        progress["done"] += 1
-        print(f"[{progress['done']}/{total}] {datetime.datetime.now():%H:%M:%S} "
-              f"{'run ' + str(rep + 1) + '/' + str(args.reps) if kind == 'run' else 'footprint'}"
-              f": {describe(case)} ...", flush=True)
-        argv, extra_env, parse = build_command(case, kind, args, scratch, rep)
-        if args.drop_cache:
-            drop_page_cache(B.DATA)
-        pin = ["taskset", "-c", ",".join(map(str, args.cpu_list[:threads]))] if args.cpu_list else []
-        if args.membind is not None:
-            pin = ["numactl", f"--membind={args.membind}"] + pin
-        mem_free = numa_mem_free_kb()
-        before = vmstat()
-        run_cpus = args.cpu_list[:threads] if args.cpu_list else range(os.cpu_count() or 1)
-        throttle_before = throttle_count(run_cpus)
-        load = (read_text("/proc/loadavg") or "").split()[:3]
-        sampler = ClockSampler(run_cpus)
-        run = measure(argv, {**env, **extra_env}, args.timeout, pin, gpu=impl in GPU_IMPLS)
-        cpu_clock = sampler.result()
-        after = vmstat()
-        throttle_after = throttle_count(run_cpus)
-        row = {"run_id": run_id, "dataset": dataset, "protocol": protocol, "impl": impl,
-               "threads": threads, "kind": kind, "rep": rep,
-               "time": datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
-               # where and what ran: the commit, the node, the CPUs, the GPU
-               "commit": COMMIT, "host": socket.gethostname(),
-               "cpus": ",".join(map(str, args.cpu_list[:threads])) if args.cpu_list else None,
-               "membind": args.membind,
-               **({"gpu": gpu_name(), "gpu_index": gpu_index()} if impl in GPU_IMPLS else {}),
-               **{k: run[k] for k in ("wall_seconds", "peak_rss_bytes", "user_seconds",
-                                      "system_seconds", "gpu_peak_bytes") if k in run}}
-        if run["timed_out"]:
-            row["status"] = "timeout"
-        elif run["returncode"] != 0:
-            row["status"] = "error"
-            row["error"] = (run["stderr"] or run["stdout"]).strip()[-2000:]
-        else:
-            try:
-                # the harness's own fields win (gpubench.py also reports cpus, time, gpu_index)
-                row = {**parse(run["stdout"]), **row}
-                row["status"] = "ok"
-            except Exception as error:  # noqa: BLE001 - keep the run, record why
-                row["status"] = "error"
-                row["error"] = f"parse: {error!r}: {run['stdout'][-1000:]}"
-            m = B.meta(dataset)
-            loaded = (row.get("n_train_loaded"), row.get("n_features_loaded"))
-            if row["status"] == "ok" and loaded != (m["n_train"], len(m["features"])):
-                row["status"] = "error"
-                row["error"] = (f"loaded {loaded[0]} rows x {loaded[1]} features, the dataset "
-                                f"has {m['n_train']} x {len(m['features'])}")
-        if row["status"] == "ok" and "peak_rss_train_bytes" not in row:
-            # YaDT: the process only trains; gpubench.py (cuML, XGBoost) reports its own
-            row["peak_rss_train_bytes"] = row["peak_rss_bytes"]
-        if row["status"] != "ok" and kind != "baseline":
-            failed.add(case)
-        if args.profile and kind == "run" and impl in TREE_IMPLS:
-            row["profile"] = profile_name(case, rep)
-        row["command"] = shlex.join(pin + argv)
-        row.update({f"mem_free_{node}_kb": kb for node, kb in mem_free.items()})
-        # page reclaim and remote allocations during the run (SOREL C4.5 on epyc, 2026-10-28:
-        # presort 11 s in one run, 34 s in the next two)
-        row.update({f"vmstat_{k}": after[k] - before[k] for k in before if k in after})
-        # why a run was slow: the CPU clock over the run, thermal throttling events,
-        # the load just before it (with mem_free_* and vmstat_* above)
-        row.update(cpu_clock)
-        if throttle_before is not None and throttle_after is not None:
-            row["throttle_events"] = throttle_after - throttle_before
-        if load:
-            row["loadavg_before"] = " ".join(load)
-        results.write(json.dumps(row) + "\n")
-        results.flush()
-        walls[case].append(run["wall_seconds"])
-        first_train.setdefault(case, row.get("train_seconds") or run["wall_seconds"])
-        elapsed = time.perf_counter() - progress["started"]
-        left = time_left(pending)
-        eta = f", about {clock(left)} left" if left is not None else ""
-        if row["status"] == "ok":
-            accuracy = (f", test acc {100 * row['test_accuracy']:.2f}%"
-                        if row.get("test_accuracy") is not None else
-                        f", train acc {100 * row['train_accuracy']:.2f}%"
-                        if row.get("train_accuracy") is not None else "")
-            gpu = (f", GPU {row['gpu_peak_bytes'] / 2**20:,.0f} MiB"
-                   if row.get("gpu_peak_bytes") is not None else "")
-            peak = (f", peak {row['peak_rss_train_bytes'] / 2**20:,.0f} MiB"
-                    if row.get("peak_rss_train_bytes") else "")
-            shape = (f", {row['nodes']:,} nodes, depth {row['depth']}"
-                     if row.get("nodes") is not None else "")
-            print(f"    ok: train {row['train_seconds']:.4g} s{peak}{gpu}{shape}{accuracy} | process "
-                  f"{clock(run['wall_seconds'])}, elapsed {clock(elapsed)}{eta}", flush=True)
-        else:
-            reason = row.get("error", "").strip().splitlines()
-            print(f"    {row['status'].upper()}: {reason[0][:300] if reason else ''}\n"
-                  f"    (the other runs of this case are skipped; details in results.jsonl) "
-                  f"| elapsed {clock(elapsed)}", flush=True)
-        if args.cooldown:
-            time.sleep(args.cooldown)
-
-    def stop(signum, frame):  # `kill` stops the run like Ctrl+C: measure() kills the tool
-        raise KeyboardInterrupt
-    signal.signal(signal.SIGTERM, stop)
-
-    if args.spin > 0:  # untimed: wake every CPU after the single-threaded dataset check
-        spinners = [subprocess.Popen(["timeout", str(args.spin), "sh", "-c", "while :; do :; done"])
-                    for _ in range(os.cpu_count() or 1)]
-        for p in spinners:
-            p.wait()
-        print(f"every CPU busy for {args.spin:g} s before the first run (untimed)")
-    rng = random.Random(args.seed)
-    print(f"{len(cases)} cases x {args.reps} run(s), then {len(impls_used)} footprint "
-          f"run(s) x {args.reps}: {total} processes. Time left is shown once every case "
-          "has run once.")
     try:
+        if args.drop_cache:
+            drop_page_cache(nfs_data)
+        gpu_numa = gpu_numa_node() if any(i in GPU_IMPLS for i in impls_used) else None
+        if args.shm:
+            need_test_eval = (any(i not in TREE_IMPLS for i in impls_used)
+                              or args.test_accuracy or not args.train_accuracy_only)
+            shm_info = B.stage_to_shm(
+                datasets, impls_used, need_test_eval,
+                gpu_numa_node=gpu_numa, membind=args.membind,
+            )
+            if shm_info.get("staged"):
+                shm_dir = Path(shm_info["dir"])
+                B.DATA = shm_dir
+                n_sym = shm_info.get("symlinks", 0)
+                sym_part = f", {n_sym} symlink(s)" if n_sym else ""
+                print(f"staged {shm_info['files']} file(s) ({shm_info['bytes'] / 2**30:.2f} GiB"
+                      f"{sym_part}) in {shm_dir} ({shm_info['numa_policy']}, "
+                      f"{shm_info['stage_seconds']:.2f} s)", flush=True)
+            else:
+                print(f"skipping /dev/shm staging (using NFS): {shm_info.get('reason')}", flush=True)
+        if args.prewarm_tools:
+            numa_cmd = shm_info.get("numa_cmd")
+            if numa_cmd is None:
+                numa_cmd, _, _ = B.staging_numa_policy(
+                    gpu_numa_node=gpu_numa, membind=args.membind,
+                )
+            prewarm_info = prewarm_tools(impls_used, numa_cmd=numa_cmd)
+            if prewarm_info.get("files"):
+                print(f"prewarmed {prewarm_info['files']} tool/library file(s) "
+                      f"({prewarm_info['bytes'] / 2**30:.2f} GiB in {prewarm_info['seconds']:.2f} s)",
+                      flush=True)
+            elif prewarm_info.get("skipped"):
+                print(f"skipping tool prewarm: {prewarm_info['skipped']}", flush=True)
+        symlink_targets = shm_info.get("symlink_targets") or []
+        json.dump(machine_info(args, shm_info=shm_info, prewarm_info=prewarm_info),
+                  open(out_dir / "machine.json", "w"), indent=1)
+        results = open(out_dir / "results.jsonl", "a")
+
+        failed = set()  # cases that timed out or failed: their other runs are skipped
+        env = base_env()
+        staged = bool(shm_info.get("staged"))
+        total = (len(cases) + len(impls_used)) * args.reps
+        progress = {"done": 0, "started": time.perf_counter()}
+        walls = defaultdict(list)  # case -> whole-process seconds, for the time left
+        # case -> its first run's training time (whole process if it failed): the
+        # --long-seconds rule (3 runs where one run trains for over an hour)
+        first_train = {}
+
+        def clock(seconds):
+            seconds = int(seconds)
+            return f"{seconds // 3600}h{seconds % 3600 // 60:02d}m" if seconds >= 3600 \
+                else f"{seconds // 60}m{seconds % 60:02d}s"
+
+        def describe(case):
+            dataset, protocol, impl, threads = case
+            algorithm = "CART" if protocol.startswith("cart") else "C4.5"
+            return (f"{algorithm} {B.IMPLS[impl]['label']}, {threads} thread"
+                    f"{'s' if threads > 1 else ''}, {dataset}")
+
+        def time_left(pending):
+            """Seconds still to go, from the measured runs of the same cases (None
+            while some pending case has not run yet)."""
+            if any(not walls[case] for case in pending):
+                return None
+            return sum(statistics.median(walls[case]) for case in pending)
+
+        def execute(case, kind, rep, pending):
+            if case in failed:
+                progress["done"] += 1
+                print(f"[{progress['done']}/{total}] skipped (failed before): {describe(case)}")
+                return
+            dataset, protocol, impl, threads = case
+            progress["done"] += 1
+            print(f"[{progress['done']}/{total}] {datetime.datetime.now():%H:%M:%S} "
+                  f"{'run ' + str(rep + 1) + '/' + str(args.reps) if kind == 'run' else 'footprint'}"
+                  f": {describe(case)} ...", flush=True)
+            argv, extra_env, parse = build_command(case, kind, args, scratch, rep)
+            if args.drop_cache and not staged:
+                drop_page_cache(nfs_data)
+            pin = ["taskset", "-c", ",".join(map(str, args.cpu_list[:threads]))] if args.cpu_list else []
+            if args.membind is not None:
+                pin = ["numactl", f"--membind={args.membind}"] + pin
+            run_cpus = list(args.cpu_list[:threads]) if args.cpu_list else list(range(os.cpu_count() or 1))
+            load = (read_text("/proc/loadavg") or "").split()[:3]
+            if args.per_run_spin > 0 and kind == "run":
+                spin_cpus(run_cpus, args.per_run_spin)
+            mem_free = numa_mem_free_kb()
+            before = vmstat()
+            throttle_before = throttle_count(run_cpus)
+            sampler = ClockSampler(run_cpus)
+            run = measure(argv, {**env, **extra_env}, args.timeout, pin, gpu=impl in GPU_IMPLS)
+            cpu_clock = sampler.result()
+            after = vmstat()
+            throttle_after = throttle_count(run_cpus)
+            if args.drop_cache and staged and symlink_targets:
+                for target in symlink_targets:
+                    drop_file_cache(target)
+            row = {"run_id": run_id, "dataset": dataset, "protocol": protocol, "impl": impl,
+                   "threads": threads, "kind": kind, "rep": rep,
+                   "time": datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
+                   # where and what ran: the commit, the node, the CPUs, the GPU
+                   "commit": COMMIT, "host": socket.gethostname(),
+                   "cpus": ",".join(map(str, args.cpu_list[:threads])) if args.cpu_list else None,
+                   "membind": args.membind,
+                   "data_source": "shm" if staged else "nfs",
+                   "per_run_spin": args.per_run_spin if kind == "run" else 0.0,
+                   **({"gpu": gpu_name(), "gpu_index": gpu_index()} if impl in GPU_IMPLS else {}),
+                   **{k: run[k] for k in ("wall_seconds", "peak_rss_bytes", "user_seconds",
+                                          "system_seconds", "gpu_peak_bytes") if k in run}}
+            if run["timed_out"]:
+                row["status"] = "timeout"
+            elif run["returncode"] != 0:
+                row["status"] = "error"
+                row["error"] = (run["stderr"] or run["stdout"]).strip()[-2000:]
+            else:
+                try:
+                    # the harness's own fields win (gpubench.py also reports cpus, time, gpu_index)
+                    row = {**parse(run["stdout"]), **row}
+                    row["status"] = "ok"
+                except Exception as error:  # noqa: BLE001 - keep the run, record why
+                    row["status"] = "error"
+                    row["error"] = f"parse: {error!r}: {run['stdout'][-1000:]}"
+                m = B.meta(dataset)
+                loaded = (row.get("n_train_loaded"), row.get("n_features_loaded"))
+                if row["status"] == "ok" and loaded != (m["n_train"], len(m["features"])):
+                    row["status"] = "error"
+                    row["error"] = (f"loaded {loaded[0]} rows x {loaded[1]} features, the dataset "
+                                    f"has {m['n_train']} x {len(m['features'])}")
+            if row["status"] == "ok" and "peak_rss_train_bytes" not in row:
+                # YaDT: the process only trains; gpubench.py (cuML, XGBoost) reports its own
+                row["peak_rss_train_bytes"] = row["peak_rss_bytes"]
+            if row["status"] != "ok" and kind != "baseline":
+                failed.add(case)
+            if args.profile and kind == "run" and impl in TREE_IMPLS:
+                row["profile"] = profile_name(case, rep)
+            row["command"] = shlex.join(pin + argv)
+            row.update({f"mem_free_{node}_kb": kb for node, kb in mem_free.items()})
+            # page reclaim and remote allocations during the run (SOREL C4.5 on epyc, 2026-10-28:
+            # presort 11 s in one run, 34 s in the next two)
+            row.update({f"vmstat_{k}": after[k] - before[k] for k in before if k in after})
+            # why a run was slow: the CPU clock over the run, thermal throttling events,
+            # the load just before it (with mem_free_* and vmstat_* above)
+            row.update(cpu_clock)
+            if throttle_before is not None and throttle_after is not None:
+                row["throttle_events"] = throttle_after - throttle_before
+            if load:
+                row["loadavg_before"] = " ".join(load)
+            results.write(json.dumps(row) + "\n")
+            results.flush()
+            walls[case].append(run["wall_seconds"])
+            first_train.setdefault(case, row.get("train_seconds") or run["wall_seconds"])
+            elapsed = time.perf_counter() - progress["started"]
+            left = time_left(pending)
+            eta = f", about {clock(left)} left" if left is not None else ""
+            if row["status"] == "ok":
+                accuracy = (f", test acc {100 * row['test_accuracy']:.2f}%"
+                            if row.get("test_accuracy") is not None else
+                            f", train acc {100 * row['train_accuracy']:.2f}%"
+                            if row.get("train_accuracy") is not None else "")
+                gpu = (f", GPU {row['gpu_peak_bytes'] / 2**20:,.0f} MiB"
+                       if row.get("gpu_peak_bytes") is not None else "")
+                peak = (f", peak {row['peak_rss_train_bytes'] / 2**20:,.0f} MiB"
+                        if row.get("peak_rss_train_bytes") else "")
+                shape = (f", {row['nodes']:,} nodes, depth {row['depth']}"
+                         if row.get("nodes") is not None else "")
+                print(f"    ok: train {row['train_seconds']:.4g} s{peak}{gpu}{shape}{accuracy} | process "
+                      f"{clock(run['wall_seconds'])}, elapsed {clock(elapsed)}{eta}", flush=True)
+            else:
+                reason = row.get("error", "").strip().splitlines()
+                print(f"    {row['status'].upper()}: {reason[0][:300] if reason else ''}\n"
+                      f"    (the other runs of this case are skipped; details in results.jsonl) "
+                      f"| elapsed {clock(elapsed)}", flush=True)
+            if args.cooldown:
+                time.sleep(args.cooldown)
+
+        if args.spin > 0:  # untimed: wake every CPU after the single-threaded dataset check
+            all_cpus = args.cpu_list if args.cpu_list else list(range(os.cpu_count() or 1))
+            spin_cpus(all_cpus, args.spin)
+            print(f"every CPU busy for {args.spin:g} s before the first run (untimed)")
+        rng = random.Random(args.seed)
+        print(f"{len(cases)} cases x {args.reps} run(s), then {len(impls_used)} footprint "
+              f"run(s) x {args.reps}: {total} processes. Time left is shown once every case "
+              "has run once.")
         schedule = []
         for rep in range(args.reps):
             order = list(cases)
@@ -934,9 +1190,14 @@ def main():
             for impl in [i for i in impls_used if i in BASELINE_PROTOCOL]:
                 execute((B.BASELINE, BASELINE_PROTOCOL[impl], impl, 1), "baseline", rep, [])
     finally:
+        if results is not None:
+            results.close()
+        B.DATA = nfs_data
+        if shm_dir is not None:
+            shutil.rmtree(shm_dir, ignore_errors=True)
         shutil.rmtree(scratch, ignore_errors=True)
         if args.drop_cache:  # leave the node's memory as we found it
-            drop_page_cache(B.DATA)
+            drop_page_cache(nfs_data)
     print(f"results: {out_dir / 'results.jsonl'}")
 
 

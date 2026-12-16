@@ -24,6 +24,8 @@
 set -uo pipefail
 NODE="$1"
 cd "$SLURM_SUBMIT_DIR"
+trap 'if [[ "${SLURM_JOB_ID:-}" =~ ^[0-9]+(_[0-9]+)?$ ]]; then rm -rf -- /dev/shm/dt-"$SLURM_JOB_ID"-*; fi' EXIT
+trap 'exit 143' TERM INT
 DIR="${DIR:-hybrid-vs-gpu-only}"
 DATASETS="${DATASETS:-higgs mnist8m sorel_4m}"
 RUNS="${RUNS:-3}"

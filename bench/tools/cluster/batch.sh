@@ -12,6 +12,9 @@
 #            <timeout> [VAR=value,VAR=value]  (the limit is the submitter's)
 set -uo pipefail
 cd "$SLURM_SUBMIT_DIR"
+# Safety net: remove any /dev/shm staging dirs of this job even if a sub-job is killed.
+trap 'if [[ "${SLURM_JOB_ID:-}" =~ ^[0-9]+(_[0-9]+)?$ ]]; then rm -rf -- /dev/shm/dt-"$SLURM_JOB_ID"-*; fi' EXIT
+trap 'exit 143' TERM INT
 # A node that was idle runs its first seconds of work slow (dell3, powersave
 # governor, 2026-11-15: the first 1-3 processes of a job 10-30% slower, with
 # as much more CPU time): keep every CPU busy for 30 s before the first run.
