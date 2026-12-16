@@ -3,7 +3,7 @@
 
 \subsection{Datasets}
 
-Table~\ref{tab:datasets} summarizes the five real-world datasets used in our experiments. These datasets come from particle physics (SUSY and HIGGS~\cite{baldi2014higgs}), protein structure (ECBDL'14~\cite{triguero2015ecbdl}), handwritten digits (MNIST8M~\cite{loosli2007mnist8m}), and malware detection (SOREL-20M~\cite{harang2020sorel}). MNIST8M uses $28 \times 28$ raw grayscale pixel intensities, and the 92 nominal attributes of ECBDL'14 are integer-encoded in sorted order. All attributes are stored as 32-bit floats. Each dataset uses its standard test split (the last 500,000 samples for SUSY and HIGGS). Full ECBDL'14 and SOREL-20M do not fit in GPU memory, so we subsample them to their first 15 million and 4 million samples, respectively.
+Table~\ref{tab:datasets} summarizes the five real-world datasets used in our experiments. These datasets come from particle physics (SUSY and HIGGS~\cite{baldi2014higgs}), protein structure (ECBDL'14~\cite{triguero2015ecbdl}), handwritten digits (MNIST8M~\cite{loosli2007mnist8m}), and malware detection (SOREL-20M~\cite{harang2020sorel}). MNIST8M uses $28 \times 28$ raw grayscale pixel intensities, and the 92 nominal attributes of ECBDL'14 are integer-encoded in sorted order. Each dataset uses its standard test split (the last 500,000 samples for SUSY and HIGGS). Full ECBDL'14 and SOREL-20M do not fit in GPU memory, so we subsample them to their first 15 million and 4 million samples, respectively.
 
 \begin{table}
 \caption{Datasets. Size reports the training set stored as 32-bit floats (1\,GiB $= 2^{30}$ bytes).}
