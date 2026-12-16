@@ -103,9 +103,9 @@ Although both libraries target ensembles that share data preparation, their tree
 \subsection{CPU--GPU Cooperation on Deep Trees}
 \label{sec:deep}
 
-Figure~\ref{fig:depth} shows that \ImplHybrid{} matches \ImplGpu{} at depths 5 and 10. It overtakes \ImplGpu{} from depth 15 onward as small nodes move to the CPU. Without a maximum depth, it is faster in every configuration on both GPUs, by up to 2.3$\times$. The gain is limited by the host CPU: on HIGGS, \ImplHybrid{} gains more with \texttt{ampere}'s 48 cores than with \texttt{hopper}'s 32.
+Figure~\ref{fig:depth} shows that \ImplHybrid{} matches \ImplGpu{} at depths 5 and 10. It overtakes \ImplGpu{} from depth 15 onward as small nodes move to the CPU. Without a maximum depth, it is faster in every configuration on both GPUs, by up to 2.3$\times$. The gain is limited by the host CPU: on HIGGS, \ImplHybrid{} gains more with \texttt{ampere}'s 48 cores than with \texttt{hopper}'s 32. On \texttt{hopper}, CART also gains less than C4.5 on HIGGS because CART builds 2.2--3.6$\times$ more nodes from depth 15 onward. That heavier workload keeps the H100 busy in \ImplGpu{} while saturating \texttt{hopper}'s 32 cores in \ImplHybrid{}; \texttt{ampere}'s 48 cores absorb it.
 
-On HIGGS at depth 10, shared staging buffers keep the fixed setup cost equal, so \ImplHybrid{} matches \ImplGpu{} (Fig.~\ref{fig:hybrid-breakdown}a). At depth 30, CPU threads build small subtrees while the GPU continues, making \ImplHybrid{} 1.35$\times$ faster in Fig.~\ref{fig:hybrid-breakdown}b. On MNIST8M without a maximum depth (CART, H100), both devices work concurrently for 62\,\% of training time. The gain also depends on tree shape: balanced trees such as HIGGS yield many small subtrees, whereas narrow trees such as SOREL 4M keep most samples in a few large branches on the GPU.
+On HIGGS at depth 10, shared staging buffers keep the fixed setup cost equal, so \ImplHybrid{} matches \ImplGpu{} (Fig.~\ref{fig:hybrid-breakdown}a). At depth 30, CPU threads build small subtrees while the GPU continues, making \ImplHybrid{} 1.61$\times$ faster in Fig.~\ref{fig:hybrid-breakdown}b. On MNIST8M without a maximum depth (CART, H100), both devices work concurrently for 62\,\% of training time. The gain also depends on tree shape: balanced trees such as HIGGS yield many small subtrees, whereas narrow trees such as SOREL 4M keep most samples in a few large branches on the GPU.
 
 % bench/hybrid-vs-gpu-only/{cuda,gpuonly}-{hopper,ampere}-{higgs,mnist8m,sorel_4m} (10 runs a case);
 % paper/tools/charts.py depth_ratio
@@ -116,12 +116,12 @@ On HIGGS at depth 10, shared staging buffers keep the fixed setup cost equal, so
 \label{fig:depth}
 \end{figure}
 
-% bench/cluster-gpu-vs-others/one-tree/vs-hopper-{higgs,higgs-depth30}/results.jsonl
-% (job 11, 2026-12-15, ./tree 8e83e7b0, 10 runs a tool); paper/tools/charts.py gpulibs
+% bench/hybrid-vs-gpu-only/{gpuonly,cuda}-hopper-higgs/results.jsonl
+% (8e83e7b0, 2026-12-15, 10 runs a case, c45_depth{10,30}_unpruned); paper/tools/charts.py gpulibs
 \begin{figure}[tbp]
 \centering
 \includegraphics[width=\textwidth]{results-gpulibs.pdf}
-\caption{Runtime breakdown of one CART tree on HIGGS with \ImplGpu{} and \ImplHybrid{} (H100) at depths $\le 10$ and $\le 30$.}
+\caption{Runtime breakdown of one C4.5 tree on HIGGS with \ImplGpu{} and \ImplHybrid{} (H100) at depths $\le 10$ and $\le 30$.}
 \label{fig:hybrid-breakdown}
 \end{figure}
 
@@ -138,14 +138,14 @@ Figure~\ref{fig:scaling} shows that multicore scaling depends on the number of a
 \label{fig:scaling}
 \end{figure}
 
-Figure~\ref{fig:chess} breaks down training time on CHESS. Fixed setup dominates \ImplGpu{} at 10M samples, but \ImplGpu{} overtakes \ImplParallel{} by 100M. With no small nodes to move to the CPU, \ImplHybrid{} matches \ImplGpu{} at every size. From 1B to 2B samples, training time scales nearly linearly (2.1--2.2$\times$) for both \ImplParallel{} and \ImplGpu{}. At 2B samples, split search takes only a small share; memory traffic from presorting, partitioning, and host--device transfers dominates.
+Figure~\ref{fig:chess} breaks down training time on CHESS and two real-world datasets. On CHESS, fixed setup dominates \ImplGpu{} at 10M samples, but \ImplGpu{} overtakes \ImplParallel{} by 100M. With no small nodes to move to the CPU, \ImplHybrid{} matches \ImplGpu{} at every CHESS size (not shown). From 1B to 2B samples, training time scales nearly linearly (2.1--2.2$\times$) for both \ImplParallel{} and \ImplGpu{}. At 2B samples and on ECBDL'14 15M, split search takes only a small share; memory traffic from presorting, partitioning, and host--device transfers dominates. On the smaller HIGGS dataset, setup and other steps still account for 45\,\% of \ImplGpu{}'s time.
 
-% bench/cluster-profiling/{cpu-epyc,gpuonly-hopper,cuda-hopper}-chess_{10m,100m,1b,2b} (profiled runs, CART);
+% bench/cluster-profiling/{cpu-epyc,gpuonly-hopper}-{chess_{10m,100m,1b,2b},higgs,ecbdl_15m} (profiled runs, CART);
 % paper/tools/charts.py chess
 \begin{figure}[tbp]
 \centering
 \includegraphics[width=\textwidth]{results-chess.pdf}
-\caption{Runtime breakdown on CHESS (CART, profiled runs), with totals in seconds above the bars.}
+\caption{Runtime breakdown on CHESS, HIGGS, and ECBDL'14 15M (CART, depth $\le 10$, profiled runs), using \ImplParallel{} on \texttt{epyc} and \ImplGpu{} on the H100. Totals in seconds appear above the bars.}
 \label{fig:chess}
 \end{figure}
 
@@ -167,6 +167,6 @@ On MNIST8M without a maximum depth (Fig.~\ref{fig:energy}b), \ImplHybrid{} keeps
 \subsection{Limitations}
 \label{sec:limitations}
 
-Memory capacity and bandwidth are the main hardware limits. Our optimizations substantially increase peak memory because they require storing presorted attributes and spare partitioning buffers (Fig.~\ref{fig:libs}). Because our GPU-based implementations target a single device, the largest datasets do not fit in GPU memory. Once suboptimal thresholds are skipped, memory traffic and host--device transfers become the bottleneck. This caps single-tree GPU speedups over a 48-core CPU and hurts scaling on lower-bandwidth servers. Moreover, \ImplHybrid{} yields clear speedups over \ImplGpu{} mainly on deep trees, which are less common in practice.
+Memory capacity and bandwidth are the main hardware limits. Our optimizations substantially increase peak memory because they require storing presorted attributes and spare partitioning buffers (Fig.~\ref{fig:libs}). Because our GPU-based implementations target a single device, the largest datasets do not fit in GPU memory. Once suboptimal thresholds are skipped, memory traffic and host--device transfers become the bottleneck. This caps single-tree GPU speedups over a 48-core CPU and hurts scaling on lower-bandwidth servers. Moreover, \ImplHybrid{} yields clear speedups over \ImplGpu{} mainly on deep trees.
 
 Our design and experiments also have several limitations. Keeping presorted attributes for exact split search increases memory usage without a clear accuracy advantage over binning (Section~\ref{sec:accuracy}). Exactness therefore matters mainly when classical trees must be reproduced. We further restrict our implementations to single classification trees on numeric attributes without missing values. Our upper bounds for skipping blocks and tiles also apply only to two-class problems. Because MNIST8M is our only multiclass dataset, multiclass behavior is less thoroughly tested. Finally, we evaluate single trees rather than full ensembles, which reuse data preparation and subsample data or attributes per tree. In that setting, histogram-based libraries may benefit more than in single-tree training.

@@ -476,14 +476,14 @@ PHASE_C = {
 
 
 def gpulibs():
-    """One CART tree on the H100 with GPU-Only and Hybrid: two panels in a row (HIGGS d<=10,
-    HIGGS d<=30), each tool one horizontal bar of its phases; concurrent phases hatched. cuML and XGBoost are left out (their totals are in Fig. libs; their phases are in
-    bench/cluster-gpu-vs-others/chart.png)."""
+    """One C4.5 tree on the H100 with GPU-Only and Hybrid: two panels in a row (HIGGS d<=10,
+    HIGGS d<=30), each implementation one horizontal bar of its phases; concurrent phases hatched.
+    Reads bench/hybrid-vs-gpu-only/{gpuonly,cuda}-hopper-higgs/results.jsonl so totals match Fig. 4."""
     import gpu_steps_chart as G
+    from collections import defaultdict
     from matplotlib.patches import Patch
 
-    tool_order = [("tree_gpu_only", "GPU-Only"), ("tree_cuda", "Hybrid")]
-    order = {k: i for i, (k, _) in enumerate(tool_order)}
+    tool_order = [("gpuonly", "GPU-Only"), ("cuda", "Hybrid")]
     sec_color = {
         "set-up": PHASE_C["setup"],
         "upload": PHASE_C["transfer"],
@@ -492,14 +492,42 @@ def gpulibs():
         "CPU build": PHASE_C["cpu"],
     }
 
-    def load_panel(p):
-        tools = sorted((t for t in G.load("hopper", p) if t["impl"] in order),
-                       key=lambda t: order[t["impl"]])
-        assert [t["impl"] for t in tools] == [k for k, _ in tool_order], p
-        USED.extend(False for _ in tools)
+    def load_panel(proto):
+        tools = []
+        for mode, label in tool_order:
+            folder = RES / "hybrid-vs-gpu-only" / f"{mode}-hopper-higgs"
+            machine = json.load(open(folder / "machine.json"))
+            rows = [json.loads(line) for line in open(folder / "results.jsonl")]
+            mine = [r for r in rows if r.get("status") == "ok" and r.get("kind", "run") == "run"
+                    and r.get("protocol") == proto and r.get("timeline")]
+            assert mine, (mode, proto)
+            USED.append(B.rows_out_of_date(mine, machine))
+            spans, order = defaultdict(list), []
+            for r in mine:
+                timeline = defaultdict(list)
+                for s in r["timeline"]:
+                    name = G.BAR_OF.get(s["name"], "build")
+                    if name is None:
+                        continue
+                    timeline[name].append((s["start"], s["end"], s.get("busy", 0.0), s.get("tasks", 0)))
+                for name, pieces in timeline.items():
+                    if name not in spans:
+                        order.append(name)
+                    spans[name].append(pieces)
+            sections = []
+            for name in order:
+                runs = [G.joined(pieces) for pieces in spans[name]]
+                if len({len(r) for r in runs}) > 1:
+                    runs = [[(r[0][0], r[-1][1])] for r in runs]
+                segments = [(statistics.mean(r[i][0] for r in runs),
+                             statistics.mean(r[i][1] for r in runs)) for i in range(len(runs[0]))]
+                sections.append({"name": name, "segments": segments})
+            tools.append({"mode": mode, "label": label,
+                          "mean": statistics.mean(r["train_seconds"] for r in mine),
+                          "sections": sections})
         return tools
 
-    def fmt_total(t, ref):
+    def fmt_total(t):
         m = t["mean"]
         tt = f"{m:.2f}" if m < 10 else f"{m:.1f}"
         return rf"{tt}\,s"
@@ -538,20 +566,24 @@ def gpulibs():
             else:
                 name = next(iter(active))
                 ax.barh(yi, w, left=a, height=h, color=sec_color[name], lw=0, zorder=2)
+        # C4.5 runs a brief post-build threshold-adjustment pass included in train_seconds.
+        if tool["mean"] - max_x > 1e-3:
+            ax.barh(yi, tool["mean"] - max_x, left=max_x, height=h,
+                    color=PHASE_C["other"], lw=0, zorder=2)
+            max_x = tool["mean"]
         return max_x
 
     fig, axes = plt.subplots(1, 2, figsize=(FULL, 0.62), sharey=True,
                              gridspec_kw=dict(wspace=0.12))
-    for ax, p, title, xhi, ticks in [
-        (axes[0], "higgs", r"\textbf{(a) HIGGS}, depth $\le$ 10", 0.25, [0, 0.1, 0.2]),
-        (axes[1], "higgs-depth30", r"\textbf{(b) HIGGS}, depth $\le$ 30", 1.13, [0, 0.25, 0.5, 0.75, 1.0]),
+    for ax, proto, title, xhi, ticks in [
+        (axes[0], "c45_depth10_unpruned", r"\textbf{(a) HIGGS}, depth $\le$ 10", 0.27, [0, 0.1, 0.2]),
+        (axes[1], "c45_depth30_unpruned", r"\textbf{(b) HIGGS}, depth $\le$ 30", 1.05, [0, 0.25, 0.5, 0.75, 1.0]),
     ]:
-        tools = load_panel(p)
-        ref = tools[0]["mean"]
+        tools = load_panel(proto)
         ax.set_xlim(0, xhi)
         for yi, t in enumerate(tools):
             end_x = draw_bar(ax, yi, t)
-            ax.text(end_x + 0.018 * xhi, yi, fmt_total(t, ref), va="center", ha="left",
+            ax.text(end_x + 0.018 * xhi, yi, fmt_total(t), va="center", ha="left",
                     fontsize=FS_ANN, color=INK)
             if yi > 0:
                 ax.axhline(yi - 0.5, color=GRID, lw=0.4, zorder=0)
@@ -565,14 +597,14 @@ def gpulibs():
     fig.supxlabel("seconds", fontsize=FS_TEXT, y=-0.3)
 
     h = [
-        Patch(fc=PHASE_C["setup"], lw=0, label="setup"),
+        Patch(fc=PHASE_C["setup"], lw=0, label="setup / other"),
         Patch(fc=PHASE_C["transfer"], lw=0, label="upload"),
         Patch(fc=PHASE_C["presort"], lw=0, label="presort"),
         Patch(fc=PHASE_C["gpu"], lw=0, label="build (GPU)"),
         Patch(fc=PHASE_C["cpu"], lw=0, label="subtrees (CPU)"),
         Patch(fc="white", ec=MUTED, hatch="////", hatch_linewidth=HW, lw=0.4, label="concurrent"),
     ]
-    legend_below(fig, h, handlelength=1.1, gap=0.03, ncol=6)
+    legend_below(fig, h, handlelength=1.1, gap=0.03, ncol=6, columnspacing=0.9)
     save(fig, "results-gpulibs", final=True)
 
 
@@ -773,48 +805,76 @@ def depth_ratio():
 
 
 def chess():
-    """Chess 10^7 to 2*10^9 samples, CART, depth <= 10: three panels (Parallel CPU on epyc,
-    GPU-Only on the H100, Hybrid on the H100), a 100 % bar per sample count split by step,
-    the total time above. Source cluster-profiling."""
+    """Runtime breakdown (CART, depth <= 10, profiled runs): two panels for CHESS 10M--2B
+    (Parallel CPU on epyc, GPU-Only on the H100) and a third panel for real-world datasets
+    (HIGGS and ECBDL'14 15M, CPU vs GPU). Source cluster-profiling."""
     import profile_share_chart as P
-    datasets = ["chess_10m", "chess_100m", "chess_1b", "chess_2b"]
-    labels = ["10M", "100M", "1B", "2B"]
-    modes = [("cpu-epyc", r"\textbf{Parallel CPU} (epyc)"), ("gpuonly-hopper", r"\textbf{GPU-Only} (H100)"),
-             ("cuda-hopper", r"\textbf{Hybrid} (H100)")]
+    chess_ds = ["chess_10m", "chess_100m", "chess_1b", "chess_2b"]
+    chess_labels = ["10M", "100M", "1B", "2B"]
+    real_bars = [
+        (0.0, "cpu-epyc", "higgs", "CPU"),
+        (0.8, "gpuonly-hopper", "higgs", "GPU"),
+        (2.1, "cpu-epyc", "ecbdl_15m", "CPU"),
+        (2.9, "gpuonly-hopper", "ecbdl_15m", "GPU"),
+    ]
     steps = [("presort", "presort", PHASE_C["presort"]),
              ("search", "split search", PHASE_C["search"]),
              ("partition", "partition", PHASE_C["partition"]),
              ("transfer", "host--device transfer", PHASE_C["transfer"]),
              ("other", "setup and other", PHASE_C["other"])]
-    cases = P.load(RES / "cluster-profiling", datasets)
-    USED.extend(c["stale"] for c in cases.values())
-    fig, axes = plt.subplots(1, 3, figsize=(FULL, 1.42), sharey=True, gridspec_kw={"wspace": 0.08})
-    for ax, (mode, title) in zip(axes, modes):
-        for x, ds in enumerate(datasets):
-            case = cases[(mode, ds, "cart_depth10")]
-            parts = case["parts"]
-            total = sum(parts.values())
-            bottom = 0.0
-            for step, _, c in steps:
-                v = 100 * sum(val for (s, _), val in parts.items() if s == step) / total
-                ax.bar(x, v, 0.54, bottom=bottom, color=c, lw=0, zorder=2)
-                if v >= 10:
-                    ax.text(x, bottom + v / 2, f"{v:.0f}", ha="center", va="center", fontsize=FS_ANN,
-                            color=P.text_color(c))
-                bottom += v
-            t = case["row"]["train_seconds"]
-            tlbl = (f"{t:.2f}" if t < 1 else tsec(t)) + r"\,s"
-            ax.text(x, 102, tlbl, ha="center", va="bottom", fontsize=FS_ANN)
-        ax.set_xticks(range(len(datasets)), labels)
-        ax.set_xlim(-0.55, len(datasets) - 0.45)
+    cases = P.load(RES / "cluster-profiling", chess_ds + ["higgs", "ecbdl_15m"])
+
+    def draw_stack(ax, x, mode, ds):
+        case = cases[(mode, ds, "cart_depth10")]
+        USED.append(case["stale"])
+        parts = case["parts"]
+        total = sum(parts.values())
+        bottom = 0.0
+        for step, _, c in steps:
+            v = 100 * sum(val for (s, _), val in parts.items() if s == step) / total
+            ax.bar(x, v, 0.54, bottom=bottom, color=c, lw=0, zorder=2)
+            if v >= 10:
+                ax.text(x, bottom + v / 2, f"{v:.0f}", ha="center", va="center", fontsize=FS_ANN,
+                        color=P.text_color(c))
+            bottom += v
+        t = case["row"]["train_seconds"]
+        tlbl = (f"{t:.2f}" if t < 1 else tsec(t)) + r"\,s"
+        ax.text(x, 102, tlbl, ha="center", va="bottom", fontsize=FS_ANN)
+
+    fig, axes = plt.subplots(1, 3, figsize=(FULL, 1.50), sharey=True, gridspec_kw={"wspace": 0.10})
+    for ax, (mode, title) in zip(axes[:2], [("cpu-epyc", r"\textbf{CHESS}: Parallel CPU"),
+                                            ("gpuonly-hopper", r"\textbf{CHESS}: GPU-Only")]):
+        for x, ds in enumerate(chess_ds):
+            draw_stack(ax, x, mode, ds)
+        ax.set_xticks(range(len(chess_ds)), chess_labels)
+        ax.set_xlim(-0.55, len(chess_ds) - 0.45)
+        ax.set_title(title, pad=10)
+
+    ax_r = axes[2]
+    for x, mode, ds, _ in real_bars:
+        draw_stack(ax_r, x, mode, ds)
+    ax_r.axvline(1.45, color=GRID, lw=0.6, zorder=1)
+    ax_r.set_xticks([x for x, *_ in real_bars], [lbl for *_, lbl in real_bars])
+    ax_r.set_xlim(-0.55, 3.45)
+    ax_r.set_title(r"\textbf{Real-world} (depth $\le$ 10)", pad=10)
+    for xm, lbl in [(0.4, "HIGGS"), (2.5, "ECBDL'14 15M")]:
+        ax_r.text(xm, -0.15, lbl, transform=ax_r.get_xaxis_transform(),
+                  ha="center", va="top", fontsize=FS_TICK, color=INK)
+
+    for ax in axes:
         ax.set_ylim(0, 100)
         ax.set_yticks([0, 25, 50, 75, 100])
         ax.tick_params(axis="x", length=0)
-        ax.set_title(title, pad=10)
     axes[0].set_ylabel(r"share of runtime (\%)")
-    fig.supxlabel("number of samples", fontsize=FS_TEXT, y=-0.04)
+
+    fig.canvas.draw()
+    xmid = 0.5 * (axes[0].get_position().x0 + axes[1].get_position().x1)
+    y_lbl = ax_r.transAxes.transform((0, -0.15))[1]
+    y_fig = fig.transFigure.inverted().transform((0, y_lbl))[1]
+    fig.text(xmid, y_fig, "number of samples", ha="center", va="top", fontsize=FS_TEXT, color=INK)
+
     h = [plt.Rectangle((0, 0), 1, 1, color=c, label=n) for _, n, c in steps]
-    legend_below(fig, h, handlelength=1.0, gap=0.03)
+    legend_below(fig, h, handlelength=1.0, gap=0.05)
     save(fig, "results-chess", final=True)
 
 
