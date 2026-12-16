@@ -45,7 +45,7 @@ Working note for `paper/main.tex` and `paper/sections/*.tex` (per `paper-writing
 
 ## Narrative Framing
 - Main message: fast multicore CPU and GPU implementations of classical top-down tree induction (CART and C4.5), using the GPU when data fits in GPU memory and the CPU otherwise.
-- Hybrid approach: secondary exploration — cooperative CPU--GPU building of the same tree (GPU processes large nodes level by level, CPU threads build small subtrees depth-first); faster than GPU-Only on very deep trees.
+- Hybrid approach: secondary exploration — cooperative CPU--GPU building of the same tree (GPU processes large nodes level by level, CPU threads build small subtrees depth-first); matches GPU-Only on shallow trees and is faster on deep trees.
 - Section 3 contains no measured numbers, dataset names, or unexplained tuning constants; no formula for handoff threshold $m$.
 - Section 5.6 reports C4.5 energy numbers matching the energy figure (omitting CART on MNIST8M).
 - Section 5.7 omits $m$-tuning and energy-coverage limits and avoids repeating dataset-specific memory numbers from Table 1.

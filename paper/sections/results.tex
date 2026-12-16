@@ -36,18 +36,16 @@ SOREL 4M     & 92.54 & 92.74 & --    & 92.59 & 92.65 & 78.30 & 78.30 & 78.66 \\
 \subsection{Training Time}
 \label{sec:time}
 
-Table~\ref{tab:time} compares training times across our implementations at depth $\le 10$. CART and C4.5 follow the same pattern, within about 20\,\% of each other. Algorithmic improvements alone make \ImplSerialOpt{} 16--35$\times$ faster than \ImplSerialBase{} on a single core. Parallelizing this design across 48 cores in \ImplParallel{} adds up to another 40$\times$ (on SOREL-20M), with the largest gains on datasets with many attributes to scan concurrently.
+Table~\ref{tab:time} compares training times across our implementations at depth $\le 10$. CART and C4.5 follow the same pattern, within about 20\,\% of each other. Algorithmic improvements alone make \ImplSerialOpt{} 16--35$\times$ faster than \ImplSerialBase{} on a single core. Parallelizing this design across 48 cores in \ImplParallel{} adds up to another 41$\times$ (on SOREL-20M), with the largest gains on datasets with many attributes to scan concurrently.
 
-Moving the same work to the H100 makes \ImplGpu{} 1.1--1.7$\times$ faster than the 48-core \texttt{epyc} CPU on the real-world datasets. This GPU speedup is limited because \ImplGpu{} must upload the dataset from host memory and the remaining work is bound by memory bandwidth rather than compute (Fig.~\ref{fig:chess}). A fixed GPU setup cost of about 0.1\,s also limits the gain on small inputs such as SUSY. \ImplHybrid{} has a larger setup cost and is therefore slower than \ImplGpu{} at depth 10 (Section~\ref{sec:deep}).
+Moving the same work to the H100 makes \ImplGpu{} 1.1--1.7$\times$ faster than the 48-core \texttt{epyc} CPU on the real-world datasets. This GPU speedup is limited because \ImplGpu{} must upload the dataset from host memory and the remaining work is bound by memory bandwidth rather than compute (Fig.~\ref{fig:chess}). A fixed GPU setup cost of about 0.08\,s also limits the gain on small inputs such as SUSY.
 
 % Cells of this work: the final runs, means of bench/cluster-<data>/
-% {simple,serial,cpu}-epyc-<data> (epyc; 8fe0c73d/82745fb5 2026-11-17, long
-% one-thread runs 81bf6e6c 2026-11-19/20, --simple full ECBDL/SOREL topped up to
-% 10 runs 2026-11-21/26) and {gpuonly,cuda}-hopper-<data>
-% (7f98876f, job 789, 2026-11-23, GPU setup timed).
+% {simple,serial,cpu}-epyc-<data> (simple/serial from 2026-11-17..26, cpu from 8e83e7b0 2026-12-14/15)
+% and {gpuonly,cuda}-hopper-<data> (8e83e7b0, 2026-12-14/15, GPU setup timed).
 % Serial Opt. and Parallel CPU on HIGGS, MNIST8M and SOREL-20M: the 1- and 48-thread points of
-% bench/cluster-cpu-scaling/cpu-epyc-<data>/scaling.csv (81bf6e6c, page cache evicted first,
-% 2026-12-01), so that the table and Fig. scaling are the same runs.
+% bench/cluster-cpu-scaling/cpu-epyc-<data>/scaling.csv (8e83e7b0, page cache evicted first on SOREL-20M,
+% 2026-12-15/16), so that the table and Fig. scaling are the same runs.
 % Chess 1B: bench/cluster-chess/{simple,serial,cpu}-epyc-chess_1b, {gpuonly,cuda}-hopper-chess_1b (10 runs).
 \begin{table}[tbp]
 \caption{Mean training time (s) over ten runs for one unpruned tree at depth $\le 10$ (--: does not fit in 80\,GiB of GPU memory). CPU runs use \texttt{epyc}, and GPU runs use \texttt{hopper} (H100).}
@@ -64,24 +62,24 @@ Dataset
   & \hdr{Serial\\Base.} & \hdr{Serial\\Opt.} & \hdr{Parallel\\CPU} & \hdr{GPU-\\Only} & \hdr{Hybrid}
   & \hdr{Serial\\Base.} & \hdr{Serial\\Opt.} & \hdr{Parallel\\CPU} & \hdr{GPU-\\Only} & \hdr{Hybrid} \\
 \midrule
-SUSY          & 70.3   & 2.61 & 0.179 & 0.154 & 0.262 & 76.9   & 2.49 & 0.184 & 0.172 & 0.272 \\
-HIGGS         & 237    & 7.81 & 0.357 & 0.221 & 0.329 & 259    & 7.40 & 0.388 & 0.243 & 0.349 \\
-ECBDL'14      & 5,914  & 316  & 9.21  & --    & --    & 6,969  & 323  & 9.73  & --    & --    \\
-\quad 15M     & 2,316  & 148  & 4.47  & 2.83  & 2.94  & 2,628  & 149  & 4.73  & 2.86  & 2.97  \\
-MNIST8M       & 1,896  & 115  & 3.16  & 2.25  & 2.38  & 1,980  & 114  & 3.35  & 2.25  & 2.36  \\
-SOREL-20M     & 12,527 & 605  & 15.1  & --    & --    & 12,903 & 589  & 15.5  & --    & --    \\
-\quad 4M      & 2,939  & 177  & 5.00  & 2.95  & 3.05  & 3,127  & 173  & 5.04  & 3.29  & 3.35  \\
-CHESS 1B      & 922    & 39.0 & 1.63  & 0.741 & 0.841 & 1,039  & 42.2 & 1.98  & 0.792 & 0.893 \\
+SUSY          & 70.3   & 2.61 & 0.142 & 0.120 & 0.123 & 76.9   & 2.49 & 0.150 & 0.141 & 0.137 \\
+HIGGS         & 237    & 7.80 & 0.313 & 0.180 & 0.183 & 259    & 7.34 & 0.348 & 0.203 & 0.205 \\
+ECBDL'14      & 5,914  & 316  & 8.54  & --    & --    & 6,969  & 323  & 9.12  & --    & --    \\
+\quad 15M     & 2,316  & 148  & 4.04  & 2.72  & 2.70  & 2,628  & 149  & 4.27  & 2.75  & 2.70  \\
+MNIST8M       & 1,896  & 111  & 3.03  & 2.15  & 2.13  & 1,980  & 110  & 3.14  & 2.16  & 2.13  \\
+SOREL-20M     & 12,527 & 598  & 14.4  & --    & --    & 12,903 & 578  & 15.0  & --    & --    \\
+\quad 4M      & 2,939  & 177  & 4.53  & 2.85  & 2.82  & 3,127  & 173  & 4.62  & 3.19  & 3.12  \\
+CHESS 1B      & 922    & 39.0 & 1.56  & 0.668 & 0.669 & 1,039  & 42.2 & 1.90  & 0.726 & 0.724 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-We also ran all implementations on \texttt{dell} and \texttt{ampere}. Single-core \ImplSerialBase{} differs by at most 16\,\% between \texttt{dell} and \texttt{epyc}. On 48 threads, however, \ImplParallel{} takes up to 3$\times$ as long on \texttt{dell} on the large datasets, consistent with its lower memory bandwidth (Table~\ref{tab:hardware}). On the same datasets, the H100 is 1.4--1.5$\times$ faster than the A100.
+We also ran all implementations on \texttt{dell} and \texttt{ampere}. Single-core \ImplSerialBase{} differs by at most 16\,\% between \texttt{dell} and \texttt{epyc}. On 48 threads, however, \ImplParallel{} takes up to 2.7$\times$ as long on \texttt{dell} on the large datasets, consistent with its lower memory bandwidth (Table~\ref{tab:hardware}). On the same datasets, the H100 is 1.3--1.5$\times$ faster than the A100.
 
 \subsection{Comparison with Existing Libraries}
 \label{sec:libs}
 
-In Fig.~\ref{fig:libs}, our implementations are faster than every existing library. On a single core, \ImplSerialOpt{} builds the same CART trees as scikit-learn 8.8--27$\times$ faster and is 2.3--150$\times$ faster than the other exact CPU libraries. Because these libraries consider the same candidate thresholds, the gap comes from how the search is organized and which thresholds it skips. On the GPU, \ImplGpu{} is 2.4--3.3$\times$ faster than histogram-based cuML and XGBoost. The trade-off is memory: presorted attributes and spare partitioning buffers make our implementations use more memory than most libraries.
+In Fig.~\ref{fig:libs}, our implementations are faster than every existing library. On a single core, \ImplSerialOpt{} builds the same CART trees as scikit-learn 8.8--27$\times$ faster and is 2.3--150$\times$ faster than the other exact CPU libraries. Because these libraries consider the same candidate thresholds, the gap comes from how the search is organized and which thresholds it skips. On the GPU, \ImplGpu{} is 2.7--3.8$\times$ faster than histogram-based cuML and XGBoost. The trade-off is memory: presorted attributes and spare partitioning buffers make our implementations use more memory than most libraries.
 
 % CPU: bench/cluster-cpu-vs-others/vs-epyc-{higgs,mnist8m} (ours and the libraries in one job; rpart cp -1
 % in epyc1 job 247, 2026-11-30; the XGBoost CPU rows there are not in the paper);
@@ -96,18 +94,18 @@ In Fig.~\ref{fig:libs}, our implementations are faster than every existing libra
 
 We attribute \ImplGpu{}'s lead over the GPU libraries to two differences. First, \ImplGpu{} hides presorting behind the upload (Section~\ref{sec:impl-gpu}), whereas cuML and XGBoost check or bin data only after the upload finishes. Second, tree building itself is faster. Histogram methods build and scan a histogram for every attribute at every node, so their cost grows with the number of nodes. A sorted scan instead scales with the number of samples and skips whole blocks of suboptimal thresholds.
 
-% Ten identical trees: bench/cluster-gpu-vs-others/identical-forest/ (job 735, 2026-12-01, 10 runs, BENCHMARK.md "Best case for the libraries"):
-% per extra tree (T10-T1)/9 vs GPU-Only's "build" section (summary.csv), HIGGS d10 / MNIST8M: cuML 0.249/4.48 s, XGBoost 0.034/3.83 s against 0.065/1.42 s (HIGGS d30 measured but not reported).
-% Libraries' build phases (bench/cluster-gpu-vs-others/summary.csv, "build tree"): HIGGS cuML 0.329 s, XGBoost 0.262 s;
-% MNIST8M cuML 4.58 s, XGBoost 4.52 s; GPU-Only totals 0.218 s and 2.253 s.
-Although both libraries target ensembles that share data preparation, their tree-building phase alone exceeds \ImplGpu{}'s total time (on MNIST8M 4.5--4.6\,s against 2.3\,s). To let the libraries share data preparation, we also build ten identical trees in one call on HIGGS and MNIST8M. Each extra tree still takes cuML 3.2--3.8$\times$ as long as single tree building in \ImplGpu{}. XGBoost takes half as long on HIGGS but 2.7$\times$ as long on MNIST8M.
+% Ten identical trees: bench/cluster-gpu-vs-others/identical-forest/ (job 735, 2026-12-01, 10 runs):
+% per extra tree (T10-T1)/9 vs GPU-Only's "build" section (8e83e7b0), HIGGS d10 / MNIST8M: cuML 0.249/4.48 s, XGBoost 0.034/3.83 s against 0.062/1.34 s.
+% Libraries' build phases (one-tree/vs-hopper-{higgs,mnist8m}, "build tree"): HIGGS cuML 0.352 s, XGBoost 0.288 s;
+% MNIST8M cuML 4.585 s, XGBoost 4.534 s; GPU-Only totals 0.183 s and 2.154 s.
+Although both libraries target ensembles that share data preparation, their tree-building phase alone exceeds \ImplGpu{}'s total time (on MNIST8M 4.5--4.6\,s against 2.2\,s). To let the libraries share data preparation, we also build ten identical trees in one call on HIGGS and MNIST8M. Each extra tree still takes cuML 3.3--4.0$\times$ as long as single tree building in \ImplGpu{}. XGBoost takes about half as long on HIGGS but 2.9$\times$ as long on MNIST8M.
 
 \subsection{CPU--GPU Cooperation on Deep Trees}
 \label{sec:deep}
 
-Figure~\ref{fig:depth} shows that \ImplHybrid{} overtakes \ImplGpu{} as the maximum depth increases. It is slower at depths 5 and 10 and breaks even around depths 15--30, once enough small nodes move to the CPU. Without a maximum depth, it is faster in every configuration on both GPUs, by up to 1.8$\times$. The gain is limited by the host CPU: on HIGGS, \ImplHybrid{} gains more with \texttt{ampere}'s 48 cores than with \texttt{hopper}'s 32.
+Figure~\ref{fig:depth} shows that \ImplHybrid{} matches \ImplGpu{} at depths 5 and 10. It overtakes \ImplGpu{} from depth 15 onward as small nodes move to the CPU. Without a maximum depth, it is faster in every configuration on both GPUs, by up to 2.3$\times$. The gain is limited by the host CPU: on HIGGS, \ImplHybrid{} gains more with \texttt{ampere}'s 48 cores than with \texttt{hopper}'s 32.
 
-On HIGGS at depth 10, extra setup leaves \ImplHybrid{} slower (Fig.~\ref{fig:hybrid-breakdown}a). At depth 30, CPU threads build small subtrees while the GPU continues, making \ImplHybrid{} 1.15$\times$ faster (Fig.~\ref{fig:hybrid-breakdown}b). On MNIST8M without a maximum depth (CART, H100), both devices work concurrently for 61\,\% of training time. The gain also depends on tree shape: balanced trees such as HIGGS yield many small subtrees, whereas narrow trees such as SOREL 4M keep most samples in a few large branches on the GPU.
+On HIGGS at depth 10, shared staging buffers keep the fixed setup cost equal, so \ImplHybrid{} matches \ImplGpu{} (Fig.~\ref{fig:hybrid-breakdown}a). At depth 30, CPU threads build small subtrees while the GPU continues, making \ImplHybrid{} 1.35$\times$ faster in Fig.~\ref{fig:hybrid-breakdown}b. On MNIST8M without a maximum depth (CART, H100), both devices work concurrently for 62\,\% of training time. The gain also depends on tree shape: balanced trees such as HIGGS yield many small subtrees, whereas narrow trees such as SOREL 4M keep most samples in a few large branches on the GPU.
 
 % bench/hybrid-vs-gpu-only/{cuda,gpuonly}-{hopper,ampere}-{higgs,mnist8m,sorel_4m} (10 runs a case);
 % paper/tools/charts.py depth_ratio
@@ -119,7 +117,7 @@ On HIGGS at depth 10, extra setup leaves \ImplHybrid{} slower (Fig.~\ref{fig:hyb
 \end{figure}
 
 % bench/cluster-gpu-vs-others/one-tree/vs-hopper-{higgs,higgs-depth30}/results.jsonl
-% (jobs 240 and 248, 2026-11-30, ./tree 6febb630, 10 runs a tool, 20 on HIGGS depth 10); paper/tools/charts.py gpulibs
+% (job 11, 2026-12-15, ./tree 8e83e7b0, 10 runs a tool); paper/tools/charts.py gpulibs
 \begin{figure}[tbp]
 \centering
 \includegraphics[width=\textwidth]{results-gpulibs.pdf}
@@ -130,7 +128,7 @@ On HIGGS at depth 10, extra setup leaves \ImplHybrid{} slower (Fig.~\ref{fig:hyb
 \subsection{Scaling in Threads and Samples}
 \label{sec:scaling}
 
-Figure~\ref{fig:scaling} shows that multicore scaling depends on the number of attributes and on the server. On \texttt{epyc}, wide datasets (MNIST8M and SOREL-20M) keep all 48 threads busy across both sockets, reaching up to 40$\times$ speedup over a single thread. HIGGS reaches only about 20$\times$. This is likely due to its 28 attributes and short training time (under 0.4\,s), which leave little work to share. On \texttt{dell}, speedup is lower than on \texttt{epyc} beyond a few threads, consistent with its lower memory bandwidth (Table~\ref{tab:hardware}).
+Figure~\ref{fig:scaling} shows that multicore scaling depends on the number of attributes and on the server. On \texttt{epyc}, wide datasets (MNIST8M and SOREL-20M) keep all 48 threads busy across both sockets, reaching up to 41$\times$ speedup over a single thread. HIGGS reaches only 21--25$\times$. This is likely due to its 28 attributes and short training time (under 0.4\,s), which leave little work to share. On \texttt{dell}, speedup on the wide datasets is lower than on \texttt{epyc} beyond a few threads, consistent with its lower memory bandwidth (Table~\ref{tab:hardware}).
 
 % bench/cluster-cpu-scaling/cpu-{epyc,dell}-{higgs,mnist8m,sorel}/scaling.csv; paper/tools/charts.py scaling_final
 \begin{figure}[tbp]
@@ -140,7 +138,7 @@ Figure~\ref{fig:scaling} shows that multicore scaling depends on the number of a
 \label{fig:scaling}
 \end{figure}
 
-Figure~\ref{fig:chess} breaks down training time on CHESS. Fixed setup dominates \ImplGpu{} at 10M samples, but \ImplGpu{} overtakes \ImplParallel{} by 100M. With no small nodes to move to the CPU, \ImplHybrid{} stays slightly slower than \ImplGpu{} at every size. From 1B to 2B samples, training time scales nearly linearly (2.1$\times$) for both \ImplParallel{} and \ImplGpu{}. At 2B samples, split search takes only a small share; memory traffic from presorting, partitioning, and host--device transfers dominates.
+Figure~\ref{fig:chess} breaks down training time on CHESS. Fixed setup dominates \ImplGpu{} at 10M samples, but \ImplGpu{} overtakes \ImplParallel{} by 100M. With no small nodes to move to the CPU, \ImplHybrid{} matches \ImplGpu{} at every size. From 1B to 2B samples, training time scales nearly linearly (2.1--2.2$\times$) for both \ImplParallel{} and \ImplGpu{}. At 2B samples, split search takes only a small share; memory traffic from presorting, partitioning, and host--device transfers dominates.
 
 % bench/cluster-profiling/{cpu-epyc,gpuonly-hopper,cuda-hopper}-chess_{10m,100m,1b,2b} (profiled runs, CART);
 % paper/tools/charts.py chess
@@ -154,9 +152,9 @@ Figure~\ref{fig:chess} breaks down training time on CHESS. Fixed setup dominates
 \subsection{Energy Consumption}
 \label{sec:energy}
 
-Faster implementations almost always use less energy per tree because server power varies far less than training time (Fig.~\ref{fig:energy}). On ECBDL'14 15M at depth 10 (Fig.~\ref{fig:energy}a), server power varies by little more than 2$\times$ across implementations. Idle power alone makes up half of the single-core draw. Algorithmic improvements cut energy per tree by 17$\times$, and 48-core parallelization cuts it by another 14$\times$. Moving to \ImplGpu{} on the H100 saves a further 44\,\% over \ImplParallel{}, bringing the total reduction over \ImplSerialBase{} past 400$\times$.
+Faster implementations almost always use less energy per tree because server power varies far less than training time (Fig.~\ref{fig:energy}). On ECBDL'14 15M at depth 10 (Fig.~\ref{fig:energy}a), server power varies by little more than 2$\times$ across implementations. Idle power alone makes up half of the single-core draw. Algorithmic improvements cut energy per tree by 17$\times$, and 48-core parallelization cuts it by another 16$\times$. Moving to \ImplGpu{} on the H100 saves a further 42\,\% over \ImplParallel{}, bringing the total reduction over \ImplSerialBase{} past 460$\times$.
 
-On MNIST8M without a maximum depth (Fig.~\ref{fig:energy}b), \ImplHybrid{} keeps \texttt{hopper}'s CPUs busy. Compared with \ImplGpu{}, this CPU work more than doubles CPU power and raises server power by about half. Yet \ImplHybrid{}'s 1.6$\times$ speedup more than offsets that increase, reducing energy per tree by 2\,\% relative to \ImplGpu{}. Both GPU-based implementations still use 29--30\,\% less energy than \ImplParallel{} on \texttt{epyc}, even though running \ImplParallel{} on \texttt{hopper} uses 2.4$\times$ as much energy as on \texttt{epyc}.
+On MNIST8M without a maximum depth (Fig.~\ref{fig:energy}b), \ImplHybrid{} keeps \texttt{hopper}'s CPUs busy. Compared with \ImplGpu{}, this CPU work more than doubles CPU power and raises server power by nearly 60\,\%. Yet \ImplHybrid{}'s 1.65$\times$ speedup more than offsets that increase, reducing energy per tree by 3\,\% relative to \ImplGpu{}. Both GPU-based implementations still use 27--29\,\% less energy than \ImplParallel{} on \texttt{epyc}, even though running \ImplParallel{} on \texttt{hopper} uses 2.4$\times$ as much energy as on \texttt{epyc}.
 
 % paper/tools/charts.py energy (bench/cluster-power)
 \begin{figure}[tbp]
@@ -169,6 +167,6 @@ On MNIST8M without a maximum depth (Fig.~\ref{fig:energy}b), \ImplHybrid{} keeps
 \subsection{Limitations}
 \label{sec:limitations}
 
-Memory capacity and bandwidth are the main hardware limits. Our optimizations substantially increase peak memory because they require storing presorted attributes and spare partitioning buffers (Fig.~\ref{fig:libs}). Because our GPU-based implementations target a single device, the largest datasets do not fit in GPU memory. Once suboptimal thresholds are skipped, memory traffic and host--device transfers become the bottleneck. This caps single-tree GPU speedups over a 48-core CPU and hurts scaling on lower-bandwidth servers. Moreover, \ImplHybrid{} has a narrow scope because it is faster than \ImplGpu{} only on very deep trees, which are uncommon in practice.
+Memory capacity and bandwidth are the main hardware limits. Our optimizations substantially increase peak memory because they require storing presorted attributes and spare partitioning buffers (Fig.~\ref{fig:libs}). Because our GPU-based implementations target a single device, the largest datasets do not fit in GPU memory. Once suboptimal thresholds are skipped, memory traffic and host--device transfers become the bottleneck. This caps single-tree GPU speedups over a 48-core CPU and hurts scaling on lower-bandwidth servers. Moreover, \ImplHybrid{} yields clear speedups over \ImplGpu{} mainly on deep trees, which are less common in practice.
 
 Our design and experiments also have several limitations. Keeping presorted attributes for exact split search increases memory usage without a clear accuracy advantage over binning (Section~\ref{sec:accuracy}). Exactness therefore matters mainly when classical trees must be reproduced. We further restrict our implementations to single classification trees on numeric attributes without missing values. Our upper bounds for skipping blocks and tiles also apply only to two-class problems. Because MNIST8M is our only multiclass dataset, multiclass behavior is less thoroughly tested. Finally, we evaluate single trees rather than full ensembles, which reuse data preparation and subsample data or attributes per tree. In that setting, histogram-based libraries may benefit more than in single-tree training.
