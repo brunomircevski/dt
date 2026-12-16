@@ -1,25 +1,25 @@
-CART on /dev/shm/power-bench-226/train.f32 (backend multicore)
+CART on /dev/shm/power-bench-23/train.f32 (backend parallel)
   rows 8100000 train, 784 features, 10 classes
   pruning off
-  repeat 1/10: train 14523.4 ms, unix 1795965268.437057 1795965282.960804
-  repeat 2/10: train 14742.6 ms, unix 1795965283.052594 1795965297.795525
-  repeat 3/10: train 14716.3 ms, unix 1795965297.891586 1795965312.608223
-  repeat 4/10: train 14994.4 ms, unix 1795965312.708707 1795965327.703452
-  repeat 5/10: train 14761.8 ms, unix 1795965327.799424 1795965342.561596
-  repeat 6/10: train 14473.4 ms, unix 1795965342.665811 1795965357.139605
-  repeat 7/10: train 14388.9 ms, unix 1795965357.232941 1795965371.622180
-  repeat 8/10: train 14573.2 ms, unix 1795965371.717161 1795965386.290742
-  repeat 9/10: train 14413.2 ms, unix 1795965386.382425 1795965400.795961
-  repeat 10/10: train 15222.1 ms, unix 1795965400.888688 1795965416.111136
+  repeat 1/10: train 13906.5 ms, unix 1797369295.139024 1797369309.045918
+  repeat 2/10: train 13946.4 ms, unix 1797369309.144629 1797369323.091333
+  repeat 3/10: train 13872.9 ms, unix 1797369323.187539 1797369337.060826
+  repeat 4/10: train 13850.6 ms, unix 1797369337.156925 1797369351.007933
+  repeat 5/10: train 13755.6 ms, unix 1797369351.104584 1797369364.860566
+  repeat 6/10: train 13841.8 ms, unix 1797369364.955557 1797369378.797720
+  repeat 7/10: train 13797.5 ms, unix 1797369378.892752 1797369392.690634
+  repeat 8/10: train 13687.2 ms, unix 1797369392.783285 1797369406.470835
+  repeat 9/10: train 13831.0 ms, unix 1797369406.566317 1797369420.397707
+  repeat 10/10: train 13734.5 ms, unix 1797369420.493924 1797369434.228826
 Tree:
   nodes 301939, leaves 150970, depth 115
   train accuracy 100.0000%
 Timings:
-  load                   516.2 ms
-  presort                839.9 ms
-  build                14382.2 ms
+  load                   358.1 ms
+  presort                608.6 ms
+  build                13125.9 ms
   prune                    0.0 ms
-  train total          15222.1 ms
-  evaluate               209.2 ms
+  train total          13734.5 ms
+  evaluate               208.5 ms
 Memory:
-  peak after training 77659204 KiB
+  peak after training 77662016 KiB

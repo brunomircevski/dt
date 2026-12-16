@@ -1,12 +1,12 @@
-job 792 on hopper, 2026-11-23T11:47:19+01:00, kind all
-commit 7f98876f7e2a
-data /home/bmircevski/datasets/mnist8m/train.f32 (copied to /dev/shm/power-bench-792/train.f32), reps 6 simple=10 serial=10, target 120 s, idle 300 s, cal 60 s, pre 20 s, warm-up 2 s, algos cart c45, impls parallel gpuonly cuda
+job 21 on hopper, 2026-12-16T13:40:36+01:00, kind all
+commit 8e83e7b09be7
+data /home/bmircevski/datasets/mnist8m/train.f32 (copied to /dev/shm/power-bench-21/train.f32), reps 6 simple=10 serial=10, target 120 s, idle 300 s, cal 60 s, pre 20 s, warm-up 2 s, algos cart c45, impls parallel gpuonly cuda
 used_gpu 2 (NUMA node 1, cpus 16-31,0-15, 32 threads, first-touch memory)
 protocol -d -1
-command parallel taskset -c 0-31 ./tree_cpu --multicore --threads 32 
-command gpuonly env CUDA_VISIBLE_DEVICES=2 taskset -c 16-31,0-15 ./tree --gpu --threads 32 --repeat-warmup 2
+command parallel taskset -c 0-31 ./tree_cpu --parallel --threads 32 
+command gpuonly env CUDA_VISIBLE_DEVICES=2 taskset -c 16-31,0-15 ./tree --gpu-only --threads 32 --repeat-warmup 2
 command cuda env CUDA_VISIBLE_DEVICES=2 taskset -c 16-31,0-15 ./tree --hybrid --threads 32 --handoff-rows 8192 --repeat-warmup 2
-kernel 7.0.0-42-generic
+kernel 7.0.0-44-generic
 dmi Supermicro SYS-741GE-TNRT
 Model name:                              Intel(R) Xeon(R) Gold 6444Y
 Core(s) per socket:                      16
@@ -15,7 +15,7 @@ NUMA node(s):                            2
 governor intel_cpufreq schedutil
 cpus available 32
 power1_accuracy 97.500%
-power1_average 463000000
+power1_average 464000000
 power1_average_interval 1000
 power1_average_interval_max 3600000
 power1_average_interval_min 1000
@@ -29,19 +29,19 @@ rapl_max intel-rapl:0 package-0 262143328850
 rapl_max intel-rapl:0:0 dram 262143328850
 rapl_max intel-rapl:1 package-1 262143328850
 rapl_max intel-rapl:1:0 dram 262143328850
-psu_file 1795430838.981431668 463
+psu_file 1797424836.757384599 463
                total        used        free      shared  buff/cache   available
-Mem:            1007          39         726          26         272         968
-node 0 free: 384906 MB
-node 1 free: 358962 MB
+Mem:            1007          36         839          23         160         971
+node 0 free: 373275 MB
+node 1 free: 485967 MB
 index, name, power.limit [W], driver_version, memory.used [MiB]
-0, NVIDIA H100 PCIe, 350.00 W, 620.70.06, 0 MiB
-1, NVIDIA H100 PCIe, 350.00 W, 620.70.06, 0 MiB
-2, NVIDIA H100 PCIe, 350.00 W, 620.70.06, 0 MiB
-3, NVIDIA H100 PCIe, 350.00 W, 620.70.06, 0 MiB
-repeat parallel cart 6 (warm-up train 28302.9 ms)
-repeat gpuonly cart 12 (warm-up train 11951.9 ms)
-repeat cuda cart 16 (warm-up train 8089.7 ms)
-repeat parallel c45 5 (warm-up train 34407.4 ms)
-repeat gpuonly c45 9 (warm-up train 15015.8 ms)
-repeat cuda c45 14 (warm-up train 9690.8 ms)
+0, NVIDIA H100 PCIe, 350.00 W, 620.70.10, 0 MiB
+1, NVIDIA H100 PCIe, 350.00 W, 620.70.10, 0 MiB
+2, NVIDIA H100 PCIe, 350.00 W, 620.70.10, 0 MiB
+3, NVIDIA H100 PCIe, 350.00 W, 620.70.10, 0 MiB
+repeat parallel cart 6 (warm-up train 27396.2 ms)
+repeat gpuonly cart 12 (warm-up train 11744.8 ms)
+repeat cuda cart 18 (warm-up train 7360.1 ms)
+repeat parallel c45 5 (warm-up train 33018.4 ms)
+repeat gpuonly c45 10 (warm-up train 14700.5 ms)
+repeat cuda c45 15 (warm-up train 9062.9 ms)

@@ -1,0 +1,31 @@
+C4.5 on bench/tools/data/ecbdl/train.f32 (first 15000000 rows) (backend hybrid)
+  rows 15000000 train, 631 features, 2 classes
+  pruning off
+  repeat 1/2: train 2750.9 ms, unix 1797418763.901827 1797418766.654837
+  repeat 2/2: train 2683.8 ms, unix 1797418769.984116 1797418772.669961
+Tree:
+  nodes 725, leaves 363, depth 10
+  train accuracy 97.9154%
+Timings:
+  load                 30392.1 ms
+  gpu setup             1121.2 ms
+  setup buffers           25.8 ms
+  setup allocate          10.9 ms
+  setup upload          1044.5 ms
+  setup finish            40.0 ms
+  presort                  0.0 ms
+  build                 1562.4 ms
+  prune                    0.3 ms
+  train total           2683.8 ms
+  evaluate               471.8 ms
+Timeline:
+  span staging buffers: 0.303 26.060 ms
+  span device memory: 26.061 36.986 ms
+  span upload: 36.987 1081.515 ms
+  span x log x table: 1081.517 1083.000 ms
+  span x log x table copy: 1083.000 1121.129 ms
+  span presort (GPU): 45.909 1082.451 ms
+  span cpu subtrees: 1666.169 2672.754 ms, busy 197.787 ms in 86 tasks
+  span build: 1123.163 2685.546 ms
+Memory:
+  peak after training 37512428 KiB

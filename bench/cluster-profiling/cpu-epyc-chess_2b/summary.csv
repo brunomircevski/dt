@@ -1,3 +1,3 @@
 run,dataset,protocol,impl,threads,status,consistent,time_median,time_min,time_max,time_mean,time_stdev,time_reps,ratio_to_tree,wall_median,peak_rss,peak_rss_min,peak_rss_max,peak_rss_above_baseline,nodes,leaves,depth,train_accuracy,test_accuracy,test_accuracy_ci95,gpu_peak,prune_median
-cpu-epyc-chess_2b,chess_2b,cart_depth10,tree,48,ok,True,3.4388,3.3401,3.5671999999999997,3.44236,0.06639401244757602,10,1.0,25.563126654014923,86917273600.0,86659153920,86938271744,86910707712.0,17,9,4,1.0,,,,0.0
-cpu-epyc-chess_2b,chess_2b,c45_depth10_unpruned,tree,48,ok,True,3.7811000000000003,3.6351,4.4512,3.9059,0.2944186475072529,10,1.0,24.652756529976614,86917976064.0,86657474560,86941110272,86911410176.0,17,9,4,1.0,,,,0.0001
+cpu-epyc-chess_2b,chess_2b,cart_depth10,tree,48,ok,True,3.30035,3.2186,3.3915,3.30064,0.06371860359772849,10,1.0,105.53515499149216,86918989824.0,86893342720,86920527872,86912438272.0,17,9,4,1.0,,,,0.0
+cpu-epyc-chess_2b,chess_2b,c45_depth10_unpruned,tree,48,ok,True,4.1279,3.5965,4.3157,4.06327,0.23614765178685235,10,1.0,101.39950423501432,86918860800.0,86896799744,86921023488,86912309248.0,17,9,4,1.0,,,,0.0001

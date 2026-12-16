@@ -1,46 +1,47 @@
-CART on /dev/shm/power-bench-792/train.f32 (backend hybrid)
+CART on /dev/shm/power-bench-21/train.f32 (backend hybrid)
   rows 8100000 train, 784 features, 10 classes
   pruning off
-  repeat 1/16: train 8241.4 ms, unix 1795439488.060039 1795439496.302087
-  repeat 2/16: train 7658.4 ms, unix 1795439499.330549 1795439506.989414
-  repeat 3/16: train 7926.5 ms, unix 1795439509.987616 1795439517.914541
-  repeat 4/16: train 7853.5 ms, unix 1795439520.929627 1795439528.783648
-  repeat 5/16: train 7961.5 ms, unix 1795439531.791034 1795439539.753103
-  repeat 6/16: train 7783.0 ms, unix 1795439542.763273 1795439550.546647
-  repeat 7/16: train 7756.4 ms, unix 1795439553.678813 1795439561.435792
-  repeat 8/16: train 7772.4 ms, unix 1795439564.572624 1795439572.345482
-  repeat 9/16: train 7742.8 ms, unix 1795439575.372896 1795439583.116089
-  repeat 10/16: train 7999.0 ms, unix 1795439586.118417 1795439594.117949
-  repeat 11/16: train 7774.1 ms, unix 1795439597.075382 1795439604.849943
-  repeat 12/16: train 8085.4 ms, unix 1795439607.891792 1795439615.977712
-  repeat 13/16: train 7881.4 ms, unix 1795439619.006445 1795439626.888476
-  repeat 14/16: train 7846.6 ms, unix 1795439629.887105 1795439637.734251
-  repeat 15/16: train 8061.4 ms, unix 1795439640.793039 1795439648.855082
-  repeat 16/16: train 7839.5 ms, unix 1795439651.919119 1795439659.759001
+  repeat 1/18: train 7384.9 ms, unix 1797432380.895263 1797432388.280406
+  repeat 2/18: train 7319.8 ms, unix 1797432391.225654 1797432398.545743
+  repeat 3/18: train 7396.3 ms, unix 1797432401.486398 1797432408.883014
+  repeat 4/18: train 7470.9 ms, unix 1797432411.873730 1797432419.344967
+  repeat 5/18: train 7382.5 ms, unix 1797432422.391198 1797432429.773989
+  repeat 6/18: train 7411.1 ms, unix 1797432432.773302 1797432440.184670
+  repeat 7/18: train 7399.4 ms, unix 1797432443.146608 1797432450.546334
+  repeat 8/18: train 7518.2 ms, unix 1797432453.569656 1797432461.088164
+  repeat 9/18: train 7647.5 ms, unix 1797432464.071551 1797432471.719378
+  repeat 10/18: train 7472.3 ms, unix 1797432474.727998 1797432482.200634
+  repeat 11/18: train 7452.7 ms, unix 1797432485.282526 1797432492.735541
+  repeat 12/18: train 7613.2 ms, unix 1797432495.780226 1797432503.393801
+  repeat 13/18: train 7689.0 ms, unix 1797432506.372877 1797432514.062183
+  repeat 14/18: train 7357.8 ms, unix 1797432517.095417 1797432524.453501
+  repeat 15/18: train 7412.0 ms, unix 1797432527.491569 1797432534.903828
+  repeat 16/18: train 7493.0 ms, unix 1797432537.926482 1797432545.419809
+  repeat 17/18: train 7423.0 ms, unix 1797432548.432405 1797432555.855695
+  repeat 18/18: train 7403.9 ms, unix 1797432558.877005 1797432566.281211
 Tree:
   nodes 301939, leaves 150970, depth 115
   train accuracy 100.0000%
 Timings:
-  load                  1114.9 ms
-  gpu setup              665.0 ms
-  setup buffers          161.7 ms
-  setup allocate           8.6 ms
-  setup upload           477.1 ms
-  setup finish            17.6 ms
+  load                  1098.3 ms
+  gpu setup              535.1 ms
+  setup buffers           24.8 ms
+  setup allocate          23.2 ms
+  setup upload           464.1 ms
+  setup finish            23.0 ms
   presort                  0.0 ms
-  build                 7174.4 ms
+  build                 6868.8 ms
   prune                    0.0 ms
-  train total           7839.5 ms
-  evaluate               423.9 ms
+  train total           7403.9 ms
+  evaluate               412.0 ms
 Timeline:
-  span staging buffers: 0.028 62.143 ms
-  span hand-off buffers: 62.144 161.712 ms
-  span device memory: 161.713 170.332 ms
-  span upload: 170.332 647.409 ms
-  span x log x table: 647.410 648.205 ms
-  span x log x table copy: 648.206 664.950 ms
-  span presort (GPU): 174.141 648.297 ms
-  span cpu subtrees: 1698.420 7774.931 ms, busy 81367.501 ms in 5157 tasks
-  span build: 665.414 7839.859 ms
+  span staging buffers: 0.056 24.853 ms
+  span device memory: 24.854 48.059 ms
+  span upload: 48.060 512.144 ms
+  span x log x table: 512.151 512.591 ms
+  span x log x table copy: 512.592 535.070 ms
+  span presort (GPU): 51.318 513.045 ms
+  span cpu subtrees: 1490.159 7388.081 ms, busy 80362.425 ms in 5157 tasks
+  span build: 535.390 7404.180 ms
 Memory:
-  peak after training 44059844 KiB
+  peak after training 43928856 KiB

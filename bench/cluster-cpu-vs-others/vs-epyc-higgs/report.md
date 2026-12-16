@@ -18,8 +18,8 @@ Runtime footprint (peak RSS on the 200-row _baseline dataset): Weka J48 98 MiB, 
 
 | Implementation | Train time (median) | min–max | × ./tree | Peak RSS | RSS − footprint | Nodes | Leaves | Depth | Train acc. | Test acc. |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| ./tree | 346 ms | 321 ms–393 ms | 1.00× | 5.64 GiB | 5.64 GiB | 2,029 | 1,015 | 10 | 70.63% | 70.52% |
-| XGBoost CPU | 1.65 s | 1.59 s–1.87 s | 4.76× | 2.54 GiB |  | 2,033 | 1,017 | 10 | 70.62% | 70.51% |
+| ./tree | 306 ms | 298 ms–324 ms | 1.00× | 5.64 GiB | 5.64 GiB | 2,029 | 1,015 | 10 | 70.63% | 70.52% |
+| XGBoost CPU | 1.65 s | 1.59 s–1.87 s | 5.38× | 2.54 GiB |  | 2,033 | 1,017 | 10 | 70.62% | 70.51% |
 
 **C4.5, grown to depth 10, unpruned (only C4.5's collapse of useless splits)** (`c45_depth10_unpruned`), 1 thread
 
@@ -33,7 +33,7 @@ Runtime footprint (peak RSS on the 200-row _baseline dataset): Weka J48 98 MiB, 
 
 | Implementation | Train time (median) | min–max | × ./tree | Peak RSS | RSS − footprint | Nodes | Leaves | Depth | Train acc. | Test acc. |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| ./tree | 374 ms | 359 ms–447 ms | 1.00× | 5.67 GiB | 5.67 GiB | 935 | 468 | 10 | 63.76% | 63.73% |
-| YaDT | 18.9 s | 17.4 s–20.1 s | 50.55× | 4.83 GiB | 4.83 GiB | 1,045 | 523 | 10 | 70.22% | 70.09% |
+| ./tree | 339 ms | 332 ms–356 ms | 1.00× | 5.67 GiB | 5.66 GiB | 935 | 468 | 10 | 63.76% | 63.73% |
+| YaDT | 18.9 s | 17.4 s–20.1 s | 55.78× | 4.83 GiB | 4.83 GiB | 1,045 | 523 | 10 | 70.22% | 70.09% |
 
 Test accuracy is measured on 500,000 rows: its 95% interval is ±0.13 percentage points at most.

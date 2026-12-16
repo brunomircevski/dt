@@ -1,32 +1,31 @@
-CART on /dev/shm/power-bench-792/train.f32 (backend hybrid)
+CART on /dev/shm/power-bench-21/train.f32 (backend hybrid)
   rows 8100000 train, 784 features, 10 classes
   pruning off
-  repeat 1/2: train 7887.6 ms, unix 1795430933.803896 1795430941.691891
-  repeat 2/2: train 8089.7 ms, unix 1795430944.722637 1795430952.812764
+  repeat 1/2: train 7498.8 ms, unix 1797424928.695322 1797424936.194690
+  repeat 2/2: train 7360.1 ms, unix 1797424939.228397 1797424946.588838
 Tree:
   nodes 301939, leaves 150970, depth 115
   train accuracy 100.0000%
 Timings:
-  load                  1004.0 ms
-  gpu setup              652.8 ms
-  setup buffers          134.4 ms
-  setup allocate           7.6 ms
-  setup upload           477.6 ms
-  setup finish            33.2 ms
+  load                  1030.4 ms
+  gpu setup              512.5 ms
+  setup buffers           17.5 ms
+  setup allocate           5.3 ms
+  setup upload           465.5 ms
+  setup finish            24.2 ms
   presort                  0.0 ms
-  build                 7436.8 ms
+  build                 6847.6 ms
   prune                    0.0 ms
-  train total           8089.7 ms
-  evaluate               390.9 ms
+  train total           7360.1 ms
+  evaluate               419.9 ms
 Timeline:
-  span staging buffers: 0.028 54.348 ms
-  span hand-off buffers: 54.349 134.386 ms
-  span device memory: 134.387 142.011 ms
-  span upload: 142.011 619.647 ms
-  span x log x table: 619.647 620.351 ms
-  span x log x table copy: 620.351 652.765 ms
-  span presort (GPU): 145.223 620.530 ms
-  span cpu subtrees: 1698.863 8072.225 ms, busy 82014.960 ms in 5157 tasks
-  span build: 653.285 8090.105 ms
+  span staging buffers: 0.018 17.541 ms
+  span device memory: 17.542 22.799 ms
+  span upload: 22.800 488.325 ms
+  span x log x table: 488.328 488.781 ms
+  span x log x table copy: 488.781 512.462 ms
+  span presort (GPU): 26.252 489.237 ms
+  span cpu subtrees: 1446.994 7345.222 ms, busy 80060.056 ms in 5157 tasks
+  span build: 512.781 7360.417 ms
 Memory:
-  peak after training 43643324 KiB
+  peak after training 43927408 KiB

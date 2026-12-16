@@ -1,9 +1,9 @@
-2026-11-23 01:50:46  hybrid-vs-gpu-only/cuda-hopper-higgs
-2026-11-23 01:55:48  hybrid-vs-gpu-only/gpuonly-hopper-higgs
-2026-11-23 02:01:26  hybrid-vs-gpu-only/cuda-hopper-mnist8m
-2026-11-23 03:03:30  hybrid-vs-gpu-only/gpuonly-hopper-mnist8m
-2026-11-23 04:09:04  hybrid-vs-gpu-only/profile/cuda-hopper-mnist8m (--profile)
-2026-11-23 05:09:57  hybrid-vs-gpu-only/profile/gpuonly-hopper-mnist8m (--profile)
-2026-11-23 06:17:18  hybrid-vs-gpu-only/cuda-hopper-sorel_4m
-2026-11-23 07:53:51  hybrid-vs-gpu-only/gpuonly-hopper-sorel_4m
-2026-11-23 09:34:19  done
+2026-12-15 06:04:23  hybrid-vs-gpu-only/cuda-hopper-higgs
+2026-12-15 06:19:39  hybrid-vs-gpu-only/gpuonly-hopper-higgs
+2026-12-15 06:36:33  hybrid-vs-gpu-only/cuda-hopper-mnist8m
+2026-12-15 11:12:09  hybrid-vs-gpu-only/gpuonly-hopper-mnist8m
+2026-12-15 15:44:18  hybrid-vs-gpu-only/profile/cuda-hopper-mnist8m (--profile)
+2026-12-15 20:25:03  hybrid-vs-gpu-only/profile/gpuonly-hopper-mnist8m (--profile)
+2026-12-16 00:51:30  hybrid-vs-gpu-only/cuda-hopper-sorel_4m
+2026-12-16 06:08:34  hybrid-vs-gpu-only/gpuonly-hopper-sorel_4m
+2026-12-16 09:48:00  done

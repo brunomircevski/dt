@@ -1,1 +1,1 @@
-gpuonly cuda
+parallel gpuonly cuda

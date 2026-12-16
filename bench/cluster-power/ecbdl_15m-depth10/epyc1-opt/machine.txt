@@ -1,0 +1,32 @@
+job 22 on epyc1, 2026-12-15T20:40:34+01:00, kind cpu
+commit 8e83e7b09be7
+data bench/tools/data/ecbdl/train.f32 (first 15000000 rows), reps 3 simple=10 serial=10, target 120 s, idle 300 s, cal 60 s, pre 20 s, warm-up 2 s, algos cart c45, impls parallel
+protocol -d 10
+command parallel taskset -c 0-47 ./tree_cpu --parallel --threads 48 
+kernel 7.0.0-44-generic
+dmi Dell Inc. PowerEdge R6725
+Model name:                              AMD EPYC 9255 24-Core Processor
+Core(s) per socket:                      24
+Socket(s):                               2
+NUMA node(s):                            2
+governor amd-pstate-epp performance
+cpus available 48
+power1_accuracy 90.0%
+power1_average 401000000
+power1_average_interval 2000
+power1_average_interval_max 604800000
+power1_average_interval_min 2000
+power1_is_battery 0
+power1_model_number PowerEdge
+power1_oem_info ___DELL
+power1_serial_number 
+rapl_max intel-rapl:0 package-0 65532610987
+rapl_max intel-rapl:0:0 core 65532610987
+rapl_max intel-rapl:1 package-1 65532610987
+rapl_max intel-rapl:1:0 core 65532610987
+               total        used        free      shared  buff/cache   available
+Mem:             503           5         440           0          59         497
+node 0 free: 222118 MB
+node 1 free: 228751 MB
+repeat parallel cart 31 (warm-up train 4050.8 ms)
+repeat parallel c45 30 (warm-up train 4246.5 ms)

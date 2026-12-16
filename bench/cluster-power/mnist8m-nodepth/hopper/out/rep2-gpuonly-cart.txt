@@ -1,40 +1,40 @@
-CART on /dev/shm/power-bench-792/train.f32 (backend gpu)
+CART on /dev/shm/power-bench-21/train.f32 (backend gpu-only)
   rows 8100000 train, 784 features, 10 classes
   pruning off
-  repeat 1/12: train 12128.1 ms, unix 1795434585.312663 1795434597.441382
-  repeat 2/12: train 11964.0 ms, unix 1795434600.574867 1795434612.539147
-  repeat 3/12: train 12169.7 ms, unix 1795434615.705389 1795434627.875666
-  repeat 4/12: train 12280.9 ms, unix 1795434631.005106 1795434643.286676
-  repeat 5/12: train 11909.8 ms, unix 1795434646.407075 1795434658.317154
-  repeat 6/12: train 11979.3 ms, unix 1795434661.504895 1795434673.484904
-  repeat 7/12: train 11932.0 ms, unix 1795434676.526904 1795434688.459327
-  repeat 8/12: train 11819.5 ms, unix 1795434691.575303 1795434703.395102
-  repeat 9/12: train 12035.2 ms, unix 1795434706.611790 1795434718.647610
-  repeat 10/12: train 12336.4 ms, unix 1795434721.781065 1795434734.118203
-  repeat 11/12: train 12347.9 ms, unix 1795434737.182048 1795434749.530640
-  repeat 12/12: train 12140.1 ms, unix 1795434752.582750 1795434764.723557
+  repeat 1/12: train 11812.8 ms, unix 1797427453.936150 1797427465.749581
+  repeat 2/12: train 11954.1 ms, unix 1797427468.798884 1797427480.753645
+  repeat 3/12: train 11723.5 ms, unix 1797427483.802336 1797427495.526204
+  repeat 4/12: train 11689.2 ms, unix 1797427498.489226 1797427510.178872
+  repeat 5/12: train 11702.0 ms, unix 1797427513.194671 1797427524.897408
+  repeat 6/12: train 11450.1 ms, unix 1797427527.941633 1797427539.392166
+  repeat 7/12: train 11657.8 ms, unix 1797427542.405175 1797427554.063324
+  repeat 8/12: train 11413.6 ms, unix 1797427557.094185 1797427568.508097
+  repeat 9/12: train 11689.0 ms, unix 1797427571.494260 1797427583.183623
+  repeat 10/12: train 11667.2 ms, unix 1797427586.275750 1797427597.943267
+  repeat 11/12: train 11792.5 ms, unix 1797427601.000206 1797427612.793286
+  repeat 12/12: train 11447.5 ms, unix 1797427615.837549 1797427627.285425
 Tree:
   nodes 301939, leaves 150970, depth 115
   train accuracy 100.0000%
 Timings:
-  load                   917.6 ms
-  gpu setup              815.2 ms
-  setup buffers           82.4 ms
-  setup allocate           9.8 ms
-  setup upload           694.5 ms
-  setup finish            28.5 ms
+  load                   980.1 ms
+  gpu setup              504.1 ms
+  setup buffers           17.7 ms
+  setup allocate           6.1 ms
+  setup upload           467.4 ms
+  setup finish            12.9 ms
   presort                  0.0 ms
-  build                11324.9 ms
+  build                10943.4 ms
   prune                    0.0 ms
-  train total          12140.1 ms
-  evaluate               403.1 ms
+  train total          11447.5 ms
+  evaluate               402.4 ms
 Timeline:
-  span staging buffers: 0.021 82.382 ms
-  span device memory: 82.383 92.223 ms
-  span upload: 92.225 786.681 ms
-  span x log x table: 786.684 788.185 ms
-  span x log x table copy: 788.186 815.179 ms
-  span presort (GPU): 97.287 787.603 ms
-  span build: 815.827 12140.770 ms
+  span staging buffers: 0.065 17.766 ms
+  span device memory: 17.767 23.863 ms
+  span upload: 23.863 491.249 ms
+  span x log x table: 491.252 491.755 ms
+  span x log x table copy: 491.755 504.123 ms
+  span presort (GPU): 27.270 492.166 ms
+  span build: 504.420 11447.844 ms
 Memory:
-  peak after training 26681076 KiB
+  peak after training 26683076 KiB

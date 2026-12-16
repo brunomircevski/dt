@@ -543,7 +543,7 @@ def gpulibs():
     fig, axes = plt.subplots(1, 2, figsize=(FULL, 0.62), sharey=True,
                              gridspec_kw=dict(wspace=0.12))
     for ax, p, title, xhi, ticks in [
-        (axes[0], "higgs", r"\textbf{(a) HIGGS}, depth $\le$ 10", 0.39, [0, 0.1, 0.2, 0.3]),
+        (axes[0], "higgs", r"\textbf{(a) HIGGS}, depth $\le$ 10", 0.25, [0, 0.1, 0.2]),
         (axes[1], "higgs-depth30", r"\textbf{(b) HIGGS}, depth $\le$ 30", 1.13, [0, 0.25, 0.5, 0.75, 1.0]),
     ]:
         tools = load_panel(p)
@@ -758,8 +758,8 @@ def depth_ratio():
         ax.text(x[-1] + 0.25, best_r, rf"{best_r:.2f}$\times$", fontsize=FS_ANN, va="center", color=best_c)
         ax.set_xticks(x, ["5", "10", "15", "20", "25", "30", r"$\infty$"])
         ax.set_xlim(-0.4, len(depths) + 0.15)
-        ax.set_ylim(0.45, 2.05)
-        ax.set_yticks([0.5, 1, 1.5, 2])
+        ax.set_ylim(0.8, 2.45)
+        ax.set_yticks([1, 1.5, 2])
         ax.grid(axis="y", color=GRID, lw=0.3, zorder=0)
         ax.set_title(rf"\textbf{{{name}}}", pad=3)
     axes[1].set_xlabel("maximum depth", labelpad=1.5)

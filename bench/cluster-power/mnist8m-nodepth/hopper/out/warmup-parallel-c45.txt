@@ -1,17 +1,17 @@
-C4.5 on /dev/shm/power-bench-792/train.f32 (backend multicore)
+C4.5 on /dev/shm/power-bench-21/train.f32 (backend parallel)
   rows 8100000 train, 784 features, 10 classes
   pruning off
-  repeat 1/2: train 34287.0 ms, unix 1795430954.685810 1795430988.974380
-  repeat 2/2: train 34407.4 ms, unix 1795430989.175078 1795431023.584417
+  repeat 1/2: train 32899.6 ms, unix 1797424948.127550 1797424981.028256
+  repeat 2/2: train 33018.4 ms, unix 1797424981.185526 1797425014.205220
 Tree:
   nodes 218325, leaves 109163, depth 147
   train accuracy 99.6117%
 Timings:
-  load                  1058.8 ms
-  presort               1998.9 ms
-  build                32398.9 ms
-  prune                    9.7 ms
-  train total          34407.4 ms
-  evaluate               406.1 ms
+  load                   810.8 ms
+  presort               1850.8 ms
+  build                31162.7 ms
+  prune                    4.8 ms
+  train total          33018.4 ms
+  evaluate               389.8 ms
 Memory:
-  peak after training 76629900 KiB
+  peak after training 76628612 KiB
