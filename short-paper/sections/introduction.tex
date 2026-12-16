@@ -1,0 +1,19 @@
+\section{Introduction}
+\label{sec:intro}
+
+Decision trees are among the most widely used models in machine learning and data mining~\cite{costa2023survey}. Their predictions are easy to inspect and explain, so they suit applications in which a model must be understood or audited. They also form the basis of ensemble methods such as random forests~\cite{breiman2001rf} and gradient boosting~\cite{chen2016xgboost,ke2017lightgbm}. Classical algorithms such as CART~\cite{breiman1984cart} induce trees top-down by recursively partitioning the training data.
+
+Inducing a decision tree is generally regarded as inexpensive. On large-scale data, however, every split requires evaluating candidate thresholds over millions of samples, and even inducing a single tree becomes costly. Such large-scale datasets, some with thousands of attributes, are now common in many fields, including particle physics~\cite{baldi2014higgs}, bioinformatics~\cite{triguero2015ecbdl}, and malware detection~\cite{harang2020sorel}. On these datasets, a straightforward sequential implementation takes minutes to hours per tree. In practice, a tree is rarely induced only once. Parameter tuning (e.g., maximum depth or pruning strength), cross-validation, and ensemble methods all repeat tree induction tens to thousands of times. Current high-performance tree libraries such as XGBoost~\cite{chen2016xgboost}, LightGBM~\cite{ke2017lightgbm}, and cuML~\cite{raschka2020cuml} reduce this cost by parallelizing tree building and binning numeric attributes before induction. As a result, their thresholds and trees usually differ from those of classical top-down tree induction.
+
+In this paper, we propose fast multicore CPU and GPU implementations of classical top-down CART decision tree induction. We use the GPU when the data fits into its memory and the CPU otherwise. Our approach reduces the sequential workload by presorting attributes and skipping provably suboptimal thresholds, and builds parallel multicore CPU and GPU implementations directly on this design.
+
+We evaluate all implementations on five public real-world datasets of 4.5 to 32 million samples on a multicore CPU server and a GPU server. We compare their test accuracy, training time, and memory usage with those of scikit-learn~\cite{pedregosa2011sklearn}. When the data fits in GPU memory, our GPU implementation is the fastest in our measurements; otherwise, our multicore CPU implementation remains fast.
+
+The main contributions of this paper are:
+\begin{itemize}
+\item fast implementations of classical top-down CART tree induction for multicore CPUs and GPUs;
+\item an experimental analysis of training time, memory usage, and multicore scaling on large-scale datasets and current hardware;
+\item an open-source release of all implementations.\footnote{\plan{Repository URL.}}
+\end{itemize}
+
+The rest of the paper is organized as follows. Section~\ref{sec:related} reviews related work. Section~\ref{sec:impl} describes our approach, and Section~\ref{sec:design} outlines the experimental setup. Section~\ref{sec:results} presents and discusses the results, and Section~\ref{sec:conclusion} concludes the paper.

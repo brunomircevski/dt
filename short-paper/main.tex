@@ -1,0 +1,67 @@
+\documentclass[runningheads]{llncs}
+%
+\usepackage[T1]{fontenc}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\renewcommand\UrlFont{\color{blue}\rmfamily}
+\urlstyle{rm}
+%
+\graphicspath{{figs/}}
+% Float placement: fill pages with text around figures and tables instead of leaving
+% half-empty float pages. Only LaTeX's float-placement limits are changed; the float
+% gaps (\textfloatsep, \floatsep, \intextsep) stay at llncs's values, because the
+% llncs docs ask authors not to change spacing and Springer's typesetters undo it.
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.85}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{4}
+\newcommand{\plan}[1]{{\color{blue}\itshape[#1]}}
+% Names of this work's implementations in the paper (one place to rename).
+\newcommand{\ImplSerial}{Serial}
+\newcommand{\ImplParallel}{Parallel CPU}
+\newcommand{\ImplGpu}{Parallel GPU}
+%
+\begin{document}
+%
+\title{Large-Scale Decision Tree Induction on Multicore CPUs and GPUs}
+\titlerunning{Large-Scale Decision Tree Induction on Multicore CPUs and GPUs}
+%
+\author{Bruno Mirčevski\orcidID{0009-0007-1008-6708} \and Krzysztof Jurczuk\orcidID{0000-0001-6469-1769}}
+\authorrunning{B. Mirčevski and K. Jurczuk}
+\institute{Faculty of Computer Science, Bialystok University of Technology,\\
+Bialystok, Poland}
+%
+\maketitle
+%
+
+\begin{abstract}
+Top-down decision tree induction is generally regarded as computationally inexpensive. However, on datasets with millions of samples, even inducing a single tree can be costly. Repeating it for parameter tuning, cross-validation, and ensemble methods can lead to substantial overall computation times. We therefore propose fast multicore CPU and GPU implementations of classical top-down CART decision tree induction. We use the GPU when the data fits in GPU memory and the CPU otherwise, keeping CART's exact split search instead of histogram binning. We evaluate all implementations on five large-scale, real-world datasets (4.5--32 million samples). Using 48 CPU cores speeds up our single-core implementation by up to 41$\times$, and an H100 GPU is up to another 1.7$\times$ faster. On MNIST8M, our single-core implementation is 9.1$\times$ faster than scikit-learn on the same CART tree, while 48 CPU cores and the H100 GPU are 333$\times$ and 469$\times$ faster, respectively.
+
+\keywords{Decision trees \and Top-down induction \and CART \and Parallel computing \and GPU}
+\end{abstract}
+%
+\input{sections/introduction}
+\input{sections/related-work}
+\input{sections/approach}
+\input{sections/experiment-design}
+\input{sections/results}
+\input{sections/conclusion}
+
+\begin{credits}
+	\subsubsection{\ackname}
+	This work was supported by Bialystok University of Technology, Poland, under Grant WZ/WI-IIT/4/2026 funded by the Ministry of Science and Higher Education.
+	
+	\subsubsection{\discintname}
+	The authors have no competing interests to declare that are
+	relevant to the content of this article. 
+\end{credits}
+
+\bibliographystyle{splncs04}
+\bibliography{references}
+\end{document}

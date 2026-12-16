@@ -1,0 +1,8 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+Classical top-down decision tree induction does not have to be slow on large-scale data. We present fast multicore CPU and GPU implementations of CART that preserve its exact split search. Presorting, threshold skipping, and parallel execution cut training time on multi-million-sample datasets from minutes to seconds. On MNIST8M, single-core \ImplSerial{} is 9.1$\times$ faster than scikit-learn while producing the same CART tree, and parallel execution widens that gap to over two orders of magnitude. Repeated tree induction for parameter tuning and cross-validation thus becomes practical on tens of millions of samples.
+
+Our experiments point to a clear division across hardware. When a dataset fits in GPU memory, \ImplGpu{} on an H100 is 1.2--1.7$\times$ faster than 48-core \ImplParallel{} on \texttt{epyc}. For datasets that exceed GPU memory, \ImplParallel{} remains a fast alternative, scaling up to 41$\times$ on 48 cores over a single core.
+
+Once presorting and threshold skipping reduce sorting and split search, parallel induction appears limited primarily by memory bandwidth and GPU memory capacity. Further speedups therefore depend less on faster split scoring than on reducing memory traffic and scaling past a single GPU. Future work could extend this approach to multi-GPU or out-of-core execution, to other split criteria, and to ensembles that reuse presorted attributes across trees.
