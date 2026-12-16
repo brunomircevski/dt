@@ -7,7 +7,7 @@
 % rpart there was grown with cp 0, not -1 (Section 4): pruned at alpha 1e-5 both give the same tree (HIGGS 400k rows, depth 8, checked 2026-12-01).
 Because all our implementations build identical trees (Section~\ref{sec:impl}), Table~\ref{tab:accuracy} reports one column per algorithm alongside existing libraries. We also verified our trees node by node against scikit-learn (CART) and Release 8 of Quinlan's C4.5 on reference datasets. They differ only on exact ties, on thresholds between values closer than $10^{-7}$ (which scikit-learn skips), and where Release 8 rounds a C4.5 gain to single precision.
 
-In Table~\ref{tab:accuracy}, our CART trees match scikit-learn and rpart within 0.01\,pp, except on SOREL 4M, where the $10^{-7}$ tolerance causes a 0.20 percentage point (pp) gap to scikit-learn. Histogram-based cuML and XGBoost stay within 0.11\,pp, so binning barely affects test accuracy on these datasets. Exact split search therefore matters mainly when classical trees must be reproduced. For C4.5, our trees stay within 0.02\,pp of Weka J48 and 0.36\,pp of YaDT. The exception is HIGGS, where YaDT chooses a different root split and builds a more CART-like tree with higher accuracy.
+In Table~\ref{tab:accuracy}, our CART trees match scikit-learn and rpart within 0.01 percentage points (pp), except on SOREL 4M, where the $10^{-7}$ tolerance causes a 0.20\,pp gap to scikit-learn. Histogram-based cuML and XGBoost stay within 0.11\,pp, so binning barely affects test accuracy on these datasets. For C4.5, our trees stay within 0.02\,pp of Weka J48 and 0.36\,pp of YaDT. The exception is HIGGS, where YaDT chooses a different root split and builds a more CART-like tree with higher accuracy.
 
 % bench/cluster-accuracy-pruned/report.csv (one run per case, 2026-11-24/25, ./tree 4de42544, tree code as 7f98876f;
 % YaDT ECBDL/SOREL with 48 threads, 2026-11-26).
@@ -123,14 +123,14 @@ On HIGGS at depth 10, extra setup leaves \ImplHybrid{} slower (Fig.~\ref{fig:hyb
 \begin{figure}[tbp]
 \centering
 \includegraphics[width=\textwidth]{results-gpulibs.pdf}
-\caption{Runtime breakdown of one CART tree on HIGGS with \ImplGpu{} and \ImplHybrid{} (H100). At depth $\le 10$, extra setup makes \ImplHybrid{} slower; at depth $\le 30$, concurrent CPU subtree building makes it faster.}
+\caption{Runtime breakdown of one CART tree on HIGGS with \ImplGpu{} and \ImplHybrid{} (H100) at depths $\le 10$ and $\le 30$.}
 \label{fig:hybrid-breakdown}
 \end{figure}
 
 \subsection{Scaling in Threads and Samples}
 \label{sec:scaling}
 
-Figure~\ref{fig:scaling} shows that multicore scaling depends on the number of attributes and on the server. On \texttt{epyc}, wide datasets (MNIST8M and SOREL-20M) keep all 48 threads busy across both sockets, reaching up to 40$\times$ speedup over single thread. HIGGS reaches only about 20$\times$. This is likely due to its 28 attributes and short training time (under 0.4\,s), which leave little work to share. On \texttt{dell}, speedup is lower than on \texttt{epyc} beyond a few threads, consistent with its lower memory bandwidth (Table~\ref{tab:hardware}).
+Figure~\ref{fig:scaling} shows that multicore scaling depends on the number of attributes and on the server. On \texttt{epyc}, wide datasets (MNIST8M and SOREL-20M) keep all 48 threads busy across both sockets, reaching up to 40$\times$ speedup over a single thread. HIGGS reaches only about 20$\times$. This is likely due to its 28 attributes and short training time (under 0.4\,s), which leave little work to share. On \texttt{dell}, speedup is lower than on \texttt{epyc} beyond a few threads, consistent with its lower memory bandwidth (Table~\ref{tab:hardware}).
 
 % bench/cluster-cpu-scaling/cpu-{epyc,dell}-{higgs,mnist8m,sorel}/scaling.csv; paper/tools/charts.py scaling_final
 \begin{figure}[tbp]
@@ -140,7 +140,7 @@ Figure~\ref{fig:scaling} shows that multicore scaling depends on the number of a
 \label{fig:scaling}
 \end{figure}
 
-Figure~\ref{fig:chess} breaks down training time on CHESS. Fixed setup dominates \ImplGpu{} at 10M samples, but \ImplGpu{} overtakes \ImplParallel{} by 100M. With no small nodes to move to the CPU, \ImplHybrid{} stays slightly slower than \ImplGpu{} at every size. From 1B to 2B samples, training time scales nearly linearly (2.1$\times$) for both \ImplParallel{} and \ImplGpu{}. At 2B samples, split search takes only a small share; most of the time goes to presorting, partitioning, and host--device transfers. At this scale, tree building is limited by memory traffic rather than arithmetic.
+Figure~\ref{fig:chess} breaks down training time on CHESS. Fixed setup dominates \ImplGpu{} at 10M samples, but \ImplGpu{} overtakes \ImplParallel{} by 100M. With no small nodes to move to the CPU, \ImplHybrid{} stays slightly slower than \ImplGpu{} at every size. From 1B to 2B samples, training time scales nearly linearly (2.1$\times$) for both \ImplParallel{} and \ImplGpu{}. At 2B samples, split search takes only a small share; memory traffic from presorting, partitioning, and host--device transfers dominates.
 
 % bench/cluster-profiling/{cpu-epyc,gpuonly-hopper,cuda-hopper}-chess_{10m,100m,1b,2b} (profiled runs, CART);
 % paper/tools/charts.py chess
@@ -171,4 +171,4 @@ On MNIST8M without a maximum depth (Fig.~\ref{fig:energy}b), \ImplHybrid{} keeps
 
 Memory capacity and bandwidth are the main hardware limits. Our optimizations substantially increase peak memory because they require storing presorted attributes and spare partitioning buffers (Fig.~\ref{fig:libs}). Because our GPU-based implementations target a single device, the largest datasets do not fit in GPU memory. Once suboptimal thresholds are skipped, memory traffic and host--device transfers become the bottleneck. This caps single-tree GPU speedups over a 48-core CPU and hurts scaling on lower-bandwidth servers. Moreover, \ImplHybrid{} has a narrow scope because it is faster than \ImplGpu{} only on very deep trees, which are uncommon in practice.
 
-Our design and experiments also have several limitations. Keeping presorted attributes for exact split search costs memory even though binning barely affects test accuracy on our datasets (Section~\ref{sec:accuracy}). Exactness therefore matters mainly when classical trees must be reproduced. We further restrict our implementations to single classification trees on numeric attributes without missing values. Our upper bounds for skipping blocks and tiles also apply only to two-class problems. Because MNIST8M is our only multiclass dataset, multiclass behavior is less thoroughly tested. Finally, we evaluate single trees rather than full ensembles, which reuse data preparation and subsample data or attributes per tree. In that setting, histogram-based libraries may benefit more than in single-tree training.
+Our design and experiments also have several limitations. Keeping presorted attributes for exact split search increases memory usage without a clear accuracy advantage over binning (Section~\ref{sec:accuracy}). Exactness therefore matters mainly when classical trees must be reproduced. We further restrict our implementations to single classification trees on numeric attributes without missing values. Our upper bounds for skipping blocks and tiles also apply only to two-class problems. Because MNIST8M is our only multiclass dataset, multiclass behavior is less thoroughly tested. Finally, we evaluate single trees rather than full ensembles, which reuse data preparation and subsample data or attributes per tree. In that setting, histogram-based libraries may benefit more than in single-tree training.
