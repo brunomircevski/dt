@@ -165,7 +165,7 @@ def perf():
     # ---- (a) MNIST8M vs scikit-learn (scikit-learn first, no Serial Baseline)
     groups = [
         ("scikit-learn", "cpu", "sklearn", PROTO_CART, None),
-        ("Serial", "scaling", "tree", PROTO_CART, 1),
+        ("Serial Opt.", "scaling", "tree", PROTO_CART, 1),
         ("Parallel CPU", "scaling", "tree", PROTO_CART, 48),
         ("Parallel GPU", "gpuonly", "tree_gpu_only", PROTO_CART, None),
     ]
