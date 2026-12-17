@@ -74,18 +74,18 @@ Time per tree (./tree's train time) against the first tree of each process and t
 | Serial-Simple | epyc | C4.5 | 2,599 s | 2,599 s (+0.0%) | 2,628 s (-1.1%) |
 | Serial-Opt | epyc | CART | 147 s | 147 s (+0.0%) | 148 s (-1.0%) |
 | Serial-Opt | epyc | C4.5 | 150 s | 150 s (+0.0%) | 149 s (+1.2%) |
-| Multicore | epyc | CART | 4.04 s | 4.03 s (+0.3%) | 4.04 s (+0.1%) |
-| Multicore | epyc | C4.5 | 4.28 s | 4.24 s (+0.7%) | 4.27 s (+0.1%) |
+| Multicore | epyc | CART | 4.04 s | 4.03 s (+0.3%) | 4.03 s (+0.4%) |
+| Multicore | epyc | C4.5 | 4.28 s | 4.24 s (+0.7%) | 4.25 s (+0.5%) |
 | Serial-Simple | hopper | CART | 2,550 s | 2,550 s (+0.0%) | – |
 | Serial-Simple | hopper | C4.5 | 2,785 s | 2,785 s (+0.0%) | – |
 | Serial-Opt | hopper | CART | 251 s | 251 s (+0.0%) | – |
 | Serial-Opt | hopper | C4.5 | 259 s | 259 s (+0.0%) | – |
 | Multicore | hopper | CART | 8.53 s | 8.82 s (-3.3%) ! | – |
 | Multicore | hopper | C4.5 | 9.11 s | 9.34 s (-2.5%) | – |
-| GPU | hopper | CART | 2.56 s | 2.65 s (-3.4%) ! | 2.72 s (-5.8%) ! |
-| GPU | hopper | C4.5 | 2.6 s | 2.63 s (-1.1%) | 2.75 s (-5.5%) ! |
-| Hybrid | hopper | CART | 2.54 s | 2.6 s (-2.6%) | 2.7 s (-6.1%) ! |
-| Hybrid | hopper | C4.5 | 2.58 s | 2.67 s (-3.2%) ! | 2.7 s (-4.5%) ! |
+| GPU | hopper | CART | 2.56 s | 2.65 s (-3.4%) ! | 2.58 s (-0.7%) |
+| GPU | hopper | C4.5 | 2.6 s | 2.63 s (-1.1%) | 2.62 s (-0.6%) |
+| Hybrid | hopper | CART | 2.54 s | 2.6 s (-2.6%) | 2.43 s (+4.5%) ! |
+| Hybrid | hopper | C4.5 | 2.58 s | 2.67 s (-3.2%) ! | 2.46 s (+5.1%) ! |
 
 ### Warm-up check
 

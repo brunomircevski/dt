@@ -75,7 +75,7 @@ XGBoost~\cite{chen2016xgboost}        & 3.4.1  & CART & GPU                     
 \subsection{Protocol and Measurement}
 \label{sec:protocol}
 
-Each run executes in a fresh process: it loads the dataset, builds a single tree, and exits. Unless stated otherwise, trees are unpruned with a maximum depth of 10; pruning is enabled only in the accuracy comparison. We run each timing configuration ten times and report the mean. We record training time, peak host and GPU memory, test accuracy, and energy per tree.
+Each run executes in a fresh process: it loads the dataset, builds a single tree, and exits. Unless stated otherwise, trees are unpruned with a maximum depth of 10; pruning is enabled only in the accuracy comparison. We run each timing configuration up to 30 times (ten times for slow single-core baselines and existing CPU libraries) and report the mean. We stage datasets in host memory when space allows and briefly load target CPU cores before each run to stabilize frequencies. We record training time, peak host and GPU memory, test accuracy, and energy per tree.
 
 Training time covers all work once the training set is in host memory: memory allocation, GPU upload, presorting or binning, and tree building. It excludes file I/O, process startup, prediction, and evaluation. On the GPU, only the CUDA context is initialized before the timer starts. Training time therefore includes kernel loading, memory-pool setup, and page-locked buffer allocation. Both our GPU-based implementations and the GPU libraries start from the same single-precision, column-major data in host memory. All of them use our staged upload (Section~\ref{sec:impl-gpu}) so that comparisons reflect data preparation and tree building rather than data transfer speed.
 
@@ -84,4 +84,4 @@ To measure energy on \texttt{epyc} and \texttt{hopper}, we use their power-suppl
   \texttt{epyc:}   &\quad 36\,\mathrm{W} + 1.36\,P_{\mathrm{CPU}}, \\
   \texttt{hopper:} &\quad 54\,\mathrm{W} + 1.03\,P_{\mathrm{CPU}} + P_{\mathrm{GPU}}.
 \end{align*}
-We integrate this modeled power over each tree's training time and report the mean energy per tree. The models agree with the power-supply meters within 1.3\,\%, and training times match the timing runs within 7\,\%.
+We integrate this modeled power over each tree's training time and report the mean energy per tree. The models agree with the power-supply meters within 1.3\,\%, and training times match the timing runs within 6\,\%.

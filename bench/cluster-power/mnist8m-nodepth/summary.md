@@ -50,7 +50,7 @@ Time per tree (./tree's train time) against the first tree of each process and t
 | Multicore | epyc | C4.5 | 16.7 s | 16.7 s (+0.1%) | – |
 | Multicore | hopper | CART | 27.8 s | 27.8 s (+0.1%) | – |
 | Multicore | hopper | C4.5 | 33.1 s | 33.1 s (+0.1%) | – |
-| GPU | hopper | CART | 11.7 s | 11.7 s (+0.1%) | 12 s (-2.5%) |
-| GPU | hopper | C4.5 | 14.6 s | 14.3 s (+1.6%) | 15 s (-2.9%) |
-| Hybrid | hopper | CART | 7.43 s | 7.42 s (+0.1%) | 7.77 s (-4.4%) ! |
-| Hybrid | hopper | C4.5 | 8.86 s | 8.85 s (+0.0%) | 9.07 s (-2.3%) |
+| GPU | hopper | CART | 11.7 s | 11.7 s (+0.1%) | 11.8 s (-1.2%) |
+| GPU | hopper | C4.5 | 14.6 s | 14.3 s (+1.6%) | 14.9 s (-2.1%) |
+| Hybrid | hopper | CART | 7.43 s | 7.42 s (+0.1%) | 7.39 s (+0.6%) |
+| Hybrid | hopper | C4.5 | 8.86 s | 8.85 s (+0.0%) | 8.77 s (+1.0%) |

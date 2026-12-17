@@ -652,80 +652,11 @@
      "30"
     ]
    }
-  },
-  "cart_depth10_trees10": {
-   "title": "CART, 10 identical trees in one fit, grown to depth 10, no pruning",
-   "impls": {
-    "cuml": {
-     "depth": 10,
-     "trees": 10
-    },
-    "xgboost": {
-     "depth": 10,
-     "trees": 10
-    }
-   }
-  },
-  "cart_depth30_trees10": {
-   "title": "CART, 10 identical trees in one fit, grown to depth 30, no pruning",
-   "impls": {
-    "cuml": {
-     "depth": 30,
-     "trees": 10
-    },
-    "xgboost": {
-     "depth": 30,
-     "trees": 10
-    }
-   }
   }
  },
- "impls": {
-  "tree": {
-   "label": "./tree",
-   "threads": "multi"
-  },
-  "tree_cuda": {
-   "label": "./tree Hybrid",
-   "threads": "all"
-  },
-  "tree_gpu_only": {
-   "label": "./tree GPU",
-   "threads": "all"
-  },
-  "tree_simple": {
-   "label": "./tree simple",
-   "threads": "single"
-  },
-  "sklearn": {
-   "label": "scikit-learn",
-   "threads": "single"
-  },
-  "rpart": {
-   "label": "rpart",
-   "threads": "single"
-  },
-  "j48": {
-   "label": "Weka J48",
-   "threads": "single"
-  },
-  "yadt": {
-   "label": "YaDT",
-   "threads": "multi"
-  },
-  "cuml": {
-   "label": "cuML",
-   "threads": "all"
-  },
-  "xgboost": {
-   "label": "XGBoost",
-   "threads": "all"
-  },
-  "xgb_cpu": {
-   "label": "XGBoost CPU",
-   "threads": "all"
-  }
- },
+ "impls": [
+  "tree"
+ ],
  "datasets": {
   "_baseline": {
    "name": "_baseline",

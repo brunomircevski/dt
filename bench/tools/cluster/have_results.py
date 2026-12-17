@@ -89,7 +89,7 @@ def have_run(target, impls, protocols, threads, runs, long_runs, env=""):
 
 def split(vs, root=RESULTS):
     """./tree's runs of a vs folder -> the per-dataset folders (see the module text)."""
-    vs = Path(vs)
+    vs, root = Path(vs).resolve(), Path(root).resolve()
     machine = json.loads((vs / "machine.json").read_text())
     plan = json.loads((vs / "plan.json").read_text())
     rows = rows_of(vs)
