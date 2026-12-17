@@ -17,6 +17,7 @@ Working note for `paper/main.tex` and `paper/sections/*.tex` (per `paper-writing
 - Active voice for author actions ("we evaluate", "we subsample"); concise passive is fine for algorithm/system behavior.
 - Plain, direct language; no colloquialisms ("cheap", "blew up") and no empty hype words ("novel", "powerful", "delve", "seamlessly").
 - Keep subject--verb agency and comparisons strictly literal: attribute actions to the right actor (implementations *store* data; optimizations *require storing* it), compare only like-for-like categories, and verify generalizations (e.g., "most existing libraries") against the figures and tables.
+- Keep verbs, objects, and domain words explicit in context: name what an action operates on and why (scan *sorted attributes* or *thresholds*, never *nodes* or *children*; use *split search* when bare *scanning* would be unclear). Never overload a core domain word with a second meaning (*split* = tree split, not dividing work; *partition* = routing a node's samples to children, not cluster data placement; *gain* = split criterion gain, not speedup). Ensure every shorthand term (e.g., *blocks*, *tiles*, *exact ties*, *sorted order*) is explicitly defined on first use and remains defined if earlier sections are edited.
 - Keep sentences short and readable: generally at most two rendered lines in `llncs` (~24 words / ~145 characters), verified with `pdftotext` after building.
 
 ## Chosen Terminology (One Term per Concept)
@@ -40,7 +41,9 @@ Working note for `paper/main.tex` and `paper/sections/*.tex` (per `paper-writing
 | Runtime metric | training time | runtime (except "runtime breakdown") |
 | Energy metric | energy consumption / energy per tree | — |
 | Startup overhead | fixed setup cost | overhead (for fixed GPU/hybrid setup) |
-| Sorted attribute pass | scan / scanning | sweep / sweeping |
+| Sorted attribute pass | scan / scanning (on attributes or thresholds, never nodes) | sweep / sweeping, "sorted scan", "scan nodes/children" |
+| Dividing work across threads/workers | divide / distribute | split (reserved for tree splits), partition (reserved for node samples) |
+| Runtime improvement | speedup | gain (reserved for information/split gain) |
 | Tuning $m$ | preliminary parameter search | preliminary sweep |
 
 ## Narrative Framing

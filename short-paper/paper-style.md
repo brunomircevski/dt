@@ -16,7 +16,8 @@ Working note for `short-paper/main.tex` (per `paper-writing` skill §2). Do not 
 - Tense: present tense for paper narrative, methods, results, and conclusion; past tense where historically appropriate (e.g., "Fayyad and Irani showed").
 - Active voice for author actions ("we evaluate", "we subsample"); concise passive is fine for algorithm/system behavior.
 - Plain, direct language; no colloquialisms ("cheap", "blew up") and no empty hype words ("novel", "powerful", "delve", "seamlessly").
-- Keep subject--verb agency and comparisons strictly literal: attribute actions to the right actor (implementations *store* data; optimizations *require storing* it), compare only like-for-like categories, and verify generalizations against the figures and tables.
+- Keep subject--verb agency and comparisons strictly literal: attribute actions to the right actor (implementations *store* data; optimizations *require storing* it), compare only like-for-like categories, and verify generalizations (e.g., "most existing libraries") against the figures and tables.
+- Keep verbs, objects, and domain words explicit in context: name what an action operates on and why (scan *sorted attributes* or *thresholds*, never *nodes* or *children*; use *split search* when bare *scanning* would be unclear). Never overload a core domain word with a second meaning (*split* = tree split, not dividing work; *partition* = routing a node's samples to children, not cluster data placement; *gain* = split criterion gain, not speedup). Ensure every shorthand term (e.g., *blocks*, *tiles*, *exact ties*, *sorted order*) is explicitly defined on first use and remains defined if earlier sections are edited.
 - Keep sentences short and readable: generally at most two rendered lines in `llncs` (~24 words / ~145 characters), verified with `pdftotext` after building.
 
 ## Chosen Terminology (One Term per Concept)
@@ -37,7 +38,9 @@ Working note for `short-paper/main.tex` (per `paper-writing` skill §2). Do not 
 | Threshold pair wording | adjacent distinct values | consecutive distinct values |
 | Runtime metric | training time | runtime |
 | Startup overhead | fixed setup cost | overhead (for fixed GPU setup) |
-| Sorted attribute pass | scan / scanning | sweep / sweeping |
+| Sorted attribute pass | scan / scanning (on attributes or thresholds, never nodes) | sweep / sweeping, "sorted scan", "scan nodes/children" |
+| Dividing work across threads/workers | divide / distribute | split (reserved for tree splits), partition (reserved for node samples) |
+| Runtime improvement | speedup | gain (reserved for information/split gain) |
 
 ## Scope & Narrative Framing
 - Scope: CART only (no C4.5), four implementations (`Serial Baseline`, `Serial Optimized`, `Parallel CPU`, `Parallel GPU` — no hybrid mode), no profiling breakdowns, no CHESS dataset, no energy measurements, servers `epyc` and `hopper` only (described in prose without a hardware table), external comparison with scikit-learn only (accuracy on all five datasets; training time on HIGGS and MNIST8M; peak memory on MNIST8M).
