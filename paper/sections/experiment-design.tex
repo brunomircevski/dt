@@ -3,7 +3,7 @@
 
 \subsection{Datasets}
 
-Table~\ref{tab:datasets} summarizes the five real-world datasets and the artificial dataset used in our experiments. The real-world datasets cover particle physics (SUSY and HIGGS~\cite{baldi2014higgs}), protein structure (ECBDL'14~\cite{triguero2015ecbdl}), handwritten digits as $28 \times 28$ raw grayscale pixel intensities (MNIST8M~\cite{loosli2007mnist8m}), and malware detection (SOREL-20M~\cite{harang2020sorel}). All attributes are stored as 32-bit floats, with the 92 nominal attributes of ECBDL'14 integer-encoded in sorted order. Each real-world dataset uses its standard test split (the last 500,000 samples for SUSY and HIGGS). Full ECBDL'14 and SOREL-20M do not fit in GPU memory, so we subsample them to their first 15 million and 4 million samples, respectively. CHESS~\cite{kretowski2019edt} is an artificial, noise-free $3 \times 3$ checkerboard whose tree needs only nine leaves, isolating the cost per sample. We generate CHESS datasets of 10 million to 2 billion samples and use them only for timing.
+Table~\ref{tab:datasets} summarizes the five real-world datasets and the artificial dataset used in our experiments. The real-world datasets cover particle physics (SUSY and HIGGS~\cite{baldi2014higgs}), protein structure (ECBDL'14~\cite{triguero2015ecbdl}), handwritten digits as $28 \times 28$ raw grayscale pixel intensities (MNIST8M~\cite{loosli2007mnist8m}), and malware detection (SOREL-20M~\cite{harang2020sorel}). All attributes are stored as 32-bit floats, with the 92 nominal attributes of ECBDL'14 integer-encoded in lexicographical order. Each real-world dataset uses its standard test split (the last 500,000 samples for SUSY and HIGGS). Full ECBDL'14 and SOREL-20M do not fit in GPU memory, so we subsample them to their first 15 million and 4 million samples, respectively. CHESS~\cite{kretowski2019edt} is an artificial, noise-free $3 \times 3$ checkerboard whose tree needs only nine leaves, isolating training time per sample. We generate CHESS datasets of 10 million to 2 billion samples and use them only for timing.
 
 \begin{table}
 \caption{Datasets. Size reports the training set stored as 32-bit floats (1\,GiB $= 2^{30}$ bytes).}
@@ -55,7 +55,7 @@ We evaluate all our implementations (Section~\ref{sec:impl}) on both CART and C4
 All libraries use the same maximum depth and minimum leaf size (1 for CART, 2 for C4.5) and otherwise keep default settings. For rpart, we disable early stopping (complexity parameter $-1$, minimum split size 2). Because J48 has no maximum-depth option, we extend its tree builder to stop at the maximum depth. On the GPU, cuML and XGBoost build a single CART tree from all samples and attributes. To match CART's Gini criterion, XGBoost uses unregularized squared-error loss on class labels (one-hot encoded for multiclass data), which gives an equivalent split gain.
 
 \begin{table}
-\caption{Existing libraries compared with our implementations (Binning: histogram bins; --: no binning).}
+\caption{Existing libraries compared with our implementations.}
 \label{tab:compared}
 \centering
 \begin{tabular}{@{}llllr@{}}
@@ -75,14 +75,11 @@ XGBoost~\cite{chen2016xgboost}        & 3.4.1  & CART & GPU                     
 \subsection{Protocol and Measurement}
 \label{sec:protocol}
 
-Each run executes in a fresh process without warm-up: it loads the dataset, builds a single tree, and exits. Unless stated otherwise, trees are unpruned with a maximum depth of 10; pruning is enabled only in the accuracy comparison. We run each timing configuration ten times and report the mean. We record training time, peak host and GPU memory, and test accuracy.
+Each run executes in a fresh process: it loads the dataset, builds a single tree, and exits. Unless stated otherwise, trees are unpruned with a maximum depth of 10; pruning is enabled only in the accuracy comparison. We run each timing configuration ten times and report the mean. We record training time, peak host and GPU memory, test accuracy, and energy per tree.
 
 Training time covers all work once the training set is in host memory: memory allocation, GPU upload, presorting or binning, and tree building. It excludes file I/O, process startup, prediction, and evaluation. On the GPU, only the CUDA context is initialized before the timer starts. Training time therefore includes kernel loading, memory-pool setup, and page-locked buffer allocation. Both our GPU-based implementations and the GPU libraries start from the same single-precision, column-major data in host memory. All of them use our staged upload (Section~\ref{sec:impl-gpu}) so that comparisons reflect data preparation and tree building rather than data transfer speed.
 
-\subsection{Energy Measurement}
-\label{sec:energy-method}
-
-We measure whole-server energy per tree on \texttt{epyc} and \texttt{hopper} using their power-supply meters. Because these meters update at most once per second, they cannot separate a fast tree build from data-loading gaps between runs. Each implementation therefore builds trees back-to-back in fresh processes for several minutes while we sample on-chip CPU (RAPL) and GPU (NVML) power every 0.1\,s. We fit a linear model per server to map these fast readings to whole-server power. On \texttt{hopper}, we subtract 155\,W for three idle GPUs, and $P_{\mathrm{CPU}}$ includes memory power:
+To measure energy on \texttt{epyc} and \texttt{hopper}, we use their power-supply meters. Because these meters update at most once per second, they cannot separate a fast tree build from data-loading gaps between runs. Each implementation therefore builds trees back-to-back in fresh processes for several minutes while we sample on-chip CPU (RAPL) and GPU (NVML) power every 0.1\,s. We fit a linear model per server to map these fast readings to whole-server power. On \texttt{hopper}, we subtract 155\,W for three idle GPUs, and $P_{\mathrm{CPU}}$ includes memory power:
 \begin{align*}
   \texttt{epyc:}   &\quad 36\,\mathrm{W} + 1.36\,P_{\mathrm{CPU}}, \\
   \texttt{hopper:} &\quad 54\,\mathrm{W} + 1.03\,P_{\mathrm{CPU}} + P_{\mathrm{GPU}}.
