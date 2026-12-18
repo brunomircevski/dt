@@ -28,7 +28,7 @@ CHESS~\cite{kretowski2019edt}       & 2    & 2  & 10M--2B & \multicolumn{1}{c}{-
 
 \subsection{Hardware}
 
-Table~\ref{tab:hardware} lists the four servers used in our experiments. We run the CPU implementations on \texttt{epyc} and \texttt{dell}. \ImplGpu{} and \ImplHybrid{} run on \texttt{hopper} and \texttt{ampere}, each using one GPU. Every job has exclusive use of its server. \ImplParallel{} uses all CPU cores across both sockets (48 on \texttt{epyc} and \texttt{dell}), and GPU runs can use all CPU cores on their server. We compile our code with g++~13.3 (\texttt{-O3}) and CUDA~12.9 on Ubuntu~24.04.
+Table~\ref{tab:hardware} lists the four servers used in our experiments. We run the CPU implementations on \texttt{epyc} and \texttt{dell}. \ImplGpu{} and \ImplHybrid{} run on \texttt{hopper} and \texttt{ampere}, each using one GPU. Every job has exclusive use of its server. We compile our code with g++~13.3 (\texttt{-O3}) and CUDA~12.9 on Ubuntu~24.04.
 
 \begin{table}
 \caption{Hardware. Every server has two sockets without simultaneous multithreading. CPU, cores, and clock (base/max turbo, GHz) are per socket; RAM is the server total. On \texttt{dell}, only 8 of the 16 memory channels are populated. Each GPU is an 80\,GiB NVIDIA PCIe x16 card.}
@@ -50,12 +50,10 @@ Server & CPU & Cores & Clock & RAM & GPU \\
 \subsection{Compared Implementations}
 \label{sec:compared}
 
-We evaluate all our implementations (Section~\ref{sec:impl}) on both CART and C4.5. To evaluate \ImplHybrid{} at its best, we select the fastest handoff threshold $m$ from a preliminary parameter search for each dataset, server, and maximum depth. To verify our trees and put performance in context, we also compare with existing libraries (Table~\ref{tab:compared}).
-
-All libraries use the same maximum depth and minimum leaf size (1 for CART, 2 for C4.5) and otherwise keep default settings. For rpart, we disable early stopping (complexity parameter $-1$, minimum split size 2). Because J48 has no maximum-depth option, we extend its tree builder to stop at the maximum depth. Because cuML and XGBoost build tree ensembles, we configure them to build one CART tree without sampling samples or attributes. To match CART's Gini criterion, XGBoost uses unregularized squared-error loss on class labels (one-hot encoded for multiclass data), which gives an equivalent split gain.
+We evaluate all our implementations (Section~\ref{sec:impl}) on both CART and C4.5. To evaluate \ImplHybrid{} at its best, we select the fastest handoff threshold $m$ from a preliminary parameter search for each dataset, server, and maximum depth. To verify our trees and put performance in context, we also compare with existing libraries (Table~\ref{tab:compared}). All use the same maximum depth and minimum leaf size (1 for CART, 2 for C4.5) and otherwise keep default settings. For rpart, we disable early stopping (complexity parameter $-1$, minimum split size 2). Because J48 has no maximum-depth option, we extend its tree builder to stop at the maximum depth. Because cuML and XGBoost build tree ensembles, we configure them to build one CART tree without sampling samples or attributes. To match CART's Gini criterion, XGBoost uses unregularized squared-error loss on class labels (one-hot encoded for multiclass data), which gives an equivalent split gain.
 
 \begin{table}
-\caption{Existing libraries compared with our implementations. Binning gives each library's default number of histogram bins.}
+\caption{Existing libraries compared with our implementations.}
 \label{tab:compared}
 \centering
 \begin{tabular}{@{}llllr@{}}
@@ -75,7 +73,7 @@ XGBoost~\cite{chen2016xgboost}        & 3.4.1  & CART & GPU                     
 \subsection{Protocol and Measurement}
 \label{sec:protocol}
 
-Each run executes in a fresh process: it loads the dataset, builds a single tree, and exits. We build all trees without pruning and, unless stated otherwise, with a maximum depth of 10. We run each timing configuration 10--30 times (10 for slow single-core runs and CPU libraries, 30 for the rest) and report the mean. Before each run, we keep the CPU cores that the run will use busy for a short time, so that their clock frequencies are stable when the timer starts. We record training time, peak host and GPU memory, test accuracy, and energy per tree.
+Each run executes in a fresh process: it loads the dataset, builds a single tree, and exits. We build all trees without pruning and, unless stated otherwise, with a maximum depth of 10. We run each timing configuration 10--30 times (10 for slow single-core runs) and report the mean. Before each run, we keep the CPU cores busy for a short time, so that their clock frequencies are stable when the timer starts. We record training time, peak host and GPU memory, test accuracy, and energy per tree.
 
 Training time covers all work once the training set is in host memory: memory allocation, GPU upload, presorting or binning, and tree building. It excludes file I/O, process startup, prediction, and evaluation. On the GPU, only the CUDA context is initialized before the timer starts. Training time therefore includes kernel loading, memory-pool setup, and page-locked buffer allocation. Both our GPU-based implementations and the GPU libraries start from the same single-precision, column-major data in host memory. All of them use our staged upload (Section~\ref{sec:impl-gpu}) so that comparisons reflect data preparation and tree building rather than data transfer speed.
 

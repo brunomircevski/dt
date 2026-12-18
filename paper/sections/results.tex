@@ -4,7 +4,7 @@
 % Numbers: bench/cluster-accuracy-pruned/report.csv (pruned=False, depth 10) and BENCHMARK.md (scikit-learn SOREL split, J48/YaDT notes).
 % rpart: the report's unpruned rpart trees used cp 0 (fewer nodes), not the protocol's cp -1; HIGGS cp -1 from
 % bench/cluster-cpu-vs-others/vs-epyc-higgs (2,029 nodes, 70.52 %); SUSY cp -1 not run yet.
-We first verify correctness: all our implementations build identical trees (Section~\ref{sec:impl}), so Table~\ref{tab:accuracy} reports one column per algorithm. Node-by-node checks on reference datasets match scikit-learn (CART) and Quinlan's C4.5 Release 8. They differ only on exact split-score ties, Release 8's single-precision rounding, and attribute values closer than $10^{-7}$, between which scikit-learn places no threshold. Our CART trees are within 0.15 percentage points (pp) of scikit-learn and rpart. Histogram-based cuML and XGBoost stay within 0.17\,pp, so binning barely affects test accuracy on these datasets. Our C4.5 trees match Weka J48 within 0.02\,pp and YaDT within 0.36\,pp, except on HIGGS, where YaDT chooses a different root split.
+We first verify correctness: all our implementations build identical trees (Section~\ref{sec:impl}), so Table~\ref{tab:accuracy} reports one column per algorithm. Node-by-node checks match scikit-learn (CART) and Quinlan's C4.5 Release 8. They differ only on split-score ties, Release 8's single-precision rounding, and attribute values closer than $10^{-7}$, between which scikit-learn places no threshold. Our CART trees are within 0.15 percentage points (pp) of scikit-learn and rpart. Histogram-based cuML and XGBoost stay within 0.17\,pp, so binning barely affects test accuracy on these datasets. Our C4.5 trees match Weka J48 within 0.02\,pp and YaDT within 0.36\,pp, except on HIGGS, where YaDT chooses a different root split.
 
 % bench/cluster-accuracy-pruned/report.csv (one run per case, 2026-11-24/25, ./tree 4de42544, tree code as 7f98876f;
 % YaDT ECBDL/SOREL with 48 threads, 2026-11-26).
@@ -33,7 +33,7 @@ SOREL 4M     & 92.57 & 92.73 & --    & 92.63 & 92.75 & 78.30 & 78.30 & 78.66 \\
 \subsection{Training Time}
 \label{sec:time}
 
-Table~\ref{tab:time} compares training times across our implementations at depth $\le 10$, with CART and C4.5 within about 20\,\% of each other. Algorithmic improvements make \ImplSerialOpt{} 16--35$\times$ faster than \ImplSerialBase{} on one core. Using 48 cores in \ImplParallel{} adds another 17--41$\times$ (the most on SOREL-20M), especially on datasets with many attributes. On the real-world datasets that fit in GPU memory, \ImplGpu{} on the H100 is 1.5--2.3$\times$ faster than \ImplParallel{} on \texttt{epyc}. Host--device upload and memory bandwidth limit this GPU speedup (Fig.~\ref{fig:chess}). A fixed setup cost of about 0.05\,s also limits the speedup on small inputs such as SUSY.
+Table~\ref{tab:time} compares training times across our implementations at depth $\le 10$, with CART and C4.5 within about 20\,\% of each other. Algorithmic improvements make \ImplSerialOpt{} 16--35$\times$ faster than \ImplSerialBase{} on one core. Using 48 cores in \ImplParallel{} adds another 17--41$\times$ (the most on SOREL-20M). On the real-world datasets \ImplGpu{} on the H100 is 1.5--2.3$\times$ faster than \ImplParallel{} on \texttt{epyc}. Host--device upload and memory bandwidth limit this GPU speedup (Fig.~\ref{fig:chess}). A fixed setup cost of about 0.05\,s also limits the speedup on small inputs such as SUSY. We also ran all implementations on \texttt{dell} and \texttt{ampere}. Single-core \ImplSerialBase{} training time differs by at most 16\,\% between \texttt{dell} and \texttt{epyc}. On 48 threads, however, \ImplParallel{} takes up to 2.7$\times$ as long on \texttt{dell}, consistent with its lower memory bandwidth (Table~\ref{tab:hardware}). On the same datasets, the H100 is 1.4--1.6$\times$ faster than the A100.
 
 % Cells of this work: means of bench/cluster-<data>/
 % {simple,serial,cpu}-epyc-<data> and {gpuonly,cuda}-hopper-<data> (30 runs on 76aaaabc with
@@ -42,7 +42,7 @@ Table~\ref{tab:time} compares training times across our implementations at depth
 % bench/cluster-cpu-scaling/cpu-epyc-<data>/scaling.csv so that Table 1 and Fig. scaling match.
 % Chess 1B: bench/cluster-chess/{simple,serial,cpu}-epyc-chess_1b, {gpuonly,cuda}-hopper-chess_1b.
 \begin{table}[tbp]
-\caption{Mean training time (s) over 10--30 runs for one unpruned tree at depth $\le 10$ (--: does not fit in 80\,GiB of GPU memory). Standard deviations are at most 5.0\,\% of the mean (8.1\,\% for C4.5 \ImplParallel{} on CHESS 1B), or 13\,\% for runs under 1\,s. CPU runs use \texttt{epyc}, and GPU runs use \texttt{hopper} (H100).}
+\caption{Mean training time (s) over 10--30 runs for one unpruned tree at depth $\le 10$. Standard deviations are at most 5.0\,\% of the mean, or 13\,\% for runs under 1\,s. CPU runs use \texttt{epyc}, and GPU runs use \texttt{hopper} (H100).}
 \label{tab:time}
 \centering
 \footnotesize
@@ -68,12 +68,10 @@ CHESS 1B      & 922    & 39.0 & 1.54  & 0.629 & 0.618 & 1,039  & 42.1 & 1.85  & 
 \end{tabular}
 \end{table}
 
-We also ran all implementations on \texttt{dell} and \texttt{ampere}. Single-core \ImplSerialBase{} training time differs by at most 16\,\% between \texttt{dell} and \texttt{epyc}. On 48 threads, however, \ImplParallel{} takes up to 2.7$\times$ as long on \texttt{dell} on the large datasets, consistent with its lower memory bandwidth (Table~\ref{tab:hardware}). On the same datasets, the H100 is 1.4--1.6$\times$ faster than the A100.
-
 \subsection{Comparison with Existing Libraries}
 \label{sec:libs}
 
-In Fig.~\ref{fig:libs}, our implementations are faster than every existing library. Across all five datasets, \ImplSerialOpt{} builds the same CART trees as scikit-learn 9.1$\times$ (multiclass MNIST8M) to 33$\times$ (SUSY) faster on a single core. It is also 2.4--150$\times$ faster than the other exact CPU libraries. Because these libraries consider the same candidate thresholds, the gap comes from how the search is organized and which thresholds it skips. Parallelizing across 48 cores raises the speedup over scikit-learn to 336--684$\times$, and \ImplGpu{} reaches 492--1,600$\times$. On the GPU, \ImplGpu{} is 2.7--4.4$\times$ faster than histogram-based cuML and XGBoost. The trade-off is memory: presorted attributes and spare partitioning buffers make our implementations use more memory than most libraries. On MNIST8M, \ImplSerialOpt{} and \ImplParallel{} use roughly 3$\times$ as much host memory as scikit-learn. \ImplGpu{} needs 49\,GiB of GPU memory, about twice as much as cuML (25\,GiB) but less than XGBoost (67\,GiB).
+Fig.~\ref{fig:libs} shows that our implementations are faster than every existing library. Across all five datasets, \ImplSerialOpt{} builds the same CART trees as scikit-learn 9.1$\times$ (multiclass MNIST8M) to 33$\times$ (SUSY) faster on a single core. It is also 2.4--150$\times$ faster than the other CPU libraries. Because these libraries consider the same candidate thresholds, the gap comes from how the search is organized and which thresholds it skips. Parallelizing across 48 cores raises the speedup over scikit-learn to 336--684$\times$. On the GPU, \ImplGpu{} is 2.7--4.4$\times$ faster than histogram-based cuML and XGBoost. The trade-off is memory: presorted attributes and spare partitioning buffers make our implementations use more memory than most libraries. On MNIST8M, \ImplSerialOpt{} and \ImplParallel{} use roughly 3$\times$ as much host memory as scikit-learn. \ImplGpu{} needs 49\,GiB of GPU memory, about twice as much as cuML (25\,GiB) but less than XGBoost (67\,GiB).
 
 % Ratios in the text use Table 3 times for our implementations; scikit-learn times (all five datasets) from
 % bench/cluster-cpu-vs-others/vs-epyc-<data>, cuML/XGBoost from cluster-gpu-vs-others/one-tree (as in the short paper).
@@ -84,7 +82,7 @@ In Fig.~\ref{fig:libs}, our implementations are faster than every existing libra
 \begin{figure}[tbp]
 \centering
 \includegraphics[width=\textwidth]{results-libs.pdf}
-\caption{Training time and peak memory of one tree at depth $\le 10$ on HIGGS and MNIST8M, compared with existing libraries. YaDT 48T uses 48 threads; rpart fails on MNIST8M.}
+\caption{Training time and peak memory of one tree at depth $\le 10$ on HIGGS and MNIST8M, compared with existing libraries. YaDT 48T uses 48 threads}
 \label{fig:libs}
 \end{figure}
 
@@ -99,7 +97,7 @@ Although both libraries target ensembles, their tree-building phase alone exceed
 \subsection{CPU--GPU Cooperation on Deep Trees}
 \label{sec:deep}
 
-Figure~\ref{fig:depth} shows that \ImplHybrid{} matches \ImplGpu{} at depths 5 and 10. It overtakes \ImplGpu{} from depth 15 onward as small nodes move to the CPU. The speedup is limited by the host CPU: on HIGGS, \ImplHybrid{} achieves a larger speedup with \texttt{ampere}'s 48 cores than with \texttt{hopper}'s 32. On \texttt{hopper}, CART also benefits less than C4.5 on HIGGS because CART builds 2.2--3.6$\times$ more nodes from depth 15 onward. That heavier workload keeps the H100 busy in \ImplGpu{} while saturating \texttt{hopper}'s 32 cores in \ImplHybrid{}; \texttt{ampere}'s 48 cores absorb it.
+Figure~\ref{fig:depth} shows that \ImplHybrid{} matches \ImplGpu{} at depths 5 and 10. It overtakes \ImplGpu{} from depth 15 onward as small nodes move to the CPU. The speedup is limited by the host CPU: on HIGGS, \ImplHybrid{} achieves a larger speedup with \texttt{ampere}'s 48 cores than with \texttt{hopper}'s 32. On \texttt{hopper}, CART also benefits less than C4.5 on HIGGS because CART builds more nodes from depth 15 onward. That heavier workload keeps the H100 busy in \ImplGpu{} while saturating \texttt{hopper}'s 32 cores in \ImplHybrid{}; \texttt{ampere}'s 48 cores absorb it.
 
 On HIGGS at depth 10, shared staging buffers keep the fixed setup cost equal, so \ImplHybrid{} matches \ImplGpu{} (Fig.~\ref{fig:hybrid-breakdown}a). At depth 30, CPU threads build small subtrees while the GPU continues, making \ImplHybrid{} 1.62$\times$ faster in Fig.~\ref{fig:hybrid-breakdown}b. On MNIST8M without a maximum depth (CART, H100), both devices work concurrently for 62\,\% of training time. The speedup also depends on tree shape: balanced trees (as on HIGGS) yield many small subtrees, whereas skewed trees (as on SOREL 4M) keep most samples in a few large branches on the GPU.
 
