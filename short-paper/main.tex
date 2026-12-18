@@ -42,7 +42,7 @@ Bialystok, Poland}
 %
 
 \begin{abstract}
-Top-down decision tree induction is generally regarded as computationally inexpensive. However, on datasets with millions of samples, even inducing a single tree can be costly. Repeating it for parameter tuning, cross-validation, and ensemble methods can lead to substantial overall computation times. We therefore propose fast multicore CPU and GPU implementations of classical top-down CART decision tree induction. We use the GPU when the data fits in GPU memory and the CPU otherwise, keeping CART's exact split search instead of histogram binning. We evaluate all implementations on five large-scale, real-world datasets (4.5--32 million samples). On a single core, presorting and threshold skipping speed up a straightforward baseline by 16--30$\times$. Using 48 CPU cores adds up to another 41$\times$, and an H100 GPU is up to 2.3$\times$ faster still. Compared with scikit-learn across all datasets, our single-core optimized implementation is 9.1--33$\times$ faster, and 48 CPU cores reach 336--684$\times$. Where data fits in GPU memory, the H100 GPU reaches 492--1,600$\times$.
+Top-down decision tree induction is generally regarded as computationally inexpensive. However, on datasets with millions of samples, even inducing a single tree can be costly. Repeating it for parameter tuning, cross-validation, and ensemble methods can lead to substantial overall computation times. We therefore propose fast multicore CPU and GPU implementations of classical top-down CART decision tree induction. We use the GPU when the data fits in GPU memory and the CPU otherwise, keeping CART's exact split search instead of histogram binning. We evaluate all implementations on five large-scale, real-world datasets (4.5--32 million samples). On a single core, presorting and threshold skipping speed up a straightforward baseline by 16--30$\times$. Using 48 CPU cores adds up to another 41$\times$, and an H100 GPU is up to 2.3$\times$ faster still. Compared with scikit-learn across all datasets, our single-core optimized implementation is 9.1--33$\times$ faster, and 48 CPU cores reach 336--684$\times$. Where data fits in GPU memory, the H100 GPU reaches 535--1,580$\times$.
 
 \keywords{Decision trees \and Top-down induction \and CART \and Parallel computing \and GPU}
 \end{abstract}
@@ -138,42 +138,42 @@ We first verify that our implementations are correct. Node-by-node checks show t
 \subsection{Training Time and Scaling}
 \label{sec:time}
 
-Table~\ref{tab:time} compares training times at depth $\le 10$. On a single core, algorithmic optimizations make \ImplSerial{} 16--30$\times$ faster than \ImplSerialBase{}. Parallelizing across 48 cores in \ImplParallel{} adds another 19--41$\times$ (the most on SOREL-20M). Figure~\ref{fig:perf}b shows how this speedup scales with thread count on \texttt{epyc}. Wide datasets with hundreds or thousands of attributes (MNIST8M and SOREL-20M) keep all 48 threads busy across both sockets, reaching 37$\times$ and 41$\times$ over a single thread. HIGGS reaches 25$\times$, likely because its 28 attributes and training time under 0.35\,s leave little work to divide among 48 threads. Moving the same work to the H100 makes \ImplGpu{} 1.5--2.3$\times$ faster than 48-core \ImplParallel{} on the datasets that fit in GPU memory. We attribute this small GPU speedup to host--device dataset transfer and memory-bandwidth limits during scanning and partitioning. A fixed GPU setup cost also limits speedups on small inputs such as SUSY.
+Table~\ref{tab:time} compares training times at depth $\le 10$. On a single core, algorithmic optimizations make \ImplSerial{} 16--30$\times$ faster than \ImplSerialBase{}. Parallelizing across 48 cores in \ImplParallel{} adds another 19--41$\times$ (the most on SOREL-20M). Figure~\ref{fig:perf}b shows how this speedup scales with thread count on \texttt{epyc}. Wide datasets with hundreds or thousands of attributes (MNIST8M and SOREL-20M) keep all 48 threads busy across both sockets, reaching 37$\times$ and 41$\times$ over a single thread. HIGGS reaches 25$\times$, likely because its 28 attributes and training time under 0.35\,s leave little work to divide among 48 threads. Moving the same work to the H100 makes \ImplGpu{} 1.6--2.3$\times$ faster than 48-core \ImplParallel{} on the datasets that fit in GPU memory. We attribute this small GPU speedup to host--device dataset transfer and memory-bandwidth limits during scanning and partitioning. A fixed GPU setup cost also limits speedups on small inputs such as SUSY.
 
-Compared with scikit-learn, our three optimized implementations are substantially faster across all datasets (Table~\ref{tab:time} and Fig.~\ref{fig:perf}a). On a single core, \ImplSerial{} is 9.1$\times$ (multiclass MNIST8M) to 33$\times$ (SUSY) faster than scikit-learn. Because both evaluate the same exact split criterion without binning, this speedup comes from presorting attributes once and skipping provably suboptimal thresholds. Adding 48-core parallelism raises the speedup over scikit-learn to 336--684$\times$, and \ImplGpu{} reaches 492--1,600$\times$. On the same H100, \ImplGpu{} is also 2.7--4.4$\times$ faster than the histogram-based GPU libraries cuML and XGBoost on HIGGS and MNIST8M. \plan{Update after the cuML and XGBoost rerun.} The trade-off is memory: on MNIST8M our implementations use roughly 3$\times$ as much host memory as scikit-learn. \ImplGpu{} needs 49\,GiB of GPU memory, about twice as much as cuML (25\,GiB) but less than XGBoost (67\,GiB). 
+Compared with scikit-learn, our three optimized implementations are substantially faster across all datasets (Table~\ref{tab:time} and Fig.~\ref{fig:perf}a). On a single core, \ImplSerial{} is 9.1$\times$ (multiclass MNIST8M) to 33$\times$ (SUSY) faster than scikit-learn. Because both evaluate the same exact split criterion without binning, this speedup comes from presorting attributes once and skipping provably suboptimal thresholds. Adding 48-core parallelism raises the speedup over scikit-learn to 336--684$\times$, and \ImplGpu{} reaches 535--1,580$\times$. On the same H100, \ImplGpu{} is also 1.9--4.1$\times$ faster than the histogram-based GPU libraries cuML and XGBoost. The trade-off is memory: on MNIST8M our implementations use roughly 3$\times$ as much host memory as scikit-learn. \ImplGpu{} needs 49\,GiB of GPU memory, about twice as much as cuML (25\,GiB) but less than XGBoost (67\,GiB). 
 
-% Cells: means of bench/cluster-<data>/{simple,serial,cpu}-epyc-<data> and gpuonly-hopper-<data> (up to 30 runs);
-% scikit-learn: bench/cluster-cpu-vs-others/vs-epyc-<data> (10 runs);
-% cuML and XGBoost (HIGGS, MNIST8M): bench/cluster-gpu-vs-others/summary.csv (30 runs, separate job; Parallel GPU there: 0.136 s and 1.85 s);
-% MNIST8M memory in Section 5.1 text: bench/cluster-gpu-vs-others/one-tree/vs-hopper-mnist8m/summary.csv (GPU memory 48.6/24.7/67.0 GiB).
+% Cells (bench/cluster-final-2026-12/BENCHMARK.md lists every source): Serial Baseline bench/cluster-<data>/simple-epyc-<data> (10 runs);
+% Serial Optimized and Parallel CPU bench/cluster-<data>/{serial,cpu}-epyc-<data>, but Serial Optimized on ECBDL'14, 15M and 4M
+% from bench/cluster-final-2026-12/serial-epyc-<data> (10 runs); scikit-learn bench/cluster-cpu-vs-others/vs-epyc-<data> (10 runs);
+% Parallel GPU, cuML and XGBoost bench/cluster-final-2026-12/vs-hopper-<data> (30 runs, one job per dataset, interleaved).
+% MNIST8M memory in Section 5.1 text: the same vs-hopper-mnist8m (GPU memory 48.6/24.7/67.0 GiB).
 % '--' for cuML and XGBoost: not run on the full sets, the GPU subsamples are used, as for Parallel GPU.
 % Serial Optimized and Parallel CPU on HIGGS, MNIST8M, and SOREL-20M use the 1- and 48-thread points of
 % bench/cluster-cpu-scaling/cpu-epyc-<data>/scaling.csv so Table 2 and Fig. 2 match.
 \begin{table}[tbp]
-\caption{Mean training time (s) over 10--30 runs for one unpruned CART tree at depth $\le 10$. Standard deviations are at most 5.0\,\% of the mean, or 12\,\% for runs under 1\,s. CPU runs use \texttt{epyc}, and GPU runs use \texttt{hopper} (H100). \plan{Run cuML and XGBoost for the [?] cells, in one job with \ImplGpu{}, then update the standard-deviation bounds.}}
+\caption{Mean training time (s) over 10--30 runs for one unpruned CART tree at depth $\le 10$. Standard deviations are at most 8.6\,\% of the mean, or 14\,\% for runs under 1\,s. CPU runs use \texttt{epyc}, and GPU runs use \texttt{hopper} (H100).}
 \label{tab:time}
 \centering
 \setlength{\tabcolsep}{3.5pt}
 \newcommand{\hdr}[1]{\multicolumn{1}{c}{\begin{tabular}[b]{@{}c@{}}#1\end{tabular}}}
-\newcommand{\na}{\plan{?}}
 \begin{tabular}{@{}l*{4}{r}@{\hspace{14pt}}*{3}{r}@{}}
 \toprule
 Dataset & \hdr{Serial\\Baseline} & \hdr{Serial\\Optimized} & \hdr{Parallel\\CPU} & \hdr{Parallel\\GPU} & \hdr{scikit-\\learn} & \hdr{cuML} & \hdr{XGBoost} \\
 \midrule
-SUSY & 70.3 & 2.61 & 0.136 & 0.072 & 86.1 & \na & \na \\
-HIGGS & 237 & 7.80 & 0.316 & 0.135 & 216 & 0.599 & 0.477 \\
-ECBDL'14 & 5,914 & 316 & 8.56 & -- & 4,985 & -- & -- \\
-\quad 15M & 2,316 & 148 & 4.03 & 2.58 & 2,197 & \na & \na \\
-MNIST8M & 1,896 & 111 & 3.01 & 2.05 & 1,008 & 5.46 & 7.42 \\
+SUSY & 70.3 & 2.61 & 0.136 & 0.081 & 86.1 & 0.279 & 0.331 \\
+HIGGS & 237 & 7.80 & 0.316 & 0.137 & 216 & 0.513 & 0.457 \\
+ECBDL'14 & 5,914 & 318 & 8.56 & -- & 4,985 & -- & -- \\
+\quad 15M & 2,316 & 147 & 4.03 & 2.41 & 2,197 & 4.65 & 4.67 \\
+MNIST8M & 1,896 & 111 & 3.01 & 1.89 & 1,008 & 5.36 & 7.35 \\
 SOREL-20M & 12,527 & 598 & 14.4 & -- & 7,049 & -- & -- \\
-\quad 4M & 2,939 & 177 & 4.55 & 2.64 & 2,163 & \na & \na \\
+\quad 4M & 2,939 & 177 & 4.55 & 2.50 & 2,163 & 5.08 & 5.76 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 % (a) Serial Baseline: bench/cluster-mnist8m/simple-epyc-mnist8m; Serial & Parallel CPU:
-% bench/cluster-cpu-scaling/cpu-epyc-mnist8m; Parallel GPU: bench/cluster-mnist8m/gpuonly-hopper-mnist8m;
-% scikit-learn: bench/cluster-cpu-vs-others/vs-epyc-mnist8m; cuML, XGBoost: bench/cluster-gpu-vs-others/one-tree/vs-hopper-mnist8m.
+% bench/cluster-cpu-scaling/cpu-epyc-mnist8m; Parallel GPU: bench/cluster-final-2026-12/vs-hopper-mnist8m;
+% scikit-learn: bench/cluster-cpu-vs-others/vs-epyc-mnist8m; cuML, XGBoost: bench/cluster-final-2026-12/vs-hopper-mnist8m.
 % (b) bench/cluster-cpu-scaling/cpu-epyc-{higgs,mnist8m,sorel}/scaling.csv. short-paper/tools/charts.py
 \begin{figure}[tbp]
 \centering
