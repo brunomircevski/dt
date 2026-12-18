@@ -63,9 +63,11 @@ public:
   // NUMA domains (nodes) the threads are pinned to; 1 without `numa`.
   unsigned domainCount() const { return domainCount_; }
   // The domain that owns column slot `slot` (its pages are first touched
-  // there): the slots go round the domains.
+  // there): the slots go round the domains in proportion to their threads,
+  // so with as many threads on each domain, slot % domainCount(). Owning half
+  // the columns with 4 of 28 threads left MNIST8M's build no faster than at 24.
   unsigned slotDomain(std::size_t slot) const {
-    return static_cast<unsigned>(slot % domainCount_);
+    return domainCount_ < 2 ? 0u : slotOrder_[slot % slotOrder_.size()];
   }
 
   // parallelFor, where item i is run by a thread of domain domainOf(i) while
@@ -86,6 +88,7 @@ private:
   std::vector<std::unique_ptr<std::condition_variable>> workCv_; // per domain
   std::vector<unsigned> domainWorkers_; // workers (not the calling thread) per domain
   unsigned domainCount_ = 1;
+  std::vector<unsigned> slotOrder_; // slotDomain()'s repeating order of domains
   static thread_local int threadDomain_; // the pinned domain of this thread, -1: none
   std::mutex mutex_;
   std::condition_variable idleCv_;

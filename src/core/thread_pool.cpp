@@ -2,6 +2,7 @@
 
 #include <cstdlib>
 #include <fstream>
+#include <numeric>
 #include <sstream>
 #include <string>
 
@@ -105,6 +106,36 @@ std::vector<cpu_set_t> socketCpus(const std::vector<cpu_set_t> &nodes) {
 }
 #endif
 
+// The domains in a repeating order where each appears in proportion to its
+// threads (domainOf: thread -> domain), as evenly spread as it can be: each
+// step adds its threads to every domain's credit and takes the domain with the
+// most (the first on a tie), which then pays all the threads. With as many
+// threads on each domain: 0, 1, ..., domains - 1.
+std::vector<unsigned> slotOrder(const std::vector<unsigned> &domainOf, unsigned domains) {
+  std::vector<std::size_t> threads(domains, 0);
+  for (const unsigned domain : domainOf) {
+    ++threads[domain];
+  }
+  std::size_t step = 0;
+  for (const std::size_t count : threads) {
+    step = std::gcd(step, count);
+  }
+  std::vector<std::ptrdiff_t> credit(domains, 0);
+  std::vector<unsigned> order(domainOf.size() / step);
+  for (unsigned &slotDomain : order) {
+    unsigned best = 0;
+    for (unsigned domain = 0; domain < domains; ++domain) {
+      credit[domain] += static_cast<std::ptrdiff_t>(threads[domain] / step);
+      if (credit[domain] > credit[best]) {
+        best = domain;
+      }
+    }
+    credit[best] -= static_cast<std::ptrdiff_t>(domainOf.size() / step);
+    slotDomain = best;
+  }
+  return order;
+}
+
 bool envOff(const char *name) {
   const char *value = std::getenv(name);
   return value && std::string(value) == "0";
@@ -148,6 +179,7 @@ ThreadPool::ThreadPool(unsigned workerCount, std::function<void()> onStart, bool
 #endif
   local_.resize(domainCount_);
   domainWorkers_.assign(domainCount_, 0u);
+  slotOrder_ = slotOrder(domainOf, domainCount_);
   for (unsigned domain = 0; domain < domainCount_; ++domain) {
     workCv_.push_back(std::make_unique<std::condition_variable>());
   }
