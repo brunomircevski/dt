@@ -154,15 +154,17 @@ echo "runs per case: $RUNS"
 # The page cache: the datasets leave it before every process (--drop-cache).
 # Active datasets stage into /dev/shm by default (SHM=0 passes --no-shm).
 # --spin: every CPU busy for SPIN s (default 10) right before rep 0;
-# --per-run-spin: target CPUs busy for PER_RUN_SPIN s (default 0.25) right before
-# every measured process so powersave/schedutil clocks wake without draining turbo.
+# --per-run-spin: target CPUs busy for PER_RUN_SPIN s (default 2) right before
+# every measured process so powersave/schedutil clocks are up when the timer starts
+# (one value for every benchmark; 0.25 s was tried on dell4 on 2026-12-17:
+# bench/cluster-cpu-scaling/dell-warmup-0.25s-2026-12-17/).
 CACHE=(--drop-cache)
 SHM_ARGS=(--shm)
 [ "${SHM:-1}" != 0 ] || SHM_ARGS=(--no-shm)
 step "2/3 benchmark: $DATASET, $PROTOCOLS, $IMPLS, threads $THREADS (of $(nproc)), $RUNS run(s) per case"
 "$PY" bench/tools/run.py "$DATASET" --protocols "$PROTOCOLS" --impls "$IMPLS" --threads "$THREADS" \
   --cpus "$CPUS" ${MEMBIND[@]+"${MEMBIND[@]}"} "${CACHE[@]}" "${SHM_ARGS[@]}" --reps "$RUNS" --timeout "$TIMEOUT" --run-id "$DIR/$NAME" "$ACCURACY" \
-  --spin "${SPIN:-10}" --per-run-spin "${PER_RUN_SPIN:-0.25}" --long-runs "${LONG_RUNS:-0}" --long-seconds "${LONG_SECONDS:-3600}" ${HANDOFF:+--handoff-rows "$HANDOFF"} ${RUN_EXTRA:-}
+  --spin "${SPIN:-10}" --per-run-spin "${PER_RUN_SPIN:-2}" --long-runs "${LONG_RUNS:-0}" --long-seconds "${LONG_SECONDS:-3600}" ${HANDOFF:+--handoff-rows "$HANDOFF"} ${RUN_EXTRA:-}
 
 step "3/3 tables and CSV files"
 "$PY" bench/tools/report.py "$OUT" --md "$OUT/report.md" --csv "$OUT/summary.csv" --runs-csv "$OUT/runs.csv"

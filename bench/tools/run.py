@@ -898,10 +898,10 @@ def main():
                         help="seconds of every CPU busy (untimed) right before the first run, "
                              "after the dataset check: a node idle for a while runs its first "
                              "seconds slow (powersave governor)")
-    parser.add_argument("--per-run-spin", type=float, default=0.25,
+    parser.add_argument("--per-run-spin", type=float, default=2.0,
                         help="seconds of busy CPU load on the run's CPUs right before each "
-                             "measured process (untimed; wakes powersave/schedutil clocks "
-                             "without exhausting turbo boost windows; default 0.25, 0 to disable)")
+                             "measured process (untimed; wakes powersave/schedutil clocks; "
+                             "default 2.0, the value of every benchmark; 0 to disable)")
     parser.add_argument("--shm", action=argparse.BooleanOptionalAction, default=True,
                         help="stage active datasets into /dev/shm when they fit safely in RAM "
                              "(default: on; --no-shm disables)")
