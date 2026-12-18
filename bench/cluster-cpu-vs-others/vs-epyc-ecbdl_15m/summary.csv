@@ -1,0 +1,2 @@
+run,dataset,protocol,impl,threads,status,consistent,time_median,time_min,time_max,time_mean,time_stdev,time_reps,ratio_to_tree,wall_median,peak_rss,peak_rss_min,peak_rss_max,peak_rss_above_baseline,nodes,leaves,depth,train_accuracy,test_accuracy,test_accuracy_ci95,gpu_peak,prune_median
+vs-epyc-ecbdl_15m,ecbdl_15m,cart_depth10,sklearn,1,ok,True,2198.3956720805145,2179.9122202850413,2202.87542994204,2196.9210168687396,6.4604567450705845,10,,2210.7662805134896,38601811968.0,38601543680,38602100736,38474055680.0,1863,932,10,0.9791976,0.9823642292032518,0.00015154673811848147,,

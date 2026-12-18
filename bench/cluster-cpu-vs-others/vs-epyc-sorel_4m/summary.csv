@@ -1,0 +1,2 @@
+run,dataset,protocol,impl,threads,status,consistent,time_median,time_min,time_max,time_mean,time_stdev,time_reps,ratio_to_tree,wall_median,peak_rss,peak_rss_min,peak_rss_max,peak_rss_above_baseline,nodes,leaves,depth,train_accuracy,test_accuracy,test_accuracy_ci95,gpu_peak,prune_median
+vs-epyc-sorel_4m,sorel_4m,cart_depth10,sklearn,1,ok,True,2163.394650549977,2159.627445828053,2166.9900213239016,2163.4352644052706,2.829139667147604,10,,2203.224960292049,38388959232.0,38388670464,38389600256,38261235712.0,1637,819,10,0.9250845,0.9272574624997795,0.0002485319953692156,,
