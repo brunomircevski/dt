@@ -655,24 +655,34 @@ def libs():
         ("YaDT", "cpu", "yadt", Q, 1),
         ("YaDT 48T", "cpu", "yadt", Q, 48),
     ]
-    # y positions (top to bottom): CART rows, small gap, C4.5 rows
-    rows_meta = []
+    # y positions (top to bottom): CART rows, small gap, C4.5 rows. GPU rows hold a host and
+    # a GPU memory bar, each with its own label, so they get more height.
+    GPU_SRC, DUAL_H, DUAL_OFF = ("gpu", "gpuonly", "cuda"), 1.6, 0.33
+
+    def pitch(g):
+        return DUAL_H if g[1] in GPU_SRC else 1.0
+
+    rows_meta, seps = [], []
     y = 0.0
-    for g in cart_groups:
-        rows_meta.append((y, g))
-        y += 1.0
-    cart_end = y - 1.0
-    gap_y = y - 0.15
-    y += 0.7
-    c45_start = y
-    for g in c45_groups:
-        rows_meta.append((y, g))
-        y += 1.0
-    c45_end = y - 1.0
+    for gi, groups in enumerate((cart_groups, c45_groups)):
+        if gi:
+            gap_y = y + 0.05
+            y += 0.9
+            c45_start = y
+        for k, g in enumerate(groups):
+            if k:
+                y += 0.5 * (pitch(groups[k - 1]) + pitch(g))
+            if k == 5:  # ours | other libraries
+                seps.append(y - 0.5 * (pitch(groups[k - 1]) + pitch(g)) + 0.5 * pitch(groups[k - 1]))
+            rows_meta.append((y, g))
+        if gi == 0:
+            cart_end = y
+            y += 0.5 * pitch(groups[-1])
+    c45_end = y
 
     TIMEC, RAMC, VRAMC = "#999999", CPU_C, "#9ADBC0"  # printer luma 60 / 29 / 77
 
-    fig = plt.figure(figsize=(FULL, 2.35))
+    fig = plt.figure(figsize=(FULL, 3.0))
     gs = fig.add_gridspec(1, 5, width_ratios=[1.0, 1.0, 0.14, 1.0, 1.0], wspace=0.10)
     ax_ht = fig.add_subplot(gs[0, 0])
     ax_hm = fig.add_subplot(gs[0, 1], sharey=ax_ht)
@@ -708,12 +718,10 @@ def libs():
                 ax_m.text(ram + 0.025 * m_hi, yi, fmt_mem(ram, ds), va="center", ha="left",
                           fontsize=fs_val, color=INK)
             else:
-                ax_m.barh(yi - 0.18, ram, height=0.34, color=RAMC, lw=0, zorder=2)
-                ax_m.barh(yi + 0.18, vram, height=0.34, color=VRAMC, lw=0, zorder=2)
-                m_end = max(ram, vram)
-                lbl = f"{fmt_mem(ram, ds)}/{fmt_mem(vram, ds)}"
-                ax_m.text(m_end + 0.025 * m_hi, yi, lbl, va="center", ha="left",
-                          fontsize=fs_val, color=INK)
+                for dy, mv, c in ((-DUAL_OFF, ram, RAMC), (DUAL_OFF, vram, VRAMC)):
+                    ax_m.barh(yi + dy, mv, height=0.48, color=c, lw=0, zorder=2)
+                    ax_m.text(mv + 0.025 * m_hi, yi + dy, fmt_mem(mv, ds), va="center",
+                              ha="left", fontsize=fs_val, color=INK)
 
         log_axis(ax_t, "x")
         ax_t.set_xlim(t_lo, t_hi)
@@ -728,12 +736,12 @@ def libs():
             ax.grid(axis="x", color=GRID, lw=0.4, zorder=0)
             ax.set_axisbelow(True)
             ax.tick_params(axis="y", length=0)
-            ax.axhline(4.5, color=MUTED, lw=0.5, ls=(0, (3, 2)), zorder=1)
-            ax.axhline(c45_start + 4.5, color=MUTED, lw=0.5, ls=(0, (3, 2)), zorder=1)
+            for sy in seps:
+                ax.axhline(sy, color=MUTED, lw=0.5, ls=(0, (3, 2)), zorder=1)
             ax.axhline(gap_y, color=MUTED, lw=0.6, zorder=1)
 
     ax_ht.set_yticks([yi for yi, _ in rows_meta], [tex(g[0]) for _, g in rows_meta], fontsize=FS_TICK)
-    ax_ht.set_ylim(c45_end + 0.55, -0.55)
+    ax_ht.set_ylim(c45_end + 0.55, -0.55)  # last row (YaDT 48T) is single
     for ax in (ax_hm, ax_mt, ax_mm):
         ax.tick_params(labelleft=False)
 
