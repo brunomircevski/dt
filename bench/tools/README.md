@@ -54,7 +54,8 @@ Finished benchmarks, one directory per backend, machine and dataset: see [bench/
 - JVM: `--java-heap` sets its maximum heap.
 
 - Output: `--run-id` names the directory in `bench/` (default host-date); `--dry-run` prints the plan and exits; `--seed` seeds the shuffled order of the cases.
-- NUMA and cache: `--membind NODES` runs every process under `numactl --membind`; `--drop-cache` drops the datasets from the page cache before each process.
+- NUMA and cache: `--membind NODES` runs every process under `numactl --membind`; `--preferred NODE` under `numactl --preferred` instead (job.sh: `GPU_PREFERRED=1` for CUDA runs; on hopper it stops page migration but not the bimodal upload, so it is off by default); `--drop-cache` drops the datasets from the page cache before each process.
+- /dev/shm staging: the staged files are checked after the copy (one retry) and before every process. systemd-logind (`RemoveIPC=yes`) deletes all of a user's /dev/shm files when that user's last login session ends, and on hopper Slurm's PAM session at job start ends ~10 s later (job 399 lost its staged SOREL-20M metadata this way). So don't ssh into a node while a job of yours stages or runs there.
 - `./tree` only: `--train-accuracy-only`, `--test-accuracy` (skip or limit predicting the dumped tree), `--hash-trees` (SHA-256 of every dumped tree), `--profile` (write `--profile` JSON per run), `--handoff-rows` (a number, or `default` for ./tree's own; without it the value measured best for the node, dataset and depth limit in [`handoff_rows.json`](handoff/handoff_rows.json), see below).
 
 ## Protocols (what is compared)

@@ -42,7 +42,7 @@ Table~\ref{tab:time} compares training times across our implementations at depth
 % bench/cluster-cpu-scaling/cpu-epyc-<data>/scaling.csv so that Table 1 and Fig. scaling match.
 % Chess 1B: bench/cluster-chess/{simple,serial,cpu}-epyc-chess_1b, {gpuonly,cuda}-hopper-chess_1b.
 \begin{table}[tbp]
-\caption{Mean training time (s) over up to 30 runs for one unpruned tree at depth $\le 10$ (--: does not fit in 80\,GiB of GPU memory). CPU runs use \texttt{epyc}, and GPU runs use \texttt{hopper} (H100).}
+\caption{Mean training time (s) over 10--30 runs for one unpruned tree at depth $\le 10$ (--: does not fit in 80\,GiB of GPU memory). CPU runs use \texttt{epyc}, and GPU runs use \texttt{hopper} (H100).}
 \label{tab:time}
 \centering
 \footnotesize

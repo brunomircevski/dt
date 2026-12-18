@@ -706,30 +706,45 @@ def stage_to_shm(datasets, impls_used, need_test_eval, gpu_numa_node=None, membi
         return {"staged": False, "bytes": total_bytes, "reason": numa_err}
 
     job_tag = os.environ.get("SLURM_JOB_ID") or "local"
-    shm_dir = Path(tempfile.mkdtemp(prefix=f"dt-{job_tag}-{os.getpid()}-", dir=str(shm_root)))
-    manifest = {
-        "copies": [[str(src), str(shm_dir / rel), nbytes]
-                   for rel, (src, nbytes) in sorted(copies.items())],
-        "symlinks": [[str(target), str(shm_dir / rel)]
-                     for rel, target in sorted(symlinks.items())],
-    }
     start = time.perf_counter()
-    try:
-        proc = subprocess.run(
-            numa_cmd + [sys.executable, "-c", _SHM_COPY_SCRIPT],
-            input=json.dumps(manifest), text=True, capture_output=True, check=False,
-        )
-        if proc.returncode != 0:
+    # Two attempts: systemd-logind (RemoveIPC=yes) deletes all of the user's
+    # /dev/shm files when the user's last login session ends, and Slurm's PAM
+    # session at job start ends ~10 s later (UserStopDelaySec), so a copy that
+    # starts right away can lose its first files (hopper job 399).
+    for attempt in (1, 2):
+        shm_dir = Path(tempfile.mkdtemp(prefix=f"dt-{job_tag}-{os.getpid()}-", dir=str(shm_root)))
+        manifest = {
+            "copies": [[str(src), str(shm_dir / rel), nbytes]
+                       for rel, (src, nbytes) in sorted(copies.items())],
+            "symlinks": [[str(target), str(shm_dir / rel)]
+                         for rel, target in sorted(symlinks.items())],
+        }
+        try:
+            proc = subprocess.run(
+                numa_cmd + [sys.executable, "-c", _SHM_COPY_SCRIPT],
+                input=json.dumps(manifest), text=True, capture_output=True, check=False,
+            )
+            if proc.returncode != 0:
+                shutil.rmtree(shm_dir, ignore_errors=True)
+                err = (proc.stderr or proc.stdout).strip()[-500:]
+                return {"staged": False, "bytes": total_bytes, "reason": f"copy failed: {err}"}
+        except BaseException:
             shutil.rmtree(shm_dir, ignore_errors=True)
-            err = (proc.stderr or proc.stdout).strip()[-500:]
-            return {"staged": False, "bytes": total_bytes, "reason": f"copy failed: {err}"}
-    except BaseException:
+            raise
+        missing = staged_files_missing({"dir": str(shm_dir), "manifest": manifest})
+        if not missing:
+            break
         shutil.rmtree(shm_dir, ignore_errors=True)
-        raise
+        if attempt == 2:
+            return {"staged": False, "bytes": total_bytes,
+                    "reason": f"staged files vanished twice (e.g. {missing[0]})"}
+        time.sleep(15)
 
     return {
         "staged": True,
         "dir": str(shm_dir),
+        "manifest": manifest,
+        "attempts": attempt,
         "bytes": total_bytes,
         "files": len(copies),
         "symlinks": len(symlinks),
@@ -739,6 +754,23 @@ def stage_to_shm(datasets, impls_used, need_test_eval, gpu_numa_node=None, membi
         "stage_seconds": round(time.perf_counter() - start, 3),
         "numa_mem_free_after_kb": numa_mem_free_kb(),
     }
+
+
+def staged_files_missing(shm_info):
+    """The staged files (stage_to_shm's result) that are gone or short: empty if
+    every copy and symlink is still in place."""
+    manifest = shm_info.get("manifest") or {}
+    missing = []
+    for _, dst, nbytes in manifest.get("copies", []):
+        try:
+            if os.stat(dst).st_size != nbytes:
+                missing.append(dst)
+        except OSError:
+            missing.append(dst)
+    for _, link in manifest.get("symlinks", []):
+        if not os.path.lexists(link):
+            missing.append(link)
+    return missing
 
 
 # ------------------------------------------------------------------ ./tree dumps

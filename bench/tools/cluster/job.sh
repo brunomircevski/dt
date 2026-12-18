@@ -84,7 +84,13 @@ fi
 MEMBIND=()
 [ -z "${SOCKET:-}" ] || MEMBIND=(--membind "$SOCKET_NODES")
 if [ -n "${NUMA_NODE:-}" ]; then
-  [ -n "$CUDA" ] || MEMBIND=(--membind "$NUMA_NODE")
+  if [ -n "$CUDA" ]; then
+    # GPU_PREFERRED=1: numactl --preferred on the GPU's node (no page migration,
+    # but on hopper the upload stays bimodal, 0.75-1.11 s, job 413), else first-touch
+    [ -z "${GPU_PREFERRED:-}" ] || MEMBIND=(--preferred "$NUMA_NODE")
+  else
+    MEMBIND=(--membind "$NUMA_NODE")
+  fi
   # nvidia-smi's bus id (00000000:2A:00.0) ends in the sysfs one (0000:2a:00.0).
   gpu="$(nvidia-smi --query-gpu=index,memory.total,pci.bus_id --format=csv,noheader,nounits | tr A-Z a-z |
     while IFS=', ' read -r index total bus; do  # the node's GPU with the most memory, the first on a tie
@@ -131,7 +137,7 @@ echo "CPU governor: ${governors:-unknown}"
 echo "load average: $(cut -d' ' -f1-3 /proc/loadavg)"
 echo "free memory per NUMA node: $(numactl -H | awk '/ free:/ { printf "%snode %s %d GiB", (n++ ? ", " : ""), $2, $4 / 1024 }')"
 echo "/dev/shm: $(df -Ph /dev/shm | awk 'NR == 2 { print $2 " total, " $3 " used, " $4 " free" }')"
-if [ -n "$CUDA" ]; then echo "GPU $CUDA_VISIBLE_DEVICES on NUMA node $NUMA_NODE; CPUs $CPUS (both sockets), memory first-touch"
+if [ -n "$CUDA" ]; then echo "GPU $CUDA_VISIBLE_DEVICES on NUMA node $NUMA_NODE; CPUs $CPUS (both sockets), memory ${GPU_PREFERRED:+preferred on node $NUMA_NODE}${GPU_PREFERRED:-first-touch}"
 elif [ -n "${NUMA_NODE:-}" ]; then echo "NUMA node $NUMA_NODE: CPUs $CPUS, memory bound to it"; fi
 [ -z "${SOCKET:-}" ] || echo "socket $SOCKET: CPUs $CPUS, memory bound to its NUMA nodes $SOCKET_NODES"
 echo "CPU order (the threads take them from the first): CPU, NUMA node, socket, core"
@@ -148,15 +154,15 @@ echo "runs per case: $RUNS"
 # The page cache: the datasets leave it before every process (--drop-cache).
 # Active datasets stage into /dev/shm by default (SHM=0 passes --no-shm).
 # --spin: every CPU busy for SPIN s (default 10) right before rep 0;
-# --per-run-spin: target CPUs busy for PER_RUN_SPIN s (default 2) right before
-# every measured process so powersave/schedutil clocks stay warm.
+# --per-run-spin: target CPUs busy for PER_RUN_SPIN s (default 0.25) right before
+# every measured process so powersave/schedutil clocks wake without draining turbo.
 CACHE=(--drop-cache)
 SHM_ARGS=(--shm)
 [ "${SHM:-1}" != 0 ] || SHM_ARGS=(--no-shm)
 step "2/3 benchmark: $DATASET, $PROTOCOLS, $IMPLS, threads $THREADS (of $(nproc)), $RUNS run(s) per case"
 "$PY" bench/tools/run.py "$DATASET" --protocols "$PROTOCOLS" --impls "$IMPLS" --threads "$THREADS" \
   --cpus "$CPUS" ${MEMBIND[@]+"${MEMBIND[@]}"} "${CACHE[@]}" "${SHM_ARGS[@]}" --reps "$RUNS" --timeout "$TIMEOUT" --run-id "$DIR/$NAME" "$ACCURACY" \
-  --spin "${SPIN:-10}" --per-run-spin "${PER_RUN_SPIN:-2}" --long-runs "${LONG_RUNS:-0}" --long-seconds "${LONG_SECONDS:-3600}" ${HANDOFF:+--handoff-rows "$HANDOFF"} ${RUN_EXTRA:-}
+  --spin "${SPIN:-10}" --per-run-spin "${PER_RUN_SPIN:-0.25}" --long-runs "${LONG_RUNS:-0}" --long-seconds "${LONG_SECONDS:-3600}" ${HANDOFF:+--handoff-rows "$HANDOFF"} ${RUN_EXTRA:-}
 
 step "3/3 tables and CSV files"
 "$PY" bench/tools/report.py "$OUT" --md "$OUT/report.md" --csv "$OUT/summary.csv" --runs-csv "$OUT/runs.csv"

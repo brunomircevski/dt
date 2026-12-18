@@ -733,11 +733,12 @@ def machine_info(args, shm_info=None, prewarm_info=None):
         # (e.g. by /dev/shm or page cache) sends a pinned run's pages to the other.
         "numa_mem_free_kb": numa_mem_free_kb(),
         "gpu_index": gpu_index(),
-        **({"shm": {k: v for k, v in shm_info.items() if k != "numa_cmd"}} if shm_info is not None else {}),
+        **({"shm": {k: v for k, v in shm_info.items() if k not in ("numa_cmd", "manifest")}} if shm_info is not None else {}),
         **({"prewarm_tools": prewarm_info} if prewarm_info is not None else {}),
         "settings": {"alpha": args.alpha,
                      "long_runs": args.long_runs, "long_seconds": args.long_seconds,
                      "java_heap": args.java_heap, "cpus": args.cpus, "membind": args.membind,
+                     "numa_preferred": args.preferred,
                      "drop_cache": args.drop_cache, "reps": args.reps,
                      "timeout": args.timeout, "cooldown": args.cooldown,
                      "spin": args.spin, "per_run_spin": args.per_run_spin,
@@ -879,6 +880,9 @@ def main():
     parser.add_argument("--membind", metavar="NODES",
                         help="run every process under numactl --membind=NODES: its memory only "
                         "from those NUMA nodes, e.g. 0 or 0,1 (pair it with --cpus of those nodes)")
+    parser.add_argument("--preferred", metavar="NODE",
+                        help="run every process under numactl --preferred=NODE: prefer allocations "
+                        "on NODE (e.g. the GPU's local NUMA node) while allowing spill to other nodes")
     parser.add_argument("--drop-cache", action="store_true",
                         help="drop the datasets from the page cache before every process "
                              "(every run records its free memory per NUMA node, mem_free_node*_kb)")
@@ -894,10 +898,10 @@ def main():
                         help="seconds of every CPU busy (untimed) right before the first run, "
                              "after the dataset check: a node idle for a while runs its first "
                              "seconds slow (powersave governor)")
-    parser.add_argument("--per-run-spin", type=float, default=2.0,
+    parser.add_argument("--per-run-spin", type=float, default=0.25,
                         help="seconds of busy CPU load on the run's CPUs right before each "
-                             "measured process (untimed; wakes powersave/schedutil clocks; "
-                             "default 2.0, 0 to disable)")
+                             "measured process (untimed; wakes powersave/schedutil clocks "
+                             "without exhausting turbo boost windows; default 0.25, 0 to disable)")
     parser.add_argument("--shm", action=argparse.BooleanOptionalAction, default=True,
                         help="stage active datasets into /dev/shm when they fit safely in RAM "
                              "(default: on; --no-shm disables)")
@@ -943,6 +947,8 @@ def main():
         print("  " + " | ".join(map(str, case)))
     if args.dry_run:
         return
+    if args.membind is not None and args.preferred is not None:
+        sys.exit("--membind and --preferred cannot be used together")
     if args.cpu_list and max(case[3] for case in cases) > len(args.cpu_list):
         sys.exit("--cpus lists fewer CPUs than the largest thread count")
     if not args.cpu_list:
@@ -1006,11 +1012,14 @@ def main():
             else:
                 print(f"skipping /dev/shm staging (using NFS): {shm_info.get('reason')}", flush=True)
         if args.prewarm_tools:
-            numa_cmd = shm_info.get("numa_cmd")
-            if numa_cmd is None:
-                numa_cmd, _, _ = B.staging_numa_policy(
-                    gpu_numa_node=gpu_numa, membind=args.membind,
-                )
+            if args.preferred is not None and shutil.which("numactl"):
+                numa_cmd = ["numactl", f"--preferred={args.preferred}"]
+            else:
+                numa_cmd = shm_info.get("numa_cmd")
+                if numa_cmd is None:
+                    numa_cmd, _, _ = B.staging_numa_policy(
+                        gpu_numa_node=gpu_numa, membind=args.membind,
+                    )
             prewarm_info = prewarm_tools(impls_used, numa_cmd=numa_cmd)
             if prewarm_info.get("files"):
                 print(f"prewarmed {prewarm_info['files']} tool/library file(s) "
@@ -1061,12 +1070,17 @@ def main():
             print(f"[{progress['done']}/{total}] {datetime.datetime.now():%H:%M:%S} "
                   f"{'run ' + str(rep + 1) + '/' + str(args.reps) if kind == 'run' else 'footprint'}"
                   f": {describe(case)} ...", flush=True)
+            if staged and (missing := B.staged_files_missing(shm_info)):
+                sys.exit(f"staged data vanished from /dev/shm (e.g. {missing[0]}): "
+                         "another login session of this user ended (logind RemoveIPC)?")
             argv, extra_env, parse = build_command(case, kind, args, scratch, rep)
             if args.drop_cache and not staged:
                 drop_page_cache(nfs_data)
             pin = ["taskset", "-c", ",".join(map(str, args.cpu_list[:threads]))] if args.cpu_list else []
             if args.membind is not None:
                 pin = ["numactl", f"--membind={args.membind}"] + pin
+            elif args.preferred is not None:
+                pin = ["numactl", f"--preferred={args.preferred}"] + pin
             run_cpus = list(args.cpu_list[:threads]) if args.cpu_list else list(range(os.cpu_count() or 1))
             load = (read_text("/proc/loadavg") or "").split()[:3]
             if args.per_run_spin > 0 and kind == "run":
@@ -1089,6 +1103,7 @@ def main():
                    "commit": COMMIT, "host": socket.gethostname(),
                    "cpus": ",".join(map(str, args.cpu_list[:threads])) if args.cpu_list else None,
                    "membind": args.membind,
+                   "numa_preferred": args.preferred,
                    "data_source": "shm" if staged else "nfs",
                    "per_run_spin": args.per_run_spin if kind == "run" else 0.0,
                    **({"gpu": gpu_name(), "gpu_index": gpu_index()} if impl in GPU_IMPLS else {}),
