@@ -505,7 +505,7 @@ def gpulibs():
             spans, order = defaultdict(list), []
             for r in mine:
                 timeline = defaultdict(list)
-                for s in r["timeline"]:
+                for s in G.timeline_of(r):
                     name = G.BAR_OF.get(s["name"], "build")
                     if name is None:
                         continue
@@ -554,14 +554,18 @@ def gpulibs():
     HW = 1.45  # hatch line width (pt): with "////" the stripes take about half the bar
 
     def draw_bar(ax, yi, tool, h=0.5, hatch="////"):
+        # Skip sub-ms float seams between abutting sections; paint real gaps as other.
+        pieces = [p for p in split_intervals(tool) if p[2] or p[1] - p[0] >= 1e-3]
+        # Each piece runs a hair under the next one (drawn after it): touching patches
+        # without edges leave a white anti-aliasing seam in the PDF.
+        eps = 0.002 * (ax.get_xlim()[1] - ax.get_xlim()[0])
         max_x = 0.0
-        for a, b, active in split_intervals(tool):
+        for i, (a, b, active) in enumerate(pieces):
             max_x = max(max_x, b)
+            if i + 1 < len(pieces):
+                b = max(b, pieces[i + 1][0] + eps)
             w = b - a
             if not active:
-                # Skip sub-ms float seams between abutting sections; paint real gaps as other.
-                if w < 1e-3:
-                    continue
                 ax.barh(yi, w, left=a, height=h, color=PHASE_C["other"], lw=0, zorder=2)
             elif "build" in active and "CPU build" in active:
                 ax.barh(yi, w, left=a, height=h, fc=PHASE_C["gpu"], ec=PHASE_C["cpu"],

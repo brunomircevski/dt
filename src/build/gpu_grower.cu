@@ -631,6 +631,8 @@ private:
       interleavePages(arena_.get(), total * sizeof(Entry));
     }
     {
+      // C4.5's distinct values come down here: the presort's last step.
+      timeline::Section section("presort finish");
       trace::Phase phase("presort finish");
       presortFinish(options_.algorithm == Algorithm::C45 ? &overlapDistinct_ : nullptr);
       CUDA_CHECK(cudaStreamSynchronize(stream_));

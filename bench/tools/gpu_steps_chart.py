@@ -53,6 +53,7 @@ BAR_OF = {
     "upload": "upload",
     "presort (GPU)": "prepare", "x log x table": "prepare", "x log x table copy": "prepare",
     "input checks": "prepare", "quantile binning": "prepare", "free raw copy": "prepare",
+    "presort finish": "prepare",
     "build": "build", "build tree": "build", "fit's end": "build",
     "cpu subtrees": "CPU build",
 }
@@ -87,7 +88,7 @@ def load(node, panel, merged=True):
         order = []
         for r in mine:
             timeline = {}
-            for s in r["timeline"]:
+            for s in timeline_of(r):
                 name = BAR_OF.get(s["name"], "build") if merged else s["name"]
                 if name is None:
                     continue
@@ -118,6 +119,19 @@ def load(node, panel, merged=True):
                       "vram": st.mean(vram) if vram else None, "test": last.get("test_accuracy"),
                       "nodes": last.get("nodes"), "gpu": last.get("gpu"), "commit": last.get("commit")})
     return tools
+
+
+def timeline_of(row):
+    """The run's timeline sections. Runs from before ./tree recorded "presort finish" (C4.5's
+    distinct values coming down, a few ms) get it from setup_finish_seconds: prepareHost() runs
+    from "x log x table" to the presort's end."""
+    tl = row["timeline"]
+    at = {s["name"]: s for s in tl}
+    if "presort finish" in at or "x log x table copy" not in at or "setup_finish_seconds" not in row:
+        return tl
+    start = at["x log x table copy"]["end"]
+    end = at["x log x table"]["start"] + row["setup_finish_seconds"]
+    return tl + [{"name": "presort finish", "start": start, "end": end}] if end > start else tl
 
 
 def joined(pieces, slack=0.002):
