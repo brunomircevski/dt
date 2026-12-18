@@ -192,10 +192,10 @@ def perf():
             ax_m.text(ram + 0.03 * m_hi, yi, f"{ram:.0f}", va="center", ha="left",
                       fontsize=FS_ANN, color=INK)
         else:
-            for dy, v, c in ((-0.15, ram, RAMC), (0.15, vram, VRAMC)):
-                ax_m.barh(yi + dy, v, height=0.28, color=c, lw=0, zorder=2)
-            ax_m.text(max(ram, vram) + 0.03 * m_hi, yi, f"{ram:.0f}/{vram:.0f}", va="center", ha="left",
-                      fontsize=FS_ANN, color=INK)
+            for dy, v, c in ((-0.22, ram, RAMC), (0.22, vram, VRAMC)):
+                ax_m.barh(yi + dy, v, height=0.34, color=c, lw=0, zorder=2)
+                ax_m.text(v + 0.03 * m_hi, yi + dy, f"{v:.0f}", va="center", ha="left",
+                          fontsize=FS_ANN, color=INK)
 
     log_axis(ax_t, "x")
     ax_t.set_xlim(t_lo, t_hi)
