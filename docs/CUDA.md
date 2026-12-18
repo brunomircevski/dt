@@ -203,8 +203,8 @@ the git history before that commit. Every GPU now runs the same kernels.
 * Near-ties (gains within `kTieEps = 1e-12`) go to the earlier cut, then the
   lower feature, in a fixed reduction order; `c·log2 c` comes from the table
   the CPU uses ([ALGORITHMS.md](ALGORITHMS.md#ties-and-cpugpu-agreement)).
-* So the trees are byte-identical across `--simple`, `--serial`,
-  `--multicore` and `--hybrid`, and across the H100 and the A100
+* So the trees are byte-identical across `--baseline`, `--optimized`,
+  `--parallel` and `--hybrid`, and across the H100 and the A100
   (`tests/check.sh`).
 
 ### Small nodes
@@ -293,7 +293,7 @@ the H100 node and -1.5..+0.6% on the A100 node, and GPU-only HIGGS and SUSY
   measurements. The benchmarks take the value measured fastest for their
   node, dataset and depth limit (`bench/tools/handoff/handoff_rows.json`);
   only chess, which hands nothing off at depth 10, runs the default.
-* `--gpu`: no node goes to the CPU; the GPU grows every level down to
+* `--gpu-only`: no node goes to the CPU; the GPU grows every level down to
   the leaves, and the host arena for the hand-offs (8 bytes per value) is not
   allocated. Everything else stays as without it: the CPU threads
   (`--threads`, by default every CPU the process may run on) count the
@@ -324,21 +324,21 @@ the H100 node and -1.5..+0.6% on the A100 node, and GPU-only HIGGS and SUSY
 
 Device: one copy of the columns in `features + 1` slots (`8 × rows ×
 (features + 1)` bytes, 0.76 GB for 5M × 18), with `--hybrid` a 512 MB ring for
-the hand-offs to the CPU (`--gpu` hands nothing over and has none),
+the hand-offs to the CPU (`--gpu-only` hands nothing over and has none),
 plus small per-level arrays (the largest: the tile histograms, 4·K bytes per
 tile with K the class count, e.g. about 124 MB at MNIST8M's root level). The builder checks free memory first and
-suggests `--multicore` if it does not fit.
+suggests `--parallel` if it does not fit.
 
 * **Presort** in the slots too: the raw values are uploaded into the last
   slots; each feature is gathered into a free slot and radix-sorted (CUB, by
   value only, stable) with another free slot as the second buffer, and stays
   in whichever holds the result. A slot is taken once the raw values in it
   are sorted. C4.5's distinct values are collected in the ring (free until the
-  build) and downloaded once; with `--gpu` in a 64 MB buffer, freed after the
+  build) and downloaded once; with `--gpu-only` in a 64 MB buffer, freed after the
   presort. The features whose values do not fit are done again after the
   presort, in batches (`downloadDistinct`). The buffer is freed with
   `cudaFree` after the presort's synchronization: freed into the stream-ordered
-  pool instead, HIGGS's `--gpu` C4.5 build on the H100 node took either ~130
+  pool instead, HIGGS's `--gpu-only` C4.5 build on the H100 node took either ~130
   or ~220 ms from run to run.
 * **Hand-offs** to the CPU go through the ring, in pieces of a quarter of it:
   each piece is gathered into the next part once that part's last copy to the
@@ -348,7 +348,7 @@ suggests `--multicore` if it does not fit.
 * **Cost:** on the H100, HIGGS (10.5M × 28) went from 7.2 to 3.4 GiB at the
   same speed, airline (115M × 13) from 35 to 13.3 GiB, 2-4% slower (the
   partition waits a little for the column before it, and the ring for PCIe);
-  see [PERFORMANCE.md](PERFORMANCE.md). Since 2026-11-21 `--gpu` needs no ring
+  see [PERFORMANCE.md](PERFORMANCE.md). Since 2026-11-21 `--gpu-only` needs no ring
   and no device copy of the raw values for C4.5's pruning: HIGGS at depth 10 3413 →
   2901-2965 MiB, C4.5 with pruning 4993 → 3519 MiB, SUSY C4.5 1705 → 1257 MiB.
 
@@ -362,10 +362,10 @@ counts instead of by predicting the training rows (the same number). The CPU
 subtrees never read the raw values: they work on the hand-offs' columns. (The
 CPU backends keep them: their big nodes mark their rows from a scan of the
 winner's raw values, and marking them from the sorted entries instead was up
-to 48% slower, `--serial` on 1B rows of chess.) With the arena only touched where hand-offs
+to 48% slower, `--optimized` on 1B rows of chess.) With the arena only touched where hand-offs
 land and the raw values given back, the hybrid's peak RAM went from 3.9 to 1.7 GiB on HIGGS at depth 10, 4.2
 to 1.7-1.8 GiB without a depth limit, and 71.7 to 24.3 GiB on MNIST8M (C4.5)
-without a depth limit, at the same speed ([PERFORMANCE.md](PERFORMANCE.md#november-2026-less-memory-for---hybrid-and---gpu)).
+without a depth limit, at the same speed ([PERFORMANCE.md](PERFORMANCE.md#november-2026-less-memory-for---hybrid-and---gpu-only)).
 
 ## Pseudo code
 

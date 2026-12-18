@@ -5,7 +5,7 @@ whole server at the power supply (PSU). There are two measurements, with one
 folder each. Both use the same method. The CPU backends run 81bf6e6c, the
 final build of the 2026-11-19 time benchmark rerun (`~/dt-final`); GPU and
 Hybrid run 7f98876f (2026-11-23: less RAM for `--hybrid`, less VRAM for
-`--gpu`, the same trees), like the time benchmarks they are checked against.
+`--gpu-only`, the same trees), like the time benchmarks they are checked against.
 The GPU set-up is timed in both.
 
 | Measurement | Folder | What | Servers | Jobs |
@@ -157,8 +157,8 @@ limit and no pruning, CART and C4.5.
   2× EPYC 9255 (48 cores), 512 GB.
 
 **Backends:**
-- `--multicore` (`./tree_cpu`, all 32 CPUs on hopper, all 48 on epyc1);
-- `--gpu` and `--hybrid` (GPU 2; NUMA node 1's CPUs first, 32 threads;
+- `--parallel` (`./tree_cpu`, all 32 CPUs on hopper, all 48 on epyc1);
+- `--gpu-only` and `--hybrid` (GPU 2; NUMA node 1's CPUs first, 32 threads;
   `--handoff-rows 8192`, hopper's MNIST8M no-limit value in
   `bench/tools/handoff/handoff_rows.json`).
 
@@ -612,7 +612,7 @@ old processes are then listed in that node's first folder's `superseded.txt`
     bench/tools/power/submit.sh -s 5 hopper IMPLS=cuda REPS=3 HANDOFF=4096   # Hybrid at its swept value
 
 **MNIST8M**, about 2.7 h on hopper and 1.3 h on epyc1 (Multicore only; run
-from `~/dt-final`, whose `power_bench.sh` passes 81bf6e6c's `--multicore`):
+from `~/dt-final`, whose `power_bench.sh` passes 81bf6e6c's `--parallel`):
 
     TREE_GIT_DESCRIBE=7f98876f7e2a bench/tools/power/submit.sh \
       -o bench/cluster-power/mnist8m-nodepth hopper DATA=$HOME/datasets/mnist8m/train.f32 \

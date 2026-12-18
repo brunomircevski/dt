@@ -616,8 +616,9 @@ def gpulibs():
 def libs():
     """Every implementation, depth <= 10, CART (top) and C4.5 (bottom), four aligned horizontal
     panels: HIGGS time (log) and peak RAM/VRAM (GiB), MNIST8M time (log) and peak RAM/VRAM (GiB).
-    Sources: cluster-cpu-vs-others/vs-epyc-<ds>, cluster-gpu-vs-others/one-tree (H100),
-    cluster-<ds> for C4.5 GPU runs and Serial Baseline."""
+    Sources: cluster-cpu-vs-others/vs-epyc-<ds>, cluster-final-2026-12/vs-hopper-<ds> (H100:
+    ./tree's GPU-Only and Hybrid, CART and C4.5, cuML and XGBoost in one job), cluster-<ds> for
+    Serial Baseline."""
     C, Q = "cart_depth10", "c45_depth10_unpruned"
 
     def runs(path):
@@ -702,10 +703,10 @@ def libs():
     for ds, ds_title, ax_t, ax_m, t_lo, t_hi, t_ticks, m_hi, m_ticks in panels:
         d = DATA[ds][1]
         src = {"cpu": runs(RES / "cluster-cpu-vs-others" / f"vs-epyc-{ds}"),
-               "gpu": runs(RES / "cluster-gpu-vs-others" / "one-tree" / f"vs-hopper-{ds}"),
+               "gpu": runs(RES / "cluster-final-2026-12" / f"vs-hopper-{ds}"),
                "simple": runs(RES / d / f"simple-epyc-{ds}"),
-               "gpuonly": runs(RES / d / f"gpuonly-hopper-{ds}"),
-               "cuda": runs(RES / d / f"cuda-hopper-{ds}")}
+               "gpuonly": runs(RES / "cluster-final-2026-12" / f"vs-hopper-{ds}"),
+               "cuda": runs(RES / "cluster-final-2026-12" / f"vs-hopper-{ds}")}
         for yi, (label, s, impl, proto, th) in rows_meta:
             v = pick(src[s], impl, proto, th)
             if v is None:

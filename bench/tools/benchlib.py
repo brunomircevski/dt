@@ -206,7 +206,7 @@ for _depth in (10, 30):
         "impls": {"cuml": {"depth": _depth, "trees": 10}, "xgboost": {"depth": _depth, "trees": 10}},
     }
 
-# ./tree on the GPU (tree_cuda: --hybrid, tree_gpu_only: --gpu) and ./tree --simple run
+# ./tree on the GPU (tree_cuda: --hybrid, tree_gpu_only: --gpu) and ./tree --baseline run
 # every protocol ./tree runs, with the same flags.
 for _protocol in PROTOCOLS.values():
     if "tree" in _protocol["impls"]:
@@ -216,7 +216,7 @@ for _protocol in PROTOCOLS.values():
 
 # threads: "multi" = runs with every thread count asked for, "single" = only 1,
 #   "all" = only the largest thread count asked for (./tree --hybrid: the CPU pool
-#   that grows the small subtrees gets every CPU). ./tree --gpu grows
+#   that grows the small subtrees gets every CPU). ./tree --gpu-only grows
 #   every node on the GPU, and its CPU threads feed the GPU and prune: "all" too.
 # Every tool runs as one fresh process that fits exactly one tree, with no
 #   warm-up fit before it (bench/tools/README.md, "How time is measured").
@@ -933,11 +933,11 @@ GPU_LIBRARIES = ("cuml", "xgboost")
 FIXED_GPU = {"hopper": "2", "ampere": "0"}  # each GPU node's GPU (job.sh); another one is out of date
 GPU_HOSTS = ("hopper", "ampere")
 RETIRED_HOSTS = ("dell1",)
-# --simple's code (simple_grower.cpp, split_rules) has not changed since 2026-11-02:
+# --baseline's code (simple_grower.cpp, split_rules) has not changed since 2026-11-02:
 # its runs from then on (some recorded without a commit) are current, except on dell1.
 SIMPLE_SINCE = "2026-11-02"
 OUT_OF_DATE_NOTE = (f"faded, ⚠ out of date: measured before the final protocol (./tree's --gpu/--hybrid runs before {FINAL_SINCE['gpu']}, other runs on the GPU nodes before {FINAL_SINCE['gpuhost']}, cuML/XGBoost before {FINAL_SINCE['gpulibs']}, "
-                    f"CPU runs before {FINAL_SINCE['cpu']}, --simple's code unchanged since {SIMPLE_SINCE}) or on dell1 (1 TB; the final dell is a 512 GB node); "
+                    f"CPU runs before {FINAL_SINCE['cpu']}, --baseline's code unchanged since {SIMPLE_SINCE}) or on dell1 (1 TB; the final dell is a 512 GB node); "
                     "a placeholder until the rerun")
 
 

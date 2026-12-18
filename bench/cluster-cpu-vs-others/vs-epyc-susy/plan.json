@@ -5,6 +5,12 @@
    "cart_depth10",
    "sklearn",
    1
+  ],
+  [
+   "susy",
+   "cart_depth10",
+   "rpart",
+   1
   ]
  ],
  "protocols": {

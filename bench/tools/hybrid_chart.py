@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The hybrid-vs-gpu-only chart: ./tree --hybrid (nodes below
---handoff-rows go to the CPU threads) against ./tree --gpu (every
+--handoff-rows go to the CPU threads) against ./tree --gpu-only (every
 node on the GPU), on one GPU node, grown to depth 5, 10, 15, 20, 25, 30 and
 without a depth limit, no pruning. One panel per dataset, one group of bars per
 depth: CART hybrid, CART GPU only, C4.5 hybrid, C4.5 GPU only. A bar is the
@@ -193,7 +193,7 @@ def main():
         f"{where} Runs per case: "
         f"{'/'.join(map(str, reps))}; bar = mean training time (load excluded), whisker = fastest to slowest.\n"
         "Hybrid (--hybrid): nodes with fewer rows than --handoff-rows are copied to the host and grown by the CPU "
-        "threads while the GPU goes on with the next level. GPU only (--gpu): every node, down to the "
+        "threads while the GPU goes on with the next level. GPU only (--gpu-only): every node, down to the "
         "leaves, on the GPU.\n"
         "Above each pair: GPU-only time / hybrid time (above 1: hybrid faster). Under each group: the tree's nodes "
         "(the same in both modes). --handoff-rows: ./tree's default unless the title says otherwise (BENCHMARK.md)."

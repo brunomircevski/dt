@@ -66,7 +66,7 @@ Both children again own one range in every column, still sorted. Nothing is
 ever sorted twice, and each level of the tree costs `O(F · n)` (the SLIQ /
 SPRINT idea). Small nodes are partitioned in place with a small per-thread
 scratch buffer for the right rows; big nodes are partitioned out of place
-instead, with `--serial` as with `--multicore` (see Parallelism). The children's class counts come from the
+instead, with `--optimized` as with `--parallel` (see Parallelism). The children's class counts come from the
 sweep of column `w` (it returns the counts left of its best cut); when both
 children are leaves anyway (pure, too small, at the depth limit — common at the
 bottom of the tree), steps 1–2 are skipped, and when one of them is, only the
@@ -157,7 +157,7 @@ One thread pool (`ThreadPool`), two kinds of work:
   Smaller machines and smaller datasets can prefer a lower value: C4.5's
   lopsided splits leave chains of mid-size nodes on the critical path (SUSY
   500k on 28 desktop threads: 140 → 110 ms with 4096 against 65536).
-* **Big nodes out of place** (≥ 32768 rows; `--serial` too, on its one
+* **Big nodes out of place** (≥ 32768 rows; `--optimized` too, on its one
   thread, so both backends run the same algorithm): the columns live in
   *slots*, one per feature and a few spare ones (`Columns`), and such a node
   moves every column but the winner's (already in order) into a slot that
@@ -176,7 +176,7 @@ One thread pool (`ThreadPool`), two kinds of work:
   target index with a mask, not a branch (an even split would mispredict
   every other row), and an entry moves as one 64-bit word. Children of
   4096+ rows are swept *during* the partition (`TwoClassSweep`, or
-  `KClassSweep` for more classes with `--multicore`, both resumable in
+  `KClassSweep` for more classes with `--parallel`, both resumable in
   pieces): each column passes
   through a small staging buffer per child (in L1) where the child's sweep
   reads it, so a big node's columns are read once per level instead of
@@ -187,7 +187,7 @@ One thread pool (`ThreadPool`), two kinds of work:
   goes. Their Gini sweeps (65536+ rows) divide instead of looking up `1/n` in
   the count tables, which are as large as the training set and cost more
   bandwidth than the entries when many threads read them.
-* **Nodes of 2^20+ rows with fewer free slots than threads** (`--multicore`)
+* **Nodes of 2^20+ rows with fewer free slots than threads** (`--parallel`)
   are partitioned in blocks of 16K
   entries by all threads instead of a column per thread, so that the few
   slots do not idle the threads: a block counts its left rows, takes the count
@@ -227,7 +227,7 @@ off, `DT_NUMA=node` uses a domain per NUMA node.
 ## Memory
 
 The columns take `8 · (F + spare) · n` bytes: a slot per feature and `spare`
-more (see big nodes above). `--serial` has one spare slot. `--multicore` has
+more (see big nodes above). `--optimized` has one spare slot. `--parallel` has
 `min(F − 1, threads)`: a big node then moves all
 its columns at once, a column per thread, with the children's sweeps fused
 in. Fewer spare slots save `8 · n` bytes each but make big nodes wait: on
@@ -240,7 +240,7 @@ largest bucket it sorts). Partitioning in place
 (nodes below 2^15 rows, and the CUDA backend's hand-offs) needs a buffer for
 the rows of one child: a per-thread buffer as big as the largest such node.
 Until 2026-10-17 both backends kept a full second copy of
-the columns (`8 · 2F · n`): serial HIGGS now peaks at 3.6 GiB instead of 5.7. Before that, `--serial` partitioned every node in place, through a byte
+the columns (`8 · 2F · n`): serial HIGGS now peaks at 3.6 GiB instead of 5.7. Before that, `--optimized` partitioned every node in place, through a byte
 per row (`goesLeft`). On airline's 115M rows the serial build then used 1.7× the CPU
 time of a 2-thread parallel build on epyc1 (171 s against 103 s), probably
 because the 115 MB byte array misses the caches where the parallel build's

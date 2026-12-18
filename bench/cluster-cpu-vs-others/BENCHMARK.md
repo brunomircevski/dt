@@ -2,9 +2,9 @@
 
 One tree per run, grown to depth ≤ 10 without pruning on every training row and feature, scored on the dataset's test set, on epyc (2× EPYC 9255, 48 cores, 512 GB DDR5-6400).
 
-**./tree runs in the same `run.py` as the libraries** (`vs-epyc-<data>`: `--serial` and `--multicore` with scikit-learn, rpart, YaDT and J48, one new shuffled order per repetition), so a slow stretch of the node hits every tool alike (rpart and XGBoost CPU: later jobs, see Data). `--simple`, whose code has not changed since 2026-11-02, comes from the test-set benchmarks (`cluster-<data>/simple-epyc-<data>`).
+**./tree runs in the same `run.py` as the libraries** (`vs-epyc-<data>`: `--optimized` and `--parallel` with scikit-learn, rpart, YaDT and J48, one new shuffled order per repetition), so a slow stretch of the node hits every tool alike (rpart and XGBoost CPU: later jobs, see Data). `--baseline`, whose code has not changed since 2026-11-02, comes from the test-set benchmarks (`cluster-<data>/simple-epyc-<data>`).
 
-**Data:** 2026-11-19/20, ./tree 81bf6e6c (the same tree code as the final runs of 2026-11-17), 10 runs a case (J48 on MNIST8M, 4.7 hours a run: 3 runs from 2026-11-19/20 plus 7 from 2026-11-21/24, epyc1 jobs 674–823, the same tree, within 0.3%). HIGGS on epyc2 in two parts; MNIST8M in six parts of under 4 h each (`bench/tools/cluster/merge_parts.py`): ./tree, scikit-learn and YaDT on epyc2, J48's runs on epyc1, one job each (the same hardware; `machine.json` lists the parts). `--simple` from 2026-11-17 (HIGGS, 8fe0c73d) and 2026-11-11 (MNIST8M, f1fe270e). The libraries' runs before (HIGGS 2026-11-17, MNIST8M 2026-11-18, separate from ./tree's) are in git at 84b4c67e; they agree within 1%. rpart (now `cp=-1`) and XGBoost CPU were added on 2026-11-30/12-01 in their own jobs (epyc1 job 247: HIGGS rpart and XGBoost, ./tree dcae0de6; epyc2 job 265: MNIST8M XGBoost, 05374851; the same `run.py` settings), merged in as part p3 (HIGGS) and p14 (MNIST8M); the old rpart rows (`cp=0`, 1,181 nodes) were dropped. Additional 10-run scikit-learn 1.9.1 CART (`cart_depth10`, 1 thread, exclusive `epyc1`/`epyc2`, `--drop-cache`, fresh process per run) timings for SUSY (`vs-epyc-susy`, job 353), ECBDL'14 (`vs-epyc-ecbdl`, 5 parts × 2 reps, jobs 355 and 360–363), ECBDL'14 15M (`vs-epyc-ecbdl_15m`, 2 parts × 5 reps, jobs 364–365), SOREL-20M (`vs-epyc-sorel`, 5 parts × 2 reps, jobs 354 and 356–359), and SOREL-20M 4M (`vs-epyc-sorel_4m`, 2 parts × 5 reps, jobs 366–367) were added on 2026-12-16/18 using the same `run.py` protocol (with `/dev/shm` dataset staging where space allows and per-run CPU clock stabilization; multi-part folders merged with `merge_parts.py`). Every label gives its number of runs.
+**Data:** 2026-11-19/20, ./tree 81bf6e6c (the same tree code as the final runs of 2026-11-17), 10 runs a case (J48 on MNIST8M, 4.7 hours a run: 3 runs from 2026-11-19/20 plus 7 from 2026-11-21/24, epyc1 jobs 674–823, the same tree, within 0.3%). HIGGS on epyc2 in two parts; MNIST8M in six parts of under 4 h each (`bench/tools/cluster/merge_parts.py`): ./tree, scikit-learn and YaDT on epyc2, J48's runs on epyc1, one job each (the same hardware; `machine.json` lists the parts). `--baseline` from 2026-11-17 (HIGGS, 8fe0c73d) and 2026-11-11 (MNIST8M, f1fe270e). The libraries' runs before (HIGGS 2026-11-17, MNIST8M 2026-11-18, separate from ./tree's) are in git at 84b4c67e; they agree within 1%. rpart (now `cp=-1`) and XGBoost CPU were added on 2026-11-30/12-01 in their own jobs (epyc1 job 247: HIGGS rpart and XGBoost, ./tree dcae0de6; epyc2 job 265: MNIST8M XGBoost, 05374851; the same `run.py` settings), merged in as part p3 (HIGGS) and p14 (MNIST8M); the old rpart rows (`cp=0`, 1,181 nodes) were dropped. Additional 10-run scikit-learn 1.9.1 CART (`cart_depth10`, 1 thread, exclusive `epyc1`/`epyc2`, `--drop-cache`, fresh process per run) timings for SUSY (`vs-epyc-susy`, job 353), ECBDL'14 (`vs-epyc-ecbdl`, 5 parts × 2 reps, jobs 355 and 360–363), ECBDL'14 15M (`vs-epyc-ecbdl_15m`, 2 parts × 5 reps, jobs 364–365), SOREL-20M (`vs-epyc-sorel`, 5 parts × 2 reps, jobs 354 and 356–359), and SOREL-20M 4M (`vs-epyc-sorel_4m`, 2 parts × 5 reps, jobs 366–367) were added on 2026-12-16/18 using the same `run.py` protocol (with `/dev/shm` dataset staging where space allows and per-run CPU clock stabilization; multi-part folders merged with `merge_parts.py`). ./tree `--parallel`, XGBoost CPU and YaDT on 48 threads (HIGGS and MNIST8M) and ./tree `--optimized` (HIGGS) again on 2026-12-16 at 76aaaabc, 30 runs a case (epyc2 jobs 347 and 351, the data in `/dev/shm`, a 2 s CPU warm-up before every run), in place of their November rows (kept in `logs/*-replaced.jsonl`). Every label gives its number of runs.
 
 ![./tree against scikit-learn and Weka J48, HIGGS and MNIST8M, CART and C4.5](chart.png)
 
@@ -17,9 +17,9 @@ bench/tools/.venv/bin/python bench/tools/vs_chart.py cpu     # chart.png
 
 | Bar | Command | Threads | From |
 |---|---|--:|---|
-| ./tree --simple | `tree_cpu --simple --cart -d 10` / `--c45 -d 10` | 1 | `cluster-<data>/simple-epyc-<data>` |
-| ./tree --serial | `tree_cpu --serial ...` | 1 | `vs-epyc-<data>` here |
-| ./tree --multicore | `tree_cpu --multicore --threads 48 ...` (both sockets) | 48 | `vs-epyc-<data>` here |
+| ./tree --baseline | `tree_cpu --baseline --cart -d 10` / `--c45 -d 10` | 1 | `cluster-<data>/simple-epyc-<data>` |
+| ./tree --optimized | `tree_cpu --optimized ...` | 1 | `vs-epyc-<data>` here |
+| ./tree --parallel | `tree_cpu --parallel --threads 48 ...` (both sockets) | 48 | `vs-epyc-<data>` here |
 | scikit-learn 1.9.1 | `DecisionTreeClassifier(max_depth=10)`, gini, CART only | 1 | `vs-epyc-<data>` here |
 | rpart 4.1.27 (R 4.6.1) | `rpart(method="class")`, gini, `maxdepth=10, cp=-1, minsplit=2, minbucket=1, maxcompete=0, maxsurrogate=0, xval=0`, CART only | 1 | `vs-epyc-<data>` here |
 | XGBoost 3.4.1 CPU | [xgboost_fit.py](../tools/adapters/xgboost_fit.py): `tree_method=hist`, 256 bins, `reg:squarederror`, eta 1, lambda/alpha/gamma 0, `min_child_weight=1`, one round, `max_depth=10` (MNIST8M: one `multi_output_tree` on one-hot labels, `max_cached_hist_node=1024`); timed: `QuantileDMatrix` and `train`, CART only | 48 | `vs-epyc-<data>` here |
@@ -31,7 +31,7 @@ bench/tools/.venv/bin/python bench/tools/vs_chart.py cpu     # chart.png
 - **scikit-learn and rpart have no C4.5**, so they are in the CART comparison only (an entropy tree is information gain, not C4.5's gain ratio); J48 and YaDT have no CART.
 - **J48 has no depth limit.** [J48Fit](../tools/adapters/J48Fit.java) adds one: `DepthLimitedTree` grows J48's own `C45PruneableClassifierTree`, and at depth 10 it makes a leaf (`NoSplit`) instead of choosing a split. `-U` turns off J48's pruning and collapsing. Weka has no CART in its core, so CART has no Weka bar.
 - **Order:** ./tree and the libraries of a dataset run in one `run.py` (`--impls tree,sklearn,rpart,yadt,j48 --threads 1,all`; MNIST8M without rpart), every repetition a new shuffled order of all their cases, so slow drift spreads over every tool. 10 runs a case (until 2026-11-21 a case whose first run took over an hour stopped at 3: `run.py --long-runs`). A long run is split into parts of under 4 h, each its own `run.py` and SLURM job, merged afterwards (`merge_parts.py`, which renumbers the repetitions).
-- **Nodes:** every job owns its node (`--exclusive`). The one-thread runs are pinned to the node's first CPU, memory first-touch, as ./tree's `--serial` and `--simple`. epyc1 and epyc2 are the same hardware (within 2%; `machine.json` records the host of every part).
+- **Nodes:** every job owns its node (`--exclusive`). The one-thread runs are pinned to the node's first CPU, memory first-touch, as ./tree's `--optimized` and `--baseline`. epyc1 and epyc2 are the same hardware (within 2%; `machine.json` records the host of every part).
 - **Time:** the training time, which does not include reading the data. Every run is a fresh process that fits one tree, with no warm-up fit (the warm-up code was removed on 2026-11-16; the runs before gave Python and Java an untimed warm-up fit on 50,000 rows): a run's time is the time of running the tool once. JIT compilation inside J48's build is timed. YaDT's time is its `total time` minus its `load time` (parsing the CSV); its indexing of the data, its counterpart of ./tree's presort, is timed.
 - **Memory:** the peak resident memory (RSS) right after training: loading and training.
 - **rpart `cp=-1`, not 0:** with `cp=0` rpart still drops every split whose subtree does not lower the training error (complexity ≤ cp): on HIGGS a 1,181-node tree with the same predictions (70.52%) instead of the full 2,029 nodes. `cp=-1` grows the full tree, ./tree's and scikit-learn's.
@@ -43,21 +43,21 @@ bench/tools/.venv/bin/python bench/tools/vs_chart.py cpu     # chart.png
 
 Means of the runs (runs in brackets); peak RSS after training. scikit-learn, rpart and XGBoost (CART), J48 and YaDT (C4.5).
 
-| Dataset | Algorithm | ./tree --simple | --serial | --multicore 48 | Libraries | Nodes, test accuracy |
+| Dataset | Algorithm | ./tree --baseline | --optimized | --parallel 48 | Libraries | Nodes, test accuracy |
 |---|---|--:|--:|--:|--:|---|
-| HIGGS | CART | 237 s (10) | 7.91 s (10) | 0.347 s (10) | scikit-learn 216 s (10), 1.6 GiB; rpart 155 s (10), 8.2 GiB; XGBoost 48 threads 1.67 s (10), 2.5 GiB | 2,029 nodes, 70.52% (scikit-learn and rpart the same; XGBoost 2,033 nodes, 70.51%) |
-| HIGGS | C4.5 | 259 s (10) | 7.49 s (10) | 0.387 s (10) | J48 771 s (10), 12.5 GiB; YaDT 96.5 s (10), 48 threads 18.8 s | ./tree 935 nodes, 63.73%; J48 923, 63.75%; YaDT 1,045, 70.09% |
-| MNIST8M | CART | 1,896 s (10) | 115 s (10) | 3.24 s (10) | scikit-learn 1,008 s (10), 24.1 GiB; rpart cannot fit it; XGBoost 48 threads 35.1 s (10), 68.8 GiB | 2,047 nodes, 84.51% (scikit-learn and XGBoost the same) |
-| MNIST8M | C4.5 | 1,980 s (10) | 114 s (10) | 3.45 s (10) | J48 16,823 s (10), 81.6 GiB; YaDT 265 s (10), 48 threads 9.75 s | 1,453 nodes, 74.65% (J48 and YaDT the same) |
+| HIGGS | CART | 237 s (10) | 7.89 s (30) | 0.305 s (30) | scikit-learn 216 s (10), 1.6 GiB; rpart 155 s (10), 8.2 GiB; XGBoost 48 threads 1.63 s (30), 2.5 GiB | 2,029 nodes, 70.52% (scikit-learn and rpart the same; XGBoost 2,033 nodes, 70.51%) |
+| HIGGS | C4.5 | 259 s (10) | 7.43 s (30) | 0.341 s (30) | J48 771 s (10), 12.5 GiB; YaDT 96.5 s (10), 48 threads 19.8 s (30) | ./tree 935 nodes, 63.73%; J48 923, 63.75%; YaDT 1,045, 70.09% |
+| MNIST8M | CART | 1,896 s (10) | 115 s (10) | 2.97 s (30) | scikit-learn 1,008 s (10), 24.1 GiB; rpart cannot fit it; XGBoost 48 threads 34.5 s (30), 68.8 GiB | 2,047 nodes, 84.51% (scikit-learn and XGBoost the same) |
+| MNIST8M | C4.5 | 1,980 s (10) | 114 s (10) | 3.10 s (30) | J48 16,823 s (10), 81.6 GiB; YaDT 265 s (10), 48 threads 9.90 s (30) | 1,453 nodes, 74.65% (J48 and YaDT the same) |
 
-- **Against scikit-learn (CART, the same tree):** `--serial` is 27× faster on HIGGS and 8.8× on MNIST8M on one thread; `--multicore` 620× and 310×. `--simple`, the textbook algorithm, is 1.1× scikit-learn's time on HIGGS and 1.9× on MNIST8M.
-- **Against rpart (CART, HIGGS, the same tree):** `--serial` 20× faster, `--multicore` 450×.
-- **Against XGBoost CPU (CART, 48 threads each, binned tree):** `--multicore` is 4.8× faster on HIGGS and 10.8× on MNIST8M.
-- **Against J48 (C4.5):** `--serial` is 103× faster on HIGGS and 147× on MNIST8M; `--multicore` 2,000× and 4,900×. J48 grows the same tree on MNIST8M and a slightly different one on HIGGS (923 against 935 nodes, 63.75% against 63.73% test accuracy; the cause was not investigated).
-- **Against YaDT:** on MNIST8M YaDT grows ./tree's tree; `--serial` is 2.3× faster than YaDT on one thread and `--multicore` 2.8× faster than YaDT on 48. On HIGGS YaDT grows a different tree (above): 13× and 49×.
-- **Memory:** ./tree `--serial` needs 3.5 GiB on HIGGS and 71 GiB on MNIST8M (presorted columns), `--multicore` 5.6–5.7 and 74 GiB; scikit-learn 1.6 and 24 GiB; rpart 8.2 GiB on HIGGS; XGBoost 2.5 and 69 GiB; J48 12.5 and 82 GiB; YaDT 3.2 and 12.7 GiB (48 threads 4.9 and 19.8 GiB).
+- **Against scikit-learn (CART, the same tree):** `--optimized` is 27× faster on HIGGS and 8.8× on MNIST8M on one thread; `--parallel` 710× and 340×. `--baseline`, the textbook algorithm, is 1.1× scikit-learn's time on HIGGS and 1.9× on MNIST8M.
+- **Against rpart (CART, HIGGS, the same tree):** `--optimized` 20× faster, `--parallel` 510×.
+- **Against XGBoost CPU (CART, 48 threads each, binned tree):** `--parallel` is 5.3× faster on HIGGS and 11.6× on MNIST8M.
+- **Against J48 (C4.5):** `--optimized` is 104× faster on HIGGS and 147× on MNIST8M; `--parallel` 2,300× and 5,400×. J48 grows the same tree on MNIST8M and a slightly different one on HIGGS (923 against 935 nodes, 63.75% against 63.73% test accuracy; the cause was not investigated).
+- **Against YaDT:** on MNIST8M YaDT grows ./tree's tree; `--optimized` is 2.3× faster than YaDT on one thread and `--parallel` 3.2× faster than YaDT on 48. On HIGGS YaDT grows a different tree (above): 13× and 58×.
+- **Memory:** ./tree `--optimized` needs 3.5 GiB on HIGGS and 71 GiB on MNIST8M (presorted columns), `--parallel` 5.6–5.7 and 74 GiB; scikit-learn 1.6 and 24 GiB; rpart 8.2 GiB on HIGGS; XGBoost 2.5 and 69 GiB; J48 12.5 and 82 GiB; YaDT 3.2 and 12.7 GiB (48 threads 4.8 and 19.7 GiB).
 
-### Additional scikit-learn CART runs (10 reps, 1 thread, `epyc`)
+### Additional scikit-learn (and rpart) CART runs (10 reps, 1 thread, `epyc`)
 
 | Dataset | Folder | Mean training time | Stdev | Peak RSS | Nodes, test accuracy |
 |---|---|--:|--:|--:|---|
@@ -66,3 +66,5 @@ Means of the runs (runs in brackets); peak RSS after training. scikit-learn, rpa
 | ECBDL'14 15M | `vs-epyc-ecbdl_15m` | 2,197 s (10) | 6.46 s | 36.0 GiB | 1,863 nodes, 98.24% |
 | SOREL-20M | `vs-epyc-sorel` | 7,049 s (10) | 7.25 s | 113.2 GiB | 1,847 nodes, 93.15% |
 | SOREL-20M 4M | `vs-epyc-sorel_4m` | 2,163 s (10) | 2.83 s | 35.8 GiB | 1,637 nodes, 92.73% |
+
+rpart on SUSY (`cp=-1`, one thread, 10 runs, 2026-12-18, epyc2 job 423, merged into `vs-epyc-susy` as part p2): 43.2 s ± 0.46 s, 2.6 GiB, 1,959 nodes, 79.01%: the size and test accuracy of ./tree's tree, like scikit-learn's. ./tree `--optimized` takes 2.61 s on SUSY (`cluster-susy`), 17× faster.

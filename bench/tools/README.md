@@ -133,8 +133,8 @@ Each tool measures it with its own monotonic clock:
 
 | Tool | Start-up (not timed) | Timed |
 |---|---|---|
-| ./tree `--serial`, `--multicore`, `--simple` | none | `train total`: presort and build |
-| ./tree `--gpu`, `--hybrid` | the CUDA context, printed as `gpu startup`; it runs while the data loads, and `train total` starts only after it has finished (`gpu startup wait`: the part still running when the load ended) | `train total`: GPU setup (kernel loading, memory pool, page-locked staging buffers, copy threads, allocations) and upload, presort, build |
+| ./tree `--optimized`, `--parallel`, `--baseline` | none | `train total`: presort and build |
+| ./tree `--gpu-only`, `--hybrid` | the CUDA context, printed as `gpu startup`; it runs while the data loads, and `train total` starts only after it has finished (`gpu startup wait`: the part still running when the load ended) | `train total`: GPU setup (kernel loading, memory pool, page-locked staging buffers, copy threads, allocations) and upload, presort, build |
 | scikit-learn | interpreter, imports | `DecisionTreeClassifier.fit` |
 | rpart | R, `library(rpart)` | `rpart()` |
 | Weka J48 | JVM, class loading | `buildClassifier` (HotSpot's JIT compilation during it stays in: a user who trains one tree pays it too) |
@@ -152,10 +152,11 @@ Each tool measures it with its own monotonic clock:
 it is not part of these benchmarks yet.
 
 **Runs, order, placement:**
-- **10 runs per case**, 3 where one run takes over an hour (`--simple` on full
-  ECBDL'14 and SOREL-20M; `run.py` stops any case at `--long-runs` 3 whose
-  first run took over `--long-seconds` 3600, e.g. J48 on MNIST8M). Every
-  3-run case is named on its chart.
+- **30 runs per case** (since 2026-12-16), 10 for the one-thread runs that
+  take minutes to hours (`--baseline`, `--optimized` on the larger sets, the
+  CPU libraries). Every chart names each case's number of runs. (Until
+  2026-11-21 a case whose first run took over an hour stopped at 3:
+  `run.py --long-runs`, `--long-seconds`; all were topped up to 10.)
 - **Means only** in text and tables; charts may show the spread (min–max).
 - **Shuffled order:** `run.py` runs every case once per repetition, in a new
   order each time, so slow drift spreads over all cases. The libraries of
@@ -166,6 +167,24 @@ it is not part of these benchmarks yet.
   node `bench/tools/cluster/job.sh` picks).
 - **The page cache:** `--drop-cache` drops the datasets before every process
   (reading is not timed; this keeps cached files from filling one NUMA node).
+- **The data in RAM (since 2026-12-16, `--shm`, the default):** `run.py`
+  copies the files of a run's dataset into `/dev/shm` once, before its first
+  process, and every process reads them from there instead of NFS
+  (`benchlib.stage_to_shm`; on a GPU node onto the NUMA node without the GPU,
+  elsewhere interleaved). A set that would take over 20% of `/dev/shm` or
+  leave too little RAM for the runs stays on NFS: on mordor3 only the full
+  ECBDL'14 (75 GiB) and SOREL-20M (113 GiB). Reading is not timed either way;
+  staging takes NFS out of the run (no page cache, no network stalls). The
+  copy is removed when `run.py` ends, also when it fails
+  (`bench/tools/cluster/cleanup.sh`), so nothing stays in a node's RAM.
+- **CPU warm-up (since 2026-12-16):** the run's CPUs are kept busy for 2 s
+  right before every process (`--per-run-spin 2`, untimed, no tree code), so
+  their clocks are up when the timer starts; every CPU for 10 s before a
+  job's first run (`--spin`). One value for every benchmark (0.25 s was tried
+  on dell4: `bench/cluster-cpu-scaling/dell-warmup-0.25s-2026-12-17/`).
+  Results from before 2026-12-16 (`per_run_spin` missing in their rows) had
+  neither; the papers keep them only for one-thread runs of minutes to hours,
+  where a few seconds of clock ramp do not show.
 - **Every row records** the commit, the node, the CPU list, the GPU,
   `wall_seconds` and, for GPU tools, `gpu_startup_seconds`.
 
@@ -225,8 +244,8 @@ and A/B tests of code changes (`bench/tools/cluster/ab.sh`).
 **Cross-checking by hand:**
 
 ```bash
-bench/tools/.tools/rusage /dev/stdout ./tree_cpu --serial --c45 bench/tools/data/susy_50k/train.f32   # first number: peak RSS in KiB
-/usr/bin/time -v ./tree_cpu --serial --c45 bench/tools/data/susy_50k/train.f32                  # "Maximum resident set size"
+bench/tools/.tools/rusage /dev/stdout ./tree_cpu --optimized --c45 bench/tools/data/susy_50k/train.f32   # first number: peak RSS in KiB
+/usr/bin/time -v ./tree_cpu --optimized --c45 bench/tools/data/susy_50k/train.f32                  # "Maximum resident set size"
 ```
 
 GNU time is the `time` package (forked from a small process, so it is exact too). Its "Maximum resident set size" must match `peak_rss_bytes`.

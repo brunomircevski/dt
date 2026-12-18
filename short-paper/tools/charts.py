@@ -175,9 +175,9 @@ def perf():
     src = {
         "cpu": runs(RES / "cluster-cpu-vs-others" / "vs-epyc-mnist8m"),
         "scaling": runs(RES / "cluster-cpu-scaling" / "cpu-epyc-mnist8m"),
-        "gpuonly": runs(RES / "cluster-mnist8m" / "gpuonly-hopper-mnist8m"),
+        "gpuonly": runs(RES / "cluster-final-2026-12" / "vs-hopper-mnist8m"),
         "simple": runs(RES / "cluster-mnist8m" / "simple-epyc-mnist8m"),
-        "gpulibs": runs(RES / "cluster-gpu-vs-others" / "one-tree" / "vs-hopper-mnist8m"),
+        "gpulibs": runs(RES / "cluster-final-2026-12" / "vs-hopper-mnist8m"),
     }
 
     t_lo, t_hi, t_ticks = 1.0, 2.2e4, [1, 100, 10000]

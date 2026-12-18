@@ -1,17 +1,17 @@
-# `--simple` against `--serial`
+# `--baseline` against `--optimized`
 
-Files: `src/build/simple_grower.cpp` (`--simple`, about 150 lines) against
+Files: `src/build/simple_grower.cpp` (`--baseline`, about 150 lines) against
 `src/build/cpu_grower.cpp`, `cpu_builder.*`, `cpu_sweep.*` and `presort.*`
-(`--serial`, about 2,300 lines). Both score and choose cuts with the same code
+(`--optimized`, about 2,300 lines). Both score and choose cuts with the same code
 (`src/algo/split_math.h`, `src/algo/split_rules.cpp`) and prune with the same
 code (`src/algo/cart_pruning.cpp`, `src/algo/c45_pruning.cpp`).
 
-`--simple` is the textbook algorithm: at every node, for every feature, it
+`--baseline` is the textbook algorithm: at every node, for every feature, it
 sorts the node's row ids by value (`std::sort`), scores every allowed cut with
 `cutGain`, keeps the best by the `kTieEps` rule and splits the row list into
-two new lists, recursively. `--serial` is the `--multicore` algorithm
-([CPU.md](CPU.md)) on one thread. `tests/check.sh` runs `--simple`,
-`--serial` and `--multicore` against `tests/golden/`, and all match.
+two new lists, recursively. `--optimized` is the `--parallel` algorithm
+([CPU.md](CPU.md)) on one thread. `tests/check.sh` runs `--baseline`,
+`--optimized` and `--parallel` against `tests/golden/`, and all match.
 
 This page lists every difference, why it is faster and why the tree is still
 the same. The effects are expected from the complexity alone: **none of the
@@ -23,7 +23,7 @@ Notation: `N` training rows, `F` features, `K` classes, `n` rows of a node.
 
 ## The differences
 
-| # | Item | `--simple` | `--serial` | Expected effect |
+| # | Item | `--baseline` | `--optimized` | Expected effect |
 |---|---|---|---|---|
 | **Data layout** |||||
 | 1 | Sorting | `std::sort` of each node's rows, per feature | LSD radix presort once, then a stable partition keeps the order | O(F·n log n) per node → O(F·N) once: the largest item |
@@ -105,7 +105,7 @@ targets the bounds directly (e.g. adversarial near-ties in large nodes).
 **C. `tries` for CART (harmless).** Skipped blocks are not counted in CART's
 `tries`, which CART does not use; C4.5's MDL cost counts every allowed cut.
 
-**D. Stack depth of `--simple`.** `growNode` recurses once per level and
+**D. Stack depth of `--baseline`.** `growNode` recurses once per level and
 `--max-depth` is unlimited by default, so a degenerate tree tens of thousands
 of levels deep could overflow the 8 MB stack. Not seen on any dataset; the
 frame size was not measured.
@@ -114,5 +114,5 @@ frame size was not measured.
 there is no NaN.
 
 **F. Timing attribution.** Item 23 puts the distinct-value sort into
-`--simple`'s prune time. It does not change a tree; it matters when build and
+`--baseline`'s prune time. It does not change a tree; it matters when build and
 prune times are reported apart.

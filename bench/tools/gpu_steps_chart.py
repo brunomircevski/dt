@@ -3,7 +3,7 @@
 timeline with the same bars for every tool (set-up, upload, prepare, build;
 --hybrid also its CPU build; its hand-off buffers are part of its set-up), each a thin bar on its own lane from the
 moment it started to the moment it ended, so bars that ran at the same time
-(./tree's presort during its upload) overlap. ./tree --gpu and --hybrid, cuML,
+(./tree's presort during its upload) overlap. ./tree --gpu-only and --hybrid, cuML,
 XGBoost; every run a fresh process with no warm-up, all uploading through
 ./tree's staged upload. Reads cluster-gpu-vs-others/one-tree/vs-<node>-<panel>/results.jsonl
 (bench/tools/run.py; each row's "timeline"), writes chart.png and summary.csv there. A
@@ -30,7 +30,7 @@ import numpy as np
 from matplotlib.ticker import MaxNLocator
 
 RESULTS = Path(__file__).resolve().parents[1] / "cluster-gpu-vs-others"
-TOOLS = [("tree_gpu_only", "./tree --gpu"), ("tree_cuda", "./tree --hybrid"),
+TOOLS = [("tree_gpu_only", "./tree --gpu-only"), ("tree_cuda", "./tree --hybrid"),
          ("cuml", "cuML"), ("xgboost", "XGBoost")]
 SPLITS = {"tree_gpu_only": "exact", "tree_cuda": "exact", "cuml": "128 bins", "xgboost": "256 bins"}
 INK, MUTED, GRID, WHITE = "#0b0b0b", "#52514e", "#e4e3df", "#ffffff"
@@ -226,7 +226,7 @@ def draw(ax, tools):
             note = f"total {t['mean']:.3g} s"
             if ref and t["impl"] != "tree_gpu_only":
                 ratio = t["mean"] / ref
-                note += f" ({ratio:.2f}× ./tree --gpu)" if ratio < 1 else f" ({ratio:.1f}× ./tree --gpu)"
+                note += f" ({ratio:.2f}× ./tree --gpu-only)" if ratio < 1 else f" ({ratio:.1f}× ./tree --gpu-only)"
             total = ax.text(0, y, note, va="center", fontsize=8.5, color=INK,
                             fontweight="bold")
             ax.annotate(facts(t), xy=(1, 0.5), xycoords=total, xytext=(8, 0), textcoords="offset points",

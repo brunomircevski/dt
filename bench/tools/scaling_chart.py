@@ -3,7 +3,7 @@
 thread against the number of threads, one panel per node (epyc, dell), one
 colour per dataset, CART solid and C4.5 dashed, with the ideal line, the start
 of the second socket and the speed-up and parallel efficiency at the most
-threads. 1 thread is the serial backend (--serial), more the parallel one.
+threads. 1 thread is the serial backend (--optimized), more the parallel one.
 
 Also writes scaling.csv in every run folder: one row per (protocol, threads)
 with the mean time, speed-up over 1 thread, parallel efficiency and peak RSS.
@@ -210,7 +210,7 @@ def figure(data, out):
                    for p in pts for r in p["rows"]})
     dates = days[0] if len(days) == 1 else f"{days[0]} to {days[-1]}"
     note = "\n".join(textwrap.fill(part, 190) for part in (
-             f"Speed-up: the 1-thread time (--serial) over the time with n threads (--multicore), {runs_note(data)}.",
+             f"Speed-up: the 1-thread time (--optimized) over the time with n threads (--parallel), {runs_note(data)}.",
              "End label: speed-up (parallel efficiency) at 48 threads. Threads take the CPUs socket by socket and NUMA "
              "node by node: socket 0's 24 cores, then socket 1's (on dell 12 cores per NUMA node). Memory first-touch.",
              "Every thread count grows the same tree. Training time excludes "

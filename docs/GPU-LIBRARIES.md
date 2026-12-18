@@ -1,6 +1,6 @@
 # ./tree against GPU tree libraries
 
-How `./tree --gpu` and `--hybrid` are compared with cuML and XGBoost, what is
+How `./tree --gpu-only` and `--hybrid` are compared with cuML and XGBoost, what is
 timed on each side and where the comparison is still not even. Results,
 settings and the scripts are in
 [bench/cluster-gpu-vs-others](../bench/cluster-gpu-vs-others/BENCHMARK.md)
@@ -10,7 +10,7 @@ job 410, ./tree at 608b387f).
 
 ## The result in one sentence
 
-In a fresh process, `./tree --gpu` trains an **exact** CART tree (every
+In a fresh process, `./tree --gpu-only` trains an **exact** CART tree (every
 distinct value tested, byte-identical to the CPU backends) of depth ≤ 10 on
 one H100 **2.4–2.5× faster than cuML 26.10** and **2.4–3.3× faster than
 XGBoost 3.4.1** on HIGGS and MNIST8M, from the same host data through the same
@@ -20,7 +20,7 @@ points. The totals are the comparison; each tool's phases have its own
 boundaries and only explain where its time goes.
 
 On a deep tree the gap widens: HIGGS at depth ≤ 30 (2.2M nodes) takes
-`./tree --hybrid` 0.84 s and `--gpu` 0.96 s, cuML 4.5 s (4.7× `--gpu`) and
+`./tree --hybrid` 0.84 s and `--gpu-only` 0.96 s, cuML 4.5 s (4.7× `--gpu-only`) and
 XGBoost 23.8 s (24.8×). There the libraries' trees are 8–21% larger and test
 0.58 points lower.
 
@@ -86,7 +86,7 @@ preprocessing (presort against binning) and allocations inside the timer.
 **Still in ./tree's favour:**
 
 1. **CPU threads:** `--hybrid` finishes small subtrees on every CPU of the
-   node (32 on hopper) while the GPU goes on. `--gpu`, the bar the ratios are
+   node (32 on hopper) while the GPU goes on. `--gpu-only`, the bar the ratios are
    taken against, uses the CPUs only to drive the GPU and for the upload, as
    the libraries do with `uploader.cpp`. cuML's tree uses about one host
    thread; XGBoost's binning runs on the GPU.
@@ -122,7 +122,7 @@ cost or MinSplit), so the libraries run CART only.
 * **./tree --hybrid is a CPU + GPU hybrid:** nodes below `--handoff-rows`
   (10 × features within [1024, 16384], with a depth limit D at most 2^D and
   4096) go to the CPU.
-  At depth 10 on these datasets its build is the same as `--gpu`'s and its
+  At depth 10 on these datasets its build is the same as `--gpu-only`'s and its
   set-up 0.1 s longer; at depth 30 on HIGGS its build is 0.22 s shorter, 1.14×
   faster in all.
 * **Memory cost of exactness:** ./tree keeps presorted 8-byte entries for every

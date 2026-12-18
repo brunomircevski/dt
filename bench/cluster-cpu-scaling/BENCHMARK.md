@@ -1,9 +1,9 @@
 # Thread scaling on the mordor3 CPU servers: ./tree with 1 to 48 threads on HIGGS, MNIST8M and SOREL-20M
 
-**Final data:** one build of main (81bf6e6c, the same tree code as the final runs of 2026-11-17; `bench/tools/cluster/final.sh`), 10 runs per point (the chart's footnote gives the count).
+**Data:** HIGGS and MNIST8M: ./tree 76aaaabc, 30 runs per point (2026-12-16/17), each run's data in RAM (`/dev/shm`) and its CPUs busy for 2 s right before it ([bench/tools/README.md](../tools/README.md#how-time-is-measured)). SOREL-20M: 8e83e7b0 (the same tree code), 10 runs per point (2026-12-14/16, one-thread runs of 10–17 min), from NFS (113 GiB, more than `/dev/shm` takes) and without the per-run warm-up. The chart's footnote gives the count.
 
-- **epyc (2026-12-01):** all three datasets rerun on epyc1 and epyc2 with the page cache evicted at the start of each job ([below](#epyc-the-rerun-with-the-page-cache-evicted)): HIGGS in one job (272), MNIST8M in two (273, 274), SOREL-20M in ten parts of one run each (275, 276, 279, 280, 282–285, 446, 519). The paper's Table I takes its Serial Opt. and Parallel CPU cells for these three datasets from the 1- and 48-thread points here, so the table and Fig. scaling are the same runs. The epyc runs before (HIGGS and MNIST8M on epyc2, 2026-11-19/20) are in git at 1db9cd48.
-- **dell (512 GB nodes dell2–4, 8 of dell1's 16 memory channels; [bench/tools/cluster/README.md](../tools/cluster/README.md)):** HIGGS rerun again on 2026-12-18 on dell4 (job 395, 30 runs a point, per-run CPU warm-up 0.25 s instead of 2 s: 1–12 threads 0.7–1.6% CV, 16–20 threads 8.6–12.4%, 40–44 threads 2.6–6.8%; the tables below predate it, `summary.csv` and `scaling.csv` have the current means). HIGGS and MNIST8M rerun on 2026-11-20 with the CPUs in node order ([below](#dell-the-noisy-low-thread-counts)): HIGGS on dell2 (job 548), MNIST8M in three parts at once on dell2, dell3 and dell4 (jobs 555, 553, 554; the three agree within 2% at every thread count). SOREL-20M on 2026-11-30/12-01 in 20 parts on dell2–4, one run of one protocol each (jobs 231–264). The 2026-11-19 runs (kernel order) are in git at 1c196c36.
+- **epyc:** HIGGS and MNIST8M on epyc1 (2026-12-17), SOREL-20M on epyc1 and epyc2 in ten parts of one run each. The papers take their epyc Serial Optimized and Parallel CPU cells for these three datasets from the 1- and 48-thread points here, so the tables and the scaling figure are the same runs. The runs before (2026-12-01, 81bf6e6c, 10 runs per point, page cache evicted first, [below](#epyc-the-rerun-with-the-page-cache-evicted)) are in git at 785f2f42^ (SOREL-20M) and bc69f7ed (HIGGS, MNIST8M).
+- **dell (512 GB nodes dell2–4, 8 of dell1's 16 memory channels; [bench/tools/cluster/README.md](../tools/cluster/README.md)):** HIGGS on dell4 and MNIST8M on dell3 (2026-12-16/17), SOREL-20M in 20 parts on dell2 and dell3 (2026-12-14/16), the CPUs in node order ([below](#dell-the-noisy-low-thread-counts)). A HIGGS rerun on dell4 with a 0.25 s per-run CPU warm-up instead of every other benchmark's 2 s (2026-12-17, job 395, 30 runs a point: 16–20 threads 8.6–12.4% CV against 11–16%) is kept for reference only in [dell-warmup-0.25s-2026-12-17](dell-warmup-0.25s-2026-12-17/); the results use one warm-up everywhere.
 - **Parts** are merged by `bench/tools/cluster/merge_parts.py` (each part's host, job and command in `machine.json`). The runs before (2026-11-15/16, f53347a9, 5 runs per point, dell on dell1) are in git at 84b4c67e; the ones before them (f1fe270, 10 runs per point, 2026-11-09/10) at 1e655067.
 
 Every tree is grown to depth ≤ 10 without pruning, as in the test-set benchmarks; every thread count built the same tree on both nodes (`--hash-trees`: one tree hash per dataset and protocol).
@@ -17,7 +17,7 @@ bench/tools/.venv/bin/python bench/tools/scaling_chart.py bench/cluster-cpu-scal
 
 - **Protocols:** `cart_depth10` and `c45_depth10_unpruned`.
 - **Threads:** 1, 2, 4, then every 4 up to 48.
-  - **1 thread** is the serial backend (`--serial`); more threads use `--multicore --threads N`. Speed-up is the serial time divided by the N-thread time, so it includes the parallel backend's own overhead. Efficiency is the speed-up divided by N.
+  - **1 thread** is the serial backend (`--optimized`); more threads use `--parallel --threads N`. Speed-up is the serial time divided by the N-thread time, so it includes the parallel backend's own overhead. Efficiency is the speed-up divided by N.
   - **Pinning:** N threads are pinned to the first N CPUs of the node, socket by socket and NUMA node by node (`bench/tools/cluster/job.sh` since e129991e), memory first-touch. `run.log` records that order. On epyc it is the kernel's (0–47); on dell it is node 0's CPUs (0, 4, …, 44), then node 1's (2, 6, …, 46: the same socket), then socket 1's.
 - **Measurements:** as in every benchmark here: training time timed inside ./tree (presort, build; no file reading), and peak RSS up to the end of training, from the same process. `scaling.csv` in each run directory has every point with its min–max, speed-up, efficiency and peak RSS.
 
@@ -30,60 +30,60 @@ So on both nodes up to 24 threads stay on one socket, and the second socket join
 
 ## HIGGS
 
-10.5M rows, 28 features. Training time, mean of 10 runs, and speedup over 1 thread:
+10.5M rows, 28 features. Training time, mean of 30 runs, and speedup over 1 thread:
 
 | Threads | epyc CART | speedup | epyc C4.5 | speedup | dell CART | speedup | dell C4.5 | speedup |
 |--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| 1 (serial) | 7.81 s | 1.0× | 7.40 s | 1.0× | 13.00 s | 1.0× | 12.77 s | 1.0× |
-| 2 | 3.99 s | 2.0× | 3.98 s | 1.9× | 6.62 s | 2.0× | 7.20 s | 1.8× |
-| 4 | 2.06 s | 3.8× | 2.06 s | 3.6× | 3.79 s | 3.4× | 4.13 s | 3.1× |
-| 8 | 1.13 s | 6.9× | 1.15 s | 6.4× | 2.09 s | 6.2× | 2.27 s | 5.6× |
-| 12 | 0.78 s | 10.0× | 0.78 s | 9.5× | 1.63 s | 8.0× | 1.76 s | 7.3× |
-| 16 | 0.65 s | 12.0× | 0.63 s | 11.7× | 1.22 s | 10.7× | 1.41 s | 9.0× |
-| 20 | 0.56 s | 14.0× | 0.57 s | 12.9× | 1.10 s | 11.9× | 1.25 s | 10.2× |
-| 24 | 0.48 s | 16.4× | 0.50 s | 14.7× | 0.93 s | 14.0× | 1.03 s | 12.5× |
-| 28 | 0.47 s | 16.8× | 0.44 s | 16.7× | 0.88 s | 14.8× | 0.94 s | 13.6× |
-| 32 | 0.44 s | 17.8× | 0.45 s | 16.3× | 0.82 s | 15.8× | 0.95 s | 13.4× |
-| 36 | 0.40 s | 19.5× | 0.42 s | 17.5× | 0.83 s | 15.7× | 0.92 s | 13.8× |
-| 40 | 0.39 s | 20.3× | 0.42 s | 17.6× | 0.81 s | 16.1× | 0.90 s | 14.2× |
-| 44 | 0.37 s | 21.4× | 0.42 s | 17.6× | 0.74 s | 17.5× | 0.84 s | 15.2× |
-| 48 | 0.36 s | 21.9× | 0.39 s | 19.1× | 0.68 s | 19.1× | 0.81 s | 15.9× |
+| 1 (serial) | 7.80 s | 1.0× | 7.34 s | 1.0× | 12.57 s | 1.0× | 12.29 s | 1.0× |
+| 2 | 3.97 s | 2.0× | 3.95 s | 1.9× | 6.38 s | 2.0× | 6.88 s | 1.8× |
+| 4 | 2.05 s | 3.8× | 2.05 s | 3.6× | 3.33 s | 3.8× | 3.66 s | 3.4× |
+| 8 | 1.15 s | 6.8× | 1.14 s | 6.4× | 1.86 s | 6.8× | 2.04 s | 6.0× |
+| 12 | 0.77 s | 10.1× | 0.77 s | 9.5× | 1.46 s | 8.6× | 1.61 s | 7.7× |
+| 16 | 0.68 s | 11.4× | 0.71 s | 10.4× | 1.19 s | 10.5× | 1.36 s | 9.1× |
+| 20 | 0.57 s | 13.7× | 0.58 s | 12.6× | 1.07 s | 11.8× | 1.20 s | 10.3× |
+| 24 | 0.48 s | 16.1× | 0.50 s | 14.5× | 0.86 s | 14.6× | 0.95 s | 12.9× |
+| 28 | 0.43 s | 18.2× | 0.45 s | 16.4× | 0.78 s | 16.1× | 0.90 s | 13.6× |
+| 32 | 0.39 s | 20.0× | 0.42 s | 17.5× | 0.73 s | 17.1× | 0.85 s | 14.4× |
+| 36 | 0.36 s | 21.9× | 0.38 s | 19.1× | 0.70 s | 17.8× | 0.81 s | 15.1× |
+| 40 | 0.34 s | 22.9× | 0.37 s | 19.8× | 0.65 s | 19.5× | 0.77 s | 16.1× |
+| 44 | 0.33 s | 23.8× | 0.36 s | 20.5× | 0.58 s | 21.7× | 0.70 s | 17.4× |
+| 48 | 0.32 s | 24.7× | 0.35 s | 21.2× | 0.55 s | 23.0× | 0.66 s | 18.5× |
 
 The trees are CART 2,029 nodes (training accuracy 70.63%) and C4.5 935 nodes (63.76%), depth 10, at every point on both nodes. `scaling.csv` in each run directory has every point with its min–max, efficiency and peak RSS.
 
-- **With all 48 threads epyc is faster:** CART 0.36 against 0.68 s, C4.5 0.39 against 0.81 s (dell1 took 0.54 and 0.67 s; the runs before f53347a9: 0.63 and 0.80 s, 0.63 and 1.11 s).
-- **On one thread dell is 1.7× slower** (CART 13.0 against 7.8 s, C4.5 12.8 against 7.4 s), and 1.7–2.3× with every thread count. dell's speed-ups at 48 threads are 19.1× (CART) and 15.9× (C4.5), epyc's 21.9× and 19.1×; up to 12 threads (one NUMA node) dell's speed-up is 2.0× at 2 threads and 8.0× (CART) and 7.3× (C4.5) at 12.
-- **epyc's step at the second socket is small:** 16.4× at 24 threads, 16.8× at 28, then 17.8–21.9× to 48. C4.5 gains little from 28 threads (16.7×) to 44 (17.6×), 19.1× at 48.
-- **Efficiency at 48 threads:** 46% (CART) and 40% (C4.5) on epyc, 40% and 33% on dell2 (dell1: 49% and 39%). The big nodes near the root are bound by memory bandwidth, and at 0.36–0.81 s the fixed costs show.
-- **Spread** (min–max over the mean, `scaling.csv`): on epyc 0.5% on one thread, up to 21% at 2–24 threads and up to 43% from 28 threads on (0.30–0.48 s at 48 threads: a few tens of ms, so the 48-thread mean moves by a few percent between runs of 10: 0.35/0.40 s on 2026-11-19/20, 0.357/0.388 s here); on dell 2% on one thread, 5–12% at 2–12 threads (before the rerun 30–69%), 4–33% from 16 on ([below](#dell-the-noisy-low-thread-counts)).
-- **Memory:** 3.5 GiB serial, rising with the spare column slots to 5.6–5.7 GiB from 28 threads on (27 spare slots for 28 features).
+- **With all 48 threads epyc is faster:** CART 0.32 against 0.55 s, C4.5 0.35 against 0.66 s.
+- **On one thread dell is 1.6–1.7× slower** (CART 12.6 against 7.8 s, C4.5 12.3 against 7.3 s). At 48 threads epyc's speed-ups are 24.7× (CART) and 21.2× (C4.5), dell's 23.0× and 18.5×.
+- **The second socket:** epyc 16.1× at 24 threads, 18.2× at 28, then up to 24.7× at 48 (CART); dell 14.6×, 16.1× and 23.0×.
+- **Efficiency at 48 threads:** 51% (CART) and 44% (C4.5) on epyc, 48% and 39% on dell. The big nodes near the root are bound by memory bandwidth, and at 0.3–0.7 s the fixed costs show.
+- **Spread** (min–max over the mean, `scaling.csv`): the sub-second points from 12 threads on spread most, up to 34–41% at a few of them (tens of ms); the 30 runs keep their means within a few percent.
+- **Memory:** 3.4–3.5 GiB serial, rising with the spare column slots to 5.6 GiB from 28 threads on (27 spare slots for 28 features).
 
 ## MNIST8M
 
-8.1M rows, 784 features, 10 classes. Training time, mean of 10 runs, and speedup over 1 thread:
+8.1M rows, 784 features, 10 classes. Training time, mean of 30 runs, and speedup over 1 thread:
 
 | Threads | epyc CART | speedup | epyc C4.5 | speedup | dell CART | speedup | dell C4.5 | speedup |
 |--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| 1 (serial) | 114.9 s | 1.0× | 114.0 s | 1.0× | 200.2 s | 1.0× | 203.1 s | 1.0× |
-| 2 | 56.24 s | 2.0× | 57.37 s | 2.0× | 93.57 s | 2.1× | 98.20 s | 2.1× |
-| 4 | 28.28 s | 4.1× | 28.91 s | 3.9× | 50.17 s | 4.0× | 52.42 s | 3.9× |
-| 8 | 14.47 s | 7.9× | 14.87 s | 7.7× | 29.32 s | 6.8× | 30.70 s | 6.6× |
-| 12 | 9.91 s | 11.6× | 10.20 s | 11.2× | 23.31 s | 8.6× | 24.55 s | 8.3× |
-| 16 | 7.65 s | 15.0× | 7.87 s | 14.5× | 17.28 s | 11.6× | 18.23 s | 11.1× |
-| 20 | 6.33 s | 18.1× | 6.57 s | 17.4× | 14.01 s | 14.3× | 14.82 s | 13.7× |
-| 24 | 5.56 s | 20.7× | 5.80 s | 19.6× | 12.28 s | 16.3× | 13.17 s | 15.4× |
-| 28 | 4.96 s | 23.2× | 5.13 s | 22.2× | 11.13 s | 18.0× | 12.16 s | 16.7× |
-| 32 | 4.54 s | 25.3× | 4.78 s | 23.9× | 10.13 s | 19.8× | 11.55 s | 17.6× |
-| 36 | 4.19 s | 27.4× | 4.29 s | 26.6× | 9.96 s | 20.1× | 11.22 s | 18.1× |
-| 40 | 3.73 s | 30.8× | 3.92 s | 29.0× | 9.05 s | 22.1× | 10.34 s | 19.6× |
-| 44 | 3.43 s | 33.5× | 3.70 s | 30.9× | 8.13 s | 24.6× | 9.13 s | 22.2× |
-| 48 | 3.16 s | 36.4× | 3.35 s | 34.1× | 7.75 s | 25.9× | 8.63 s | 23.5× |
+| 1 (serial) | 111.0 s | 1.0× | 109.7 s | 1.0× | 202.5 s | 1.0× | 205.8 s | 1.0× |
+| 2 | 56.00 s | 2.0× | 57.27 s | 1.9× | 89.63 s | 2.3× | 94.41 s | 2.2× |
+| 4 | 28.21 s | 3.9× | 28.85 s | 3.8× | 46.66 s | 4.3× | 49.03 s | 4.2× |
+| 8 | 14.46 s | 7.7× | 14.86 s | 7.4× | 27.26 s | 7.4× | 28.75 s | 7.2× |
+| 12 | 9.91 s | 11.2× | 10.20 s | 10.8× | 21.99 s | 9.2× | 23.19 s | 8.9× |
+| 16 | 7.68 s | 14.5× | 7.90 s | 13.9× | 15.87 s | 12.8× | 16.94 s | 12.1× |
+| 20 | 6.34 s | 17.5× | 6.60 s | 16.6× | 12.90 s | 15.7× | 13.86 s | 14.9× |
+| 24 | 5.56 s | 20.0× | 5.80 s | 18.9× | 11.63 s | 17.4× | 12.56 s | 16.4× |
+| 28 | 5.41 s | 20.5× | 5.77 s | 19.0× | 11.47 s | 17.7× | 12.91 s | 15.9× |
+| 32 | 4.64 s | 23.9× | 4.92 s | 22.3× | 10.37 s | 19.5× | 11.79 s | 17.5× |
+| 36 | 4.04 s | 27.5× | 4.24 s | 25.9× | 9.77 s | 20.7× | 11.12 s | 18.5× |
+| 40 | 3.55 s | 31.3× | 3.73 s | 29.4× | 8.11 s | 25.0× | 9.25 s | 22.2× |
+| 44 | 3.21 s | 34.6× | 3.36 s | 32.7× | 7.10 s | 28.5× | 8.06 s | 25.6× |
+| 48 | 3.01 s | 36.9× | 3.12 s | 35.2× | 6.60 s | 30.7× | 7.48 s | 27.5× |
 
 The trees are CART 2,047 nodes (training accuracy 80.77%) and C4.5 1,453 nodes (70.96%), depth 10, at every point on both nodes.
 
-- **Nearly linear to 48 threads on epyc:** 36.4× (CART) and 34.1× (C4.5), 76% and 71% efficiency. dell reaches 25.9× and 23.5× (54% and 49%), against dell1's 36.2× and 33.6× with twice the memory channels: up to 4 threads dell keeps up (2.1× and 4.0× CART), from 8 threads on it falls behind. With 784 features there are many columns to share among the threads.
-- **dell takes 1.7–1.8× epyc's time on one thread and 2.5–2.6× at 48 threads** (CART 7.75 against 3.16 s; dell1 took 5.53 s).
-- **No step at the second socket on epyc; on dell memory bandwidth per NUMA node shows:** epyc keeps gaining at every thread count. dell's 12 threads share one NUMA node (8.6× CART, 8.3× C4.5), 24 threads one socket (16.3× and 15.4×), and the second socket adds 1.5–1.6× more (25.9× and 23.5× at 48). In the kernel's order of 2026-11-19 (threads spread over all four nodes from 4 threads on) 12–36 threads were 6–17% faster, 2–4 threads 8–11% slower, 48 threads the same. On dell every point spreads under 12% (CART at 48 threads 22%: one slow run); on epyc at most 2% up to 24 threads and up to 15% from 28 on.
+- **Nearly linear to 48 threads on epyc:** 36.9× (CART) and 35.2× (C4.5), 77% and 73% efficiency. dell reaches 30.7× and 27.5× (64% and 57%).
+- **dell takes 1.8–1.9× epyc's time on one thread and 2.2–2.4× at 48 threads** (CART 6.60 against 3.01 s).
+- **Little gain from 24 to 28 threads, then the second socket helps:** epyc 20.0× at 24 threads, 20.5× at 28, 36.9× at 48 (CART); dell 17.4×, 17.7× and 30.7×.
 - **Against the runs before (f1fe270):** 2.0× faster serial on epyc (234 → 115 s CART), 1.9× at 48 threads (5.92 → 3.16 s).
 - **Memory:** 71.1 GiB serial to 74.0 GiB at 48 threads: the spare slots are small against the data.
 
@@ -93,31 +93,33 @@ The trees are CART 2,047 nodes (training accuracy 80.77%) and C4.5 1,453 nodes (
 
 | Threads | epyc CART | speedup | epyc C4.5 | speedup | dell CART | speedup | dell C4.5 | speedup |
 |--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| 1 (serial) | 604.6 s | 1.0× | 589.0 s | 1.0× | 1,021 s | 1.0× | 1,029 s | 1.0× |
-| 2 | 282.7 s | 2.1× | 290.3 s | 2.0× | 494.4 s | 2.1× | 523.8 s | 2.0× |
-| 4 | 143.9 s | 4.2× | 149.0 s | 4.0× | 258.6 s | 3.9× | 272.4 s | 3.8× |
-| 8 | 77.05 s | 7.8× | 80.17 s | 7.3× | 150.9 s | 6.8× | 160.5 s | 6.4× |
-| 12 | 54.18 s | 11.2× | 56.53 s | 10.4× | 119.6 s | 8.5× | 127.4 s | 8.1× |
-| 16 | 41.04 s | 14.7× | 42.63 s | 13.8× | 91.24 s | 11.2× | 97.78 s | 10.5× |
-| 20 | 34.38 s | 17.6× | 35.98 s | 16.4× | 73.35 s | 13.9× | 79.25 s | 13.0× |
-| 24 | 30.46 s | 19.9× | 32.18 s | 18.3× | 64.43 s | 15.8× | 70.09 s | 14.7× |
-| 28 | 24.67 s | 24.5× | 25.77 s | 22.9× | 56.66 s | 18.0× | 64.28 s | 16.0× |
-| 32 | 21.28 s | 28.4× | 22.25 s | 26.5× | 51.20 s | 19.9× | 58.75 s | 17.5× |
-| 36 | 19.05 s | 31.7× | 19.66 s | 30.0× | 48.70 s | 21.0× | 55.93 s | 18.4× |
-| 40 | 17.14 s | 35.3× | 17.66 s | 33.3× | 43.11 s | 23.7× | 49.26 s | 20.9× |
-| 44 | 15.88 s | 38.1× | 16.32 s | 36.1× | 38.76 s | 26.3× | 45.07 s | 22.8× |
-| 48 | 15.08 s | 40.1× | 15.50 s | 38.0× | 36.48 s | 28.0× | 42.82 s | 24.0× |
+| 1 (serial) | 598.2 s | 1.0× | 577.8 s | 1.0× | 1,010 s | 1.0× | 1,017 s | 1.0× |
+| 2 | 278.2 s | 2.2× | 283.3 s | 2.0× | 489.5 s | 2.1× | 517.6 s | 2.0× |
+| 4 | 141.6 s | 4.2× | 145.2 s | 4.0× | 256.2 s | 3.9× | 271.4 s | 3.7× |
+| 8 | 75.71 s | 7.9× | 78.23 s | 7.4× | 147.5 s | 6.8× | 157.9 s | 6.4× |
+| 12 | 52.86 s | 11.3× | 54.95 s | 10.5× | 117.5 s | 8.6× | 125.9 s | 8.1× |
+| 16 | 40.05 s | 14.9× | 41.33 s | 14.0× | 89.09 s | 11.3× | 95.56 s | 10.6× |
+| 20 | 33.44 s | 17.9× | 34.77 s | 16.6× | 73.15 s | 13.8× | 78.95 s | 12.9× |
+| 24 | 29.78 s | 20.1× | 31.26 s | 18.5× | 63.08 s | 16.0× | 68.87 s | 14.8× |
+| 28 | 24.21 s | 24.7× | 24.86 s | 23.2× | 54.66 s | 18.5× | 60.49 s | 16.8× |
+| 32 | 20.83 s | 28.7× | 21.44 s | 26.9× | 48.66 s | 20.8× | 54.59 s | 18.6× |
+| 36 | 18.53 s | 32.3× | 19.17 s | 30.1× | 46.17 s | 21.9× | 52.42 s | 19.4× |
+| 40 | 16.67 s | 35.9× | 17.27 s | 33.5× | 39.80 s | 25.4× | 45.94 s | 22.1× |
+| 44 | 15.31 s | 39.1× | 15.95 s | 36.2× | 35.57 s | 28.4× | 40.69 s | 25.0× |
+| 48 | 14.44 s | 41.4× | 14.95 s | 38.6× | 32.88 s | 30.7× | 37.75 s | 26.9× |
 
 The trees are CART 1,767 nodes (training accuracy 91.98%) and C4.5 379 nodes (81.73%), depth 10, at every point on both nodes.
 
-- **The best scaling of the three:** 40.1× (CART) and 38.0× (C4.5) on epyc, 84% and 79% efficiency; dell 28.0× and 24.0× (58% and 50%). With 2,381 features every thread has many columns to sweep, and at 15 s a run the fixed costs are small.
-- **The second socket helps on epyc:** 19.9× at 24 threads, 24.5× at 28 (CART), as its memory bandwidth joins.
-- **dell takes 1.7–1.75× epyc's time on one thread and 2.4–2.8× at 48 threads** (CART 36.5 against 15.1 s, C4.5 42.8 against 15.5 s).
-- **Spread:** on epyc at most 4% on one thread (two of the ten runs per protocol 2–3% slower, with about 50,000 compaction stalls; [below](#epyc-the-rerun-with-the-page-cache-evicted)) and at most 5% elsewhere; on dell at most 10%.
+- **The best scaling of the three:** 41.4× (CART) and 38.6× (C4.5) on epyc, 86% and 80% efficiency; dell 30.7× and 26.9× (64% and 56%).
+- **The second socket helps on epyc:** 20.1× at 24 threads, 24.7× at 28 (CART), as its memory bandwidth joins.
+- **dell takes 1.7–1.8× epyc's time on one thread and 2.3–2.5× at 48 threads** (CART 32.9 against 14.4 s, C4.5 37.7 against 15.0 s).
+- **Spread:** at most 2.2–2.6% (min–max over the mean) on epyc, 6–7% on dell.
 - **Memory:** 338 GiB serial (CART) to 345 GiB at 48 threads, C4.5 352–355 GiB: more than one NUMA node (251 GiB on epyc), so every run fills node 0 and spills to node 1.
-- **Parts:** epyc ten jobs of one run each (both protocols, about 1.9 h), dell twenty (one protocol each, 2.1–2.5 h).
+- **Parts:** epyc ten jobs of one run each (both protocols), dell twenty (one protocol each).
 
 ## epyc: the rerun with the page cache evicted
+
+*History (2026-12-01): why every epyc job first evicts other jobs' page cache. The numbers here are from those runs, not the current ones.*
 
 **2026-12-01.** The first SOREL-20M run on epyc (2026-11-30, the same plan on epyc1 and epyc2, jobs 227–264 with the dell parts) was 4–6% slower on one thread than the final runs of 2026-11-19 (`cluster-sorel/serial-epyc-sorel`): CART 632.7 s against 607.8 s, C4.5 623.9 s against 590.5 s (48 threads: 15.06 and 15.49 s, the same). It is kept as evidence in [epyc-sorel-compaction-2026-11-30](epyc-sorel-compaction-2026-11-30/) (its `machine.json` still names the run `cpu-epyc-sorel`).
 
@@ -127,6 +129,8 @@ The trees are CART 1,767 nodes (training accuracy 91.98%) and C4.5 379 nodes (81
 - **All three datasets were rerun, not only SOREL-20M,** so that the epyc panel and Table I are the same runs. Against the runs of 2026-11-19/20: HIGGS one thread 7.81/7.40 s against 7.90/7.49 s, 48 threads 0.357/0.388 s against 0.35/0.40 s; MNIST8M one thread 114.9/114.0 s against 115.1/113.9 s, 48 threads 3.16/3.35 s against 3.30/3.47 s.
 
 ## dell: the noisy low thread counts
+
+*History (2026-11-20): why the CPUs are ordered by NUMA node. The numbers here are from those runs.*
 
 **Fixed on 2026-11-20.** dell2's HIGGS run of 2026-11-19 spread 30–33% on one thread, 44–69% at 2–8 threads and 36–39% at 12, against at most 3% on epyc up to 12 threads; the same was seen on dell1 (2026-11-15/16, and 2026-10-30, [docs/PERFORMANCE.md](../../docs/PERFORMANCE.md)). There were two causes:
 

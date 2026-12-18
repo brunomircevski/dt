@@ -11,15 +11,15 @@ The default was `max(512, min(10 × features, 2^D, 16384))` (D: the depth limit)
 
 Now: 10 × features between 1024 and 16384, and with a depth limit at most 2^D and 4096. On the same 40 cases it is 0.3% slower on average and 4.2% at most (the same HIGGS case, 1024 against 2048), more than 3% only there. The rule is fitted to these sweeps; depths 11-13 are between measurements. The trees do not change, and no benchmark result depends on the default: every `--hybrid` benchmark run takes its measured value from `handoff_rows.json`, except chess, which hands nothing off at depth 10.
 
-## November 2026: less memory for `--hybrid` and `--gpu`
+## November 2026: less memory for `--hybrid` and `--gpu-only`
 
-Measured against 1f55adb2 on 2026-11-21/22: hopper (H100 PCIe, GPU 2, NUMA node 1, 32 threads, node 1's CPUs first), the whole node, the old and new binaries interleaved, every hopper benchmark case (`--gpu` and `--hybrid`, the same flags and `--handoff-rows` as the benchmarks): the 48 depth-10 cases (SUSY, HIGGS, chess 1M-2B, MNIST8M, ECBDL'14 15M, SOREL 4M) 6 times each, the 72 cases of the depth sweep (HIGGS, MNIST8M, SOREL 4M, depth 5-30 and none) 3 times, the closest ones again 10 times. Peak RAM and the GPU's memory are sampled the way `run.py` does (one `nvidia-smi -lms 10`). Every tree's sha256 equals the old one's in every run and `tests/check.sh` passes. The CPU backends (`--serial`, `--multicore`, `--simple`) are unchanged.
+Measured against 1f55adb2 on 2026-11-21/22: hopper (H100 PCIe, GPU 2, NUMA node 1, 32 threads, node 1's CPUs first), the whole node, the old and new binaries interleaved, every hopper benchmark case (`--gpu-only` and `--hybrid`, the same flags and `--handoff-rows` as the benchmarks): the 48 depth-10 cases (SUSY, HIGGS, chess 1M-2B, MNIST8M, ECBDL'14 15M, SOREL 4M) 6 times each, the 72 cases of the depth sweep (HIGGS, MNIST8M, SOREL 4M, depth 5-30 and none) 3 times, the closest ones again 10 times. Peak RAM and the GPU's memory are sampled the way `run.py` does (one `nvidia-smi -lms 10`). Every tree's sha256 equals the old one's in every run and `tests/check.sh` passes. The CPU backends (`--optimized`, `--parallel`, `--baseline`) are unchanged.
 
 What changed (CUDA.md, "Hand-offs" and "Memory"):
 
 * **The hybrid's arena is only reserved.** Each hand-off takes a block of it (first fit, its children one after the other with only the columns that can still split them), and a child's block goes back when its CPU subtree is done. Before, the whole arena (8 bytes per value of every column) was touched in the background during the presort.
 * **`--hybrid` gives the raw values back** to the OS once the GPU has presorted them (`madvise(MADV_DONTNEED)` on a background thread), when nothing reads them later: one tree, no C4.5 pruning.
-* **`--gpu` has no 512 MB ring** (it hands nothing to the CPU), and C4.5's distinct values go through a 64 MB buffer, freed with `cudaFree` after the presort.
+* **`--gpu-only` has no 512 MB ring** (it hands nothing to the CPU), and C4.5's distinct values go through a 64 MB buffer, freed with `cudaFree` after the presort.
 * **No device copy of the raw values for C4.5's pruning:** `arrangeRows` runs in the column buffer, and with fewer than 32 features the values are uploaded again in the background.
 
 Peak memory, MiB (the GPU's: `memory.used`, with the CUDA context):
@@ -33,27 +33,27 @@ Peak memory, MiB (the GPU's: `memory.used`, with the CUDA context):
 | `--hybrid` RAM, MNIST8M C4.5 no depth limit | 73446 | 24844 |
 | `--hybrid` RAM, ECBDL'14 15M CART depth 10 | 109055 | 36740 |
 | `--hybrid` RAM, SOREL 4M CART no depth limit | 109706 | 36942 |
-| `--gpu` GPU, HIGGS CART depth 10 | 3413 | 2901 |
-| `--gpu` GPU, SUSY C4.5 depth 10 | 1705 | 1257 |
-| `--gpu` GPU, chess 100M CART depth 10 | 3525 | 3013 |
-| `--gpu` GPU, HIGGS C4.5 with pruning | 4993 | 3519 |
+| `--gpu-only` GPU, HIGGS CART depth 10 | 3413 | 2901 |
+| `--gpu-only` GPU, SUSY C4.5 depth 10 | 1705 | 1257 |
+| `--gpu-only` GPU, chess 100M CART depth 10 | 3525 | 3013 |
+| `--gpu-only` GPU, HIGGS C4.5 with pruning | 4993 | 3519 |
 
-`--gpu`'s RAM is unchanged, and so is `--hybrid`'s GPU memory, except with C4.5 pruning (HIGGS 4609 → 3487 MiB). Speed (median training time per case, the new binary against the old): `--gpu` +0.1%, `--hybrid` +0.1% (geomeans over the 60 cases of each). No case is more than about 3% slower. The closest are `--hybrid` HIGGS C4.5 at depth 25 and 30: +2.7% and +2.6% (medians of all 33 and 23 runs of each binary in four A/B jobs, 2026-11-22/23, 16-17 ms), each job's own median +1.9 to +5.0%; at depth 20 +0.6%. Keeping the raw values (not giving them back) gains about 1% of that, the rest is the arena's pages being faulted in by the hand-offs. With C4.5 pruning (not a benchmark case), HIGGS and SUSY are 1-7% faster.
+`--gpu-only`'s RAM is unchanged, and so is `--hybrid`'s GPU memory, except with C4.5 pruning (HIGGS 4609 → 3487 MiB). Speed (median training time per case, the new binary against the old): `--gpu-only` +0.1%, `--hybrid` +0.1% (geomeans over the 60 cases of each). No case is more than about 3% slower. The closest are `--hybrid` HIGGS C4.5 at depth 25 and 30: +2.7% and +2.6% (medians of all 33 and 23 runs of each binary in four A/B jobs, 2026-11-22/23, 16-17 ms), each job's own median +1.9 to +5.0%; at depth 20 +0.6%. Keeping the raw values (not giving them back) gains about 1% of that, the rest is the arena's pages being faulted in by the hand-offs. With C4.5 pruning (not a benchmark case), HIGGS and SUSY are 1-7% faster.
 
-The full rerun on 7f98876f (hopper, 2026-11-22/23, jobs 789-793; ampere, 2026-11-23, jobs 806-807; 10 runs a case) grows the same tree as the previous results in every case of every benchmark folder; against those runs of 2026-11-19/20 the times move by -12% to +7%, cuML's (unchanged) by -7% to +7%, so day-to-day changes of the short (0.1-0.3 s) cases are of that size; the same-node A/B above settles them (job 805: the eleven short `--gpu` cases that moved most are within ±3%).
+The full rerun on 7f98876f (hopper, 2026-11-22/23, jobs 789-793; ampere, 2026-11-23, jobs 806-807; 10 runs a case) grows the same tree as the previous results in every case of every benchmark folder; against those runs of 2026-11-19/20 the times move by -12% to +7%, cuML's (unchanged) by -7% to +7%, so day-to-day changes of the short (0.1-0.3 s) cases are of that size; the same-node A/B above settles them (job 805: the eleven short `--gpu-only` cases that moved most are within ±3%).
 
-On ampere (A100 80 GB, 48 threads; its older results were from f53347a9, so not comparable) a same-node A/B against 81bf6e6c settles it (job 813, 2026-11-23/24, whole node, the two builds interleaved, order reversed every round): every test-set case of `--gpu` and `--hybrid` at depth 10 (6 runs) and HIGGS and MNIST8M at depth 5-30 and no limit (3 runs), the same tree everywhere. Geometric mean `--gpu` +0.2%, `--hybrid` -2.3%. The four cases above +3% (HIGGS `--gpu` CART depth 5 +7.9%, C4.5 depth 5 +3.8%, C4.5 depth 10 +6.2% with two speeds in both builds, `--hybrid` C4.5 depth 25 +4.2%) were measured 10 times more (job 816): -4.1% to -0.1%, pooled with job 813 -0.9% to +1.0%.
+On ampere (A100 80 GB, 48 threads; its older results were from f53347a9, so not comparable) a same-node A/B against 81bf6e6c settles it (job 813, 2026-11-23/24, whole node, the two builds interleaved, order reversed every round): every test-set case of `--gpu-only` and `--hybrid` at depth 10 (6 runs) and HIGGS and MNIST8M at depth 5-30 and no limit (3 runs), the same tree everywhere. Geometric mean `--gpu-only` +0.2%, `--hybrid` -2.3%. The four cases above +3% (HIGGS `--gpu-only` CART depth 5 +7.9%, C4.5 depth 5 +3.8%, C4.5 depth 10 +6.2% with two speeds in both builds, `--hybrid` C4.5 depth 25 +4.2%) were measured 10 times more (job 816): -4.1% to -0.1%, pooled with job 813 -0.9% to +1.0%.
 
 Found on the way:
 
 * **The arena's pages on one socket.** Without the background touch, the staging threads (pinned to the GPU's node) touch the arena first when they copy a hand-off in, so all of it lands on node 1 and the CPU subtrees on node 0 read it remotely: SOREL 4M CART at depth 30 was 15-20% slower, MNIST8M without a depth limit 5-8%. Interleaving the arena's pages over the nodes (`mbind(MPOL_INTERLEAVE)`, before any touch) brings both back to within 1-2%. Touching it all up front fixed it too, but kept the RAM; transparent huge pages alone did not.
-* **Not for the CPU backends.** Releasing the raw values in `--serial` and `--multicore` too means their big nodes mark their rows from the sorted entries instead of a scan of the winner's raw column: `--serial` built chess 100M and 1B 28-48% slower (the whole training 10-27%), `--multicore` C4.5 on SUSY at depth 10 5-10%. They keep the values.
+* **Not for the CPU backends.** Releasing the raw values in `--optimized` and `--parallel` too means their big nodes mark their rows from the sorted entries instead of a scan of the winner's raw column: `--optimized` built chess 100M and 1B 28-48% slower (the whole training 10-27%), `--parallel` C4.5 on SUSY at depth 10 5-10%. They keep the values.
 * **Faulting the arena in ahead of the hand-offs did not help.** A thread that populated the arena's pages (`MADV_POPULATE_WRITE`, which writes nothing, so it can run while copies land) ahead of the highest block in use, by 256 MB or 1 GB, or all of it, made hybrid HIGGS 2-113% slower (SUSY 19-50%): it competes with the hand-off copies for the same pages and memory bandwidth inside the timed build, while the old touch ran during the presort.
 * **The measurement.** A first test harness polled `nvidia-smi --query-compute-apps` every 20 ms (a new process each time); that alone made hybrid MNIST8M at depth 10 look 3-4% slower (about 0.34 s of CPU time taken from the build). Without it the two binaries take the same time (2358 against 2360 ms).
 
 ## November 2026: the GPU setup's fixed cost (mordor3 cluster)
 
-Measured against 2c688938 on 2026-11-16: hopper (H100 PCIe, GPU 2, NUMA node 1, 32 threads) and ampere (A100 80 GB, GPU 0, node 0, 48 threads), whole nodes, baseline and patched binaries interleaved, `--gpu`, depth 10, CART unless noted, `--profile` on every run; every tree equal to the baseline's.
+Measured against 2c688938 on 2026-11-16: hopper (H100 PCIe, GPU 2, NUMA node 1, 32 threads) and ampere (A100 80 GB, GPU 0, node 0, 48 threads), whole nodes, baseline and patched binaries interleaved, `--gpu-only`, depth 10, CART unless noted, `--profile` on every run; every tree equal to the baseline's.
 
 **The stall.** Every GPU run idled 14–40 ms between the end of the presort and the first level, in the timed setup. Nsight Systems: the process's first `cudaMallocAsync` (the log table's 512 KB, in `prepareHost()`) blocks the host while the device's memory pool is set up: 27 ms on the H100 node, 9 ms on the RTX 2080 Ti node. `gpuPrepare()`, which already creates the context while the CSV loads, now also makes and frees one 2 MiB block from the pool (with the pool's release threshold set, so it keeps it). The gap is now 0.2–0.6 ms. Medians (runs):
 
@@ -82,7 +82,7 @@ For the benchmarks: the H100's setup on wide datasets carries this spread; run s
 
 ## November 2026: open: C4.5 on big chess runs at two speeds (mordor3 cluster)
 
-Found in the 5-run rerun of 2026-11-15/16 at f53347a9 (`src/` = d2957ff2), `--multicore` with 48 threads ([cluster-profiling](../bench/cluster-profiling/BENCHMARK.md#c45-on-big-chess-two-speeds)). C4.5 on chess 500M–2000M takes one of two times from run to run, on epyc1 and dell1 alike: epyc's build on chess 1000M 1.13–1.15 s or 1.40–1.47 s, on chess 2000M 2.42 s or 3.0 s (20–40% min to max). CART on the same data spreads at most 6%; the runs at ec77727 spread 5–8% on this case.
+Found in the 5-run rerun of 2026-11-15/16 at f53347a9 (`src/` = d2957ff2), `--parallel` with 48 threads ([cluster-profiling](../bench/cluster-profiling/BENCHMARK.md#c45-on-big-chess-two-speeds)). C4.5 on chess 500M–2000M takes one of two times from run to run, on epyc1 and dell1 alike: epyc's build on chess 1000M 1.13–1.15 s or 1.40–1.47 s, on chess 2000M 2.42 s or 3.0 s (20–40% min to max). CART on the same data spreads at most 6%; the runs at ec77727 spread 5–8% on this case.
 
 - **The same work:** every run grows the same tree, with the same sweep and partition time in `--profile`. The presort is steady.
 - **Where the time goes:** the slow runs have more "other" and idle thread time (chess 2000M: 31.6 against 7.7 thread-seconds of other, 15.6 against 7.9 idle); on dell they also spend more system time (121 against 83 s), on epyc system time does not follow the slow runs.
@@ -96,7 +96,7 @@ old and new binaries interleaved, 3 rounds x 3 trees (medians of 9 runs). Cases:
 depth (CART `--prune 1e-5`, C4.5 `--prune 0.25`) on HIGGS, SUSY,
 chess_100m, covertype, MNIST8M, ECBDL'14 15M and SOREL-20M 4M; on the CPU
 without SOREL 4M and ECBDL 15M C4.5 at full depth. One thread is
-`taskset -c 0 --serial` on HIGGS, SUSY, chess_100m and covertype. Every
+`taskset -c 0 --optimized` on HIGGS, SUSY, chess_100m and covertype. Every
 tree's sha256 equals main's in every run, `tests/check.sh` passes for
 `./tree` and `./tree_cpu`, and no existing kernel's register count changed.
 
@@ -184,7 +184,7 @@ Tried and dropped (same trees in every case):
   nothing**: -1.1% (A100; depth-10 HIGGS, SUSY and chess -4 to -7%) and +0.1%
   (H100).
 * **C2, the count table only where it is read** (none for multi-class data
-  or `--multicore` Gini): 48 threads -0.3% (epyc1) and -0.9% (dell1), one
+  or `--parallel` Gini): 48 threads -0.3% (epyc1) and -0.9% (dell1), one
   thread -1.3% (dell2; chess CART -6.6%).
 * **C3, `cutGain` reading the big `c·log2 c` table**: 48 threads +0.5% and
   0.0%, one thread -0.9% (C4.5 1-4% faster on dell2).
@@ -253,7 +253,7 @@ Tried on the way:
 
 Four changes to the CPU builder, measured on whole nodes against main at
 55d83a48 (2x EPYC 9255 "epyc", 2x Xeon Gold 6542Y "dell1", 48 threads; one
-thread is `taskset -c 0 --serial`). Every `--dump` equals main's, also with
+thread is `taskset -c 0 --optimized`). Every `--dump` equals main's, also with
 the chunked sweep's thresholds lowered to 1K rows and 64-cut chunks (many
 near-tie resweeps; HIGGS and SUSY full depth, chess, covertype), and
 `tests/check.sh` passes for `./tree_cpu` and for `./tree` with CUDA
@@ -358,7 +358,7 @@ a single-precision estimate of every cut followed by the exact gain of the
 cuts within a proven error bound of the node's best (two-pass, for consumer
 GPUs). Measured on the cluster with `--gpu-sweep` forcing each mode (main at
 1e65506, 7 interleaved runs per case, `-d 10`, unpruned, hybrid and
-`--gpu`; build time median, ms; the profiles' sweep kernels agree):
+`--gpu-only`; build time median, ms; the profiles' sweep kernels agree):
 
 | Dataset | Algorithm | H100 one-pass | H100 two-pass | A100 one-pass | A100 two-pass |
 |---|---|---:|---:|---:|---:|
@@ -371,7 +371,7 @@ GPUs). Measured on the cluster with `--gpu-sweep` forcing each mode (main at
 | ECBDL'14 15M | CART | 2259 | 2231 (−1%) | 3192 | 3114 (−2%) |
 | ECBDL'14 15M | C4.5 | 2273 | 2242 (−1%) | 3227 | 3142 (−3%) |
 
-(Hybrid; `--gpu` is within 1% of it.) The float pass saves 30–70 ms
+(Hybrid; `--gpu-only` is within 1% of it.) The float pass saves 30–70 ms
 of sweep kernels on the big two-class sets, but it keeps candidates only for
 up to 8 classes: on MNIST8M (10 classes) the exact pass sweeps the surviving
 tiles again, which costs C4.5 210–440 ms. Over all 16 cases one-pass was 1.3%
@@ -387,7 +387,7 @@ gets `cutGain` in double precision, as on the GPU; the two-class block bound
 (the CPU's `tileBoundKernel`), blocks without a threshold and the
 `maxGainStep` skip stay, since they only rule out cuts. Against main at
 e1cb9498 (c45-perf merged), 5 interleaved runs per case, build ms median;
-serial is `taskset -c 0 --serial`, parallel `--multicore --threads 48`,
+serial is `taskset -c 0 --optimized`, parallel `--parallel --threads 48`,
 `-d 10`, unpruned, unless "full" (full depth, pruned: CART `--prune 1e-5`,
 C4.5 `--prune 0.25`); all 20 trees
 identical:
@@ -459,7 +459,7 @@ C4.5 (interleaved runs in separate jobs):
 
 Final A/B, `-d 10`, unpruned, build ms, interleaved in one job per node
 (HIGGS/SUSY 4 runs, MNIST8M/ECBDL 15M 3, ECBDL 15M one-thread 1); one thread
-is `taskset -c 0 --serial`, 48 is `--multicore --threads 48`; CV ≤ 1.3% for
+is `taskset -c 0 --optimized`, 48 is `--parallel --threads 48`; CV ≤ 1.3% for
 one thread, ≤ 12% at 48 threads (SUSY):
 
 Build seconds; the change is against f1fe270.
@@ -499,9 +499,9 @@ Tried and dropped (same trees in every case):
 ## November 2026: C4.5's GPU setup on SOREL 4M (CUDA hybrid)
 
 C4.5's setup on SOREL 4M took 3.4 s on the A100 node against CART's 1.9 s
-and 2.2 s with `--gpu`. Host-side timings showed where: the download of
+and 2.2 s with `--gpu-only`. Host-side timings showed where: the download of
 the distinct values (1G values, 4 GB) took 1.5 s in the hybrid and 0.33 s
-with `--gpu`. The hybrid started the arena's toucher (76 GB of memset on
+with `--gpu-only`. The hybrid started the arena's toucher (76 GB of memset on
 24 threads) just before it, and both wrote to the GPU's socket at once. The
 toucher now starts after the download; it still finishes early in the build
 (0.05-0.08 s longer on SOREL 4M).
@@ -512,23 +512,23 @@ synchronous copies; they now go in batches (0.12-0.15 s of the setup).
 
 Both, ampere, hybrid, `-d 10`, unpruned, 3 alternating runs each, the same
 trees in every case: SOREL 4M C4.5 6.38 s → 5.33 s (the same as
-`--gpu`), HIGGS C4.5 237 → 218 ms, SUSY C4.5 111 → 100 ms; airline
+`--gpu-only`), HIGGS C4.5 237 → 218 ms, SUSY C4.5 111 → 100 ms; airline
 (C4.5 at depth 10 and 20, CART), chess 10M and every CART run within noise.
 
-## November 2026: SOREL's --simple and NUMA
+## November 2026: SOREL's --baseline and NUMA
 
 One-thread runs on SOREL (121 GB of values) are sensitive to where the pages
-land. The first `--simple` runs (2026-10-27/28) were the only case on any
+land. The first `--baseline` runs (2026-10-27/28) were the only case on any
 dataset where epyc was slower than dell: 14,124 s (CART) and 14,240 s (C4.5)
-against 12,414 s and 12,712 s, 1.1×; elsewhere epyc's `--simple` is 0.89–1.00×
+against 12,414 s and 12,712 s, 1.1×; elsewhere epyc's `--baseline` is 0.89–1.00×
 dell. Those runs started with 159–185 GB free on epyc's node 0 (normally about
 260 GB): run.py's data check still kept about 135 GiB of pyarrow memory in the
 harness process, and the loader kept the 136 GB CSV in the page cache while
 parsing it. ./tree ran on CPU 0, so part of the columns most likely went to
 node 1, the other socket (the runs recorded no page placement, so this is not
-proven). `--simple` sorts row indices by `value(row, feature)`, a chain of
+proven). `--baseline` sorts row indices by `value(row, feature)`, a chain of
 random reads into a 50 MB column that is bound by memory latency, and remote
-memory hurts that most; `--serial` streams presorted columns, the prefetcher
+memory hurts that most; `--optimized` streams presorted columns, the prefetcher
 hides the latency, and its epyc runs (with the fixed harness) were 1.5× faster
 than dell's, as on other data.
 
@@ -590,9 +590,9 @@ and epyc2 are within 2%. dell's single thread is 1.47× slower than epyc's on
 HIGGS and 1.6× on chess 10M, but equal on chess 1000M: core speed on small data,
 memory on big data.
 
-**`--serial` on chess** costs 2.9× more per row from 10M to 1000M rows (34 → 99
-ns: mark 5.6 → 41, partition 8 → 37), against 1.5× for `--simple` (617 → 912
-ns). That is why its lead over `--simple` is smaller on the big sets.
+**`--optimized` on chess** costs 2.9× more per row from 10M to 1000M rows (34 → 99
+ns: mark 5.6 → 41, partition 8 → 37), against 1.5× for `--baseline` (617 → 912
+ns). That is why its lead over `--baseline` is smaller on the big sets.
 
 **The A100 beats the H100 at chess 10M** because its fixed cost is lower (about
 0.05 s against 0.07 s, 71–79% of its time). The H100 wins from 100M rows up.
@@ -612,7 +612,7 @@ gain ratio needs more levels, and unlimited it beats CART on all three.
 
 The GPU's lead shrinks with depth, because small nodes go to the CPU:
 
-| Training time (s), CART: epyc / H100 hybrid / H100 `--gpu` | depth 5 | 10 | 15 | 20 | unlimited |
+| Training time (s), CART: epyc / H100 hybrid / H100 `--gpu-only` | depth 5 | 10 | 15 | 20 | unlimited |
 |---|--:|--:|--:|--:|--:|
 | HIGGS | 0.31 / 0.11 / 0.10 | 0.62 / 0.15 / 0.15 | 0.82 / 0.22 / 0.24 | 1.04 / 0.43 / 0.74 | 1.41 / 1.26 / 3.93 |
 | airline | 1.82 / 0.32 / 0.32 | 2.87 / 0.49 / 0.49 | 4.15 / 0.69 / 0.70 | 5.06 / 0.98 / 1.33 | 6.30 / 4.51 / 21.67 |
@@ -639,7 +639,7 @@ base binary's. Two CPU presort changes are in `cpu_builder.cpp`
 ([CPU.md](CPU.md)): the digit histograms of big columns are counted in chunks
 on all threads, and the radix sort covers only the key bits that vary
 (integer columns keyed by `int(v) − min`, 12-bit digits, columns of 1M+ rows).
-Same trees (`tests/check.sh`, 24 dumps). `--multicore` on dell (48 threads),
+Same trees (`tests/check.sh`, 24 dumps). `--parallel` on dell (48 threads),
 medians of 3 interleaved reps against main 8bdf641:
 
 | | presort CART | train CART | presort C4.5 | train C4.5 |
@@ -676,7 +676,7 @@ Tried and dropped (same trees in every case):
   on the H100 23.0 → 18.6 s, but C4.5 on the A100 66.5 → 68.6 s and airline C4.5
   crashed in chunk mode. Superseded by the staged hand-offs below, which do not
   page-lock the arena at all.
-* The `--multicore` hang (about 1 in 40 big runs on dell) was a lost wake-up in
+* The `--parallel` hang (about 1 in 40 big runs on dell) was a lost wake-up in
   libstdc++ 13's `atomic::notify` after a release store; `waitNonZero()` in
   `cpu_builder.cpp` avoids `atomic::wait` (a `seq_cst` store also fixed it but
   made ECBDL C4.5 7% slower).
@@ -787,9 +787,9 @@ mordor3 nodes; before = 66bd66c.
 | HIGGS CART serial | 18.1 s, 5.7 GiB | 18.0 s, 3.6 GiB | 25.0 s | 24.8 s |
 | HIGGS C4.5 serial | 22.3 s, 5.7 GiB | 20.7 s, 3.6 GiB | 34.1 s | 32.6 s |
 
-* `--serial` uses one spare slot: 37% less memory on HIGGS, and 0–7% faster
+* `--optimized` uses one spare slot: 37% less memory on HIGGS, and 0–7% faster
   (the winner's column is no longer copied).
-* `--multicore` keeps `min(F − 1, threads)` spare slots by default, so that a
+* `--parallel` keeps `min(F − 1, threads)` spare slots by default, so that a
   big node moves all its columns at once, one per thread, with the children's
   sweeps fused in: memory drops only where the features outnumber the threads
   (airline: 6%; ECBDL's 631 features on 48 threads need 678 slots instead of
@@ -806,8 +806,8 @@ mordor3 nodes; before = 66bd66c.
 
 ## October 2026: the serial backend runs the parallel algorithm
 
-Until 2026-10-17 `--serial` kept no second copy of the columns, so it
-partitioned every node in place, through a byte per row, while `--multicore`
+Until 2026-10-17 `--optimized` kept no second copy of the columns, so it
+partitioned every node in place, through a byte per row, while `--parallel`
 partitioned big nodes (≥ 32768 rows) out of place through a bitmap and swept
 the big children during the partition. Now both do the latter (commit
 4b1ced0); serial differs only in running on one thread (plain bit operations
@@ -918,7 +918,7 @@ ampere allows it. Without NVTX=1 the ranges compile to nothing.
 Commit `93920b9` (before) against the merge of this work (after), on airline
 (115M rows, 18 features), measured on hopper (H100 PCIe + 32 Xeon cores,
 `--hybrid`), ampere (A100 80 GB + 48 EPYC 7402 cores, `--hybrid`) and epyc1
-(2× EPYC 9255, 48 cores, `--multicore`). Before and after ran in the same job,
+(2× EPYC 9255, 48 cores, `--parallel`). Before and after ran in the same job,
 interleaved, 3 runs each; times are medians of `train total` (build and prune
 in brackets). Every tree is byte-identical before and after, on all three
 nodes.
@@ -974,7 +974,7 @@ change. The tables are in git history (this file before November 2026).
 
 - **Sweep, partition and pruning** (`d1cde64` → `be8b236`, desktop and
   laptop): 1.3-2.1× faster `train total` on SUSY and HIGGS. CPU sweep skips
-  blocks of 16 cuts by a gain bound; `--multicore` partitions big nodes out of
+  blocks of 16 cuts by a gain bound; `--parallel` partitions big nodes out of
   place and sweeps the big children while writing them; C4.5 pruning keeps
   the rows in leaf order in a row-major copy, routed 16 at a time; CUDA got a
   single-pass partition that also counts the next level's histograms and an

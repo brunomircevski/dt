@@ -2,8 +2,8 @@
 """The test-set benchmark's chart (cluster-higgs, -susy, -ecbdl, -mnist8m, -sorel): one
 dataset, ./tree on every node, trained on the training set and scored on the
 test set. One panel per algorithm (CART, C4.5; depth <= 10, no pruning), one
-bar per run (node and backend), on a log scale, the bars grouped by backend (--simple,
---serial, parallel on both sockets, CUDA hybrid, GPU only), the nodes under each. Tall panels go
+bar per run (node and backend), on a log scale, the bars grouped by backend (--baseline,
+--optimized, parallel on both sockets, CUDA hybrid, GPU only), the nodes under each. Tall panels go
 side by side, sharing the bars' labels. A bar is the mean training time
 of its runs, a whisker from the fastest to the slowest. Next to each bar:
 the mean time, the number of runs, and peak RAM (and VRAM
@@ -55,8 +55,8 @@ COLORS = {**COLORS, "simple": "#d14f8e"}
 # Run directories are <backend>-<machine>-<dataset>.
 BACKENDS = {"cuda": ("cuda", "CUDA hybrid"), "gpuonly": ("gpu_only", "CUDA, GPU only"),
             "cpu": ("parallel", "Parallel, both sockets"),
-            "serial": ("serial", "--serial, one thread"),
-            "simple": ("simple", "--simple, one thread")}
+            "serial": ("serial", "--optimized, one thread"),
+            "simple": ("simple", "--baseline, one thread")}
 WARN = "#c0392b"
 GROUPS = ["simple", "serial", "cpu", "cuda", "gpuonly"]  # the backends, top to bottom
 NODES = ["epyc", "dell", "dell512", "hopper", "ampere"]  # the nodes in each
@@ -89,7 +89,7 @@ def load(folder, datasets=()):
             run = runs.setdefault(row["dataset"], {}).setdefault(
                 name, {"machine": machine, "meta": plan["datasets"][row["dataset"]], "cases": {}})
             run["cases"].setdefault(row["protocol"], []).append(row)
-    # Folders still in the queue (no machine.json yet) or running (no report.md, or a --simple
+    # Folders still in the queue (no machine.json yet) or running (no report.md, or a --baseline
     # job's run-<protocol>.log not done): their missing cases are labelled so. A folder with
     # no results yet goes to every dataset whose name it ends in (or to all).
     for folder_ in sorted(p for p in folder.iterdir() if p.is_dir() and p.name.count("-") >= 2):

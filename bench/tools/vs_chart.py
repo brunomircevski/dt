@@ -2,8 +2,8 @@
 """The chart of the comparison with other implementations on the CPU, HIGGS and
 MNIST8M (rows) by CART and C4.5 (columns), one tree at depth <= 10 without pruning:
 
-  cpu  cluster-cpu-vs-others/chart.png: ./tree --simple, --serial and
-       --multicore (48 threads) on epyc against scikit-learn and rpart (CART, one
+  cpu  cluster-cpu-vs-others/chart.png: ./tree --baseline, --optimized and
+       --parallel (48 threads) on epyc against scikit-learn and rpart (CART, one
        thread), XGBoost's CPU hist (CART, 48 threads) and
        Weka J48 and YaDT (C4.5), one thread each, and YaDT on 48 threads
 
@@ -58,7 +58,7 @@ def summary(run, protocol, impl=None, threads=None):
                     "min": num("time_min"), "max": num("time_max"), "ram": num("peak_rss"),
                     "vram": num("gpu_peak"), "acc": num("test_accuracy"), "nodes": num("nodes"),
                     "host": machine.get("host"), "commit": machine.get("versions", {}).get("tree_git"),
-                    "stale": B.rows_out_of_date([{"impl": r["impl"]}], machine),  # impl: --simple's own rule
+                    "stale": B.rows_out_of_date([{"impl": r["impl"]}], machine),  # impl: --baseline's own rule
                     "date": machine.get("started", "")[:10]}
     return None
 
@@ -148,11 +148,11 @@ def cpu_bars(res, dataset, algo):
               else [("Weka J48, one thread", "j48", "j48", 1),
                     ("YaDT, one thread", "yadt", "yadt", 1),
                     ("YaDT, 48 threads", "yadt_multi", "yadt", 48)])
-    return [("./tree --simple, one thread", CPU_COLORS["simple"],
+    return [("./tree --baseline, one thread", CPU_COLORS["simple"],
              first(summary(v, protocol, "tree_simple", 1), summary(d / f"simple-epyc-{dataset}", protocol))),
-            ("./tree --serial, one thread", CPU_COLORS["serial"],
+            ("./tree --optimized, one thread", CPU_COLORS["serial"],
              first(summary(v, protocol, "tree", 1), summary(d / f"serial-epyc-{dataset}", protocol))),
-            ("./tree --multicore, 48 threads", CPU_COLORS["cpu"],
+            ("./tree --parallel, 48 threads", CPU_COLORS["cpu"],
              first(summary(v, protocol, "tree", 48), summary(d / f"cpu-epyc-{dataset}", protocol)))] + \
         [(label, CPU_COLORS[key], summary(v, protocol, impl, threads) or failed(v, protocol, impl, threads))
          for label, key, impl, threads in others]
@@ -205,7 +205,7 @@ def draw(res, out):
     note = ("scikit-learn DecisionTreeClassifier (gini, max_depth 10); rpart (gini, maxdepth 10, cp -1: the full "
             "tree, no competitor or surrogate splits); XGBoost CPU (hist, 256 bins, one round of squared error, eta 1, "
             "no regularisation: CART's Gini on the bins; MNIST8M one multi-output tree, 1,024 cached node histograms); Weka J48 (-U -M 2, its adapter's depth limit 10); YaDT (-np -m 2 "
-            "-depth 10). Each job's runs interleaved in a shuffled order (rpart and XGBoost in a later job than the others). ./tree --multicore and YaDT 48 threads "
+            "-depth 10). Each job's runs interleaved in a shuffled order (rpart and XGBoost in a later job than the others). ./tree --parallel and YaDT 48 threads "
             "use both sockets.")
     fig.suptitle(head, x=0.01, y=0.995, ha="left", va="top", fontsize=11.5, color=INK, fontweight="bold")
     width = NOTE_CHARS if len(algos) == 2 else NOTE_CHARS * 12 // 17  # characters per footnote line

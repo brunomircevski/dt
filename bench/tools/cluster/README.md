@@ -11,7 +11,7 @@ long one-thread runs. **The dell is a 512 GB node (dell2–4, from 2026-11-17):*
 dell2, dell3 and dell4 are the same (8 × 64 GB in 8 of the 16 memory channels;
 STREAM triad 210–212 GB/s with 48 threads, 17.2–17.4 GB/s with one), and take
 every dell run. dell1 (1 TB, 16 × 64 GB, every channel: 379 GB/s, up to 1.46×
-faster `--multicore`) is not used; its results count as out of date
+faster `--parallel`) is not used; its results count as out of date
 (`benchlib.RETIRED_HOSTS`). Logs: `bench/dell-nodes/`. turing (RTX
 2080 Ti) is not used.
 
@@ -46,8 +46,10 @@ line by line, or `hybrid_vs_gpu_only.sh`, the most important first. `-m` sets
 the runs per case, `-k` the kinds of runs (`gpu`, `cpu`, `scaling`, `serial`,
 `simple`, `vs`, `gpulibs`, `profiling`, `hybrid`; default all), `-N`
 the nodes whose chains are submitted (default all seven). Every run is one
-fresh process that trains one tree, no warm-up (`bench/tools/README.md`, "How time
-is measured"); 10 runs a case (until 2026-11-21: 3 where one run took over an hour). The
+fresh process that trains one tree (`bench/tools/README.md`, "How time
+is measured"), since 2026-12-16 from `/dev/shm` after a 2 s CPU warm-up; 30 runs
+a case since 2026-12-16 (10 for the one-thread runs of minutes to hours; until
+then 10, and until 2026-11-21 3 where one run took over an hour). The
 libraries of `vs` share one `run.py` per dataset, and so do ./tree's GPU
 backends, cuML and XGBoost on hopper (`gpulibs`; the libraries in
 `~/gpu-dt-bench/venv`), so their runs interleave. It runs from `~/dt-final`, a fresh clone with its own build
@@ -68,34 +70,34 @@ The compute nodes lack `python3-venv`: create the venv there with
 (`pip --python bench/tools/.venv/bin/python install -r ...`).
 
 **2026-11-15 rerun** (f53347a9: d2957ff2's `src`): every ./tree backend but
-`--simple`, which did not change, 5 runs a case:
+`--baseline`, which did not change, 5 runs a case:
 `final.sh -m 5 -k gpu,cpu,scaling,serial,profiling,hybrid`. scikit-learn, J48,
 cuML and XGBoost did not change either and keep their 2026-11-09 runs; so do
-`--simple`'s.
+`--baseline`'s.
 
 Every kind's jobs per node (this rerun left out `simple`, `vs` and `gpulibs`):
 
 | Node | Jobs, in order |
 |---|---|
-| hopper | `--hybrid` and `--gpu` on SUSY, HIGGS, MNIST8M, ECBDL'14 15M, SOREL 4M, chess 1M–1000M; hybrid-vs-gpu-only; cluster-profiling (`--hybrid`, `--gpu`); cuML and XGBoost, and the warm variant of cuML, XGBoost and ./tree (`gpulibs`) |
-| ampere | the same `--hybrid` and `--gpu` runs; hybrid-vs-gpu-only; cuML and XGBoost |
-| epyc1 | `--multicore` 48 threads on every dataset, thread scaling (HIGGS, MNIST8M), cluster-profiling, `--serial` on MNIST8M and SOREL 4M, `--simple` on all but ECBDL'14, SOREL and SOREL 4M |
-| epyc2 | scikit-learn and Weka J48 (`vs`), `--serial` on the other datasets, `--simple` on ECBDL'14, SOREL and SOREL 4M |
-| dell1 (dell-long) | `--multicore`, thread scaling, cluster-profiling, `--serial` on full ECBDL'14 and SOREL (226 and 354 GiB), `--simple` on full SOREL |
-| dell2 (dell-long) | `--serial` on ECBDL'14 15M and SOREL 4M, `--simple` on ECBDL'14, ECBDL'14 15M and SOREL 4M |
-| dell3 (dell-long) | `--serial` and `--simple` on MNIST8M, chess, HIGGS and SUSY |
+| hopper | `--hybrid` and `--gpu-only` on SUSY, HIGGS, MNIST8M, ECBDL'14 15M, SOREL 4M, chess 1M–1000M; hybrid-vs-gpu-only; cluster-profiling (`--hybrid`, `--gpu-only`); cuML and XGBoost, and the warm variant of cuML, XGBoost and ./tree (`gpulibs`) |
+| ampere | the same `--hybrid` and `--gpu-only` runs; hybrid-vs-gpu-only; cuML and XGBoost |
+| epyc1 | `--parallel` 48 threads on every dataset, thread scaling (HIGGS, MNIST8M), cluster-profiling, `--optimized` on MNIST8M and SOREL 4M, `--baseline` on all but ECBDL'14, SOREL and SOREL 4M |
+| epyc2 | scikit-learn and Weka J48 (`vs`), `--optimized` on the other datasets, `--baseline` on ECBDL'14, SOREL and SOREL 4M |
+| dell1 (dell-long) | `--parallel`, thread scaling, cluster-profiling, `--optimized` on full ECBDL'14 and SOREL (226 and 354 GiB), `--baseline` on full SOREL |
+| dell2 (dell-long) | `--optimized` on ECBDL'14 15M and SOREL 4M, `--baseline` on ECBDL'14, ECBDL'14 15M and SOREL 4M |
+| dell3 (dell-long) | `--optimized` and `--baseline` on MNIST8M, chess, HIGGS and SUSY |
 
 dell2 and dell3 have half of dell1's memory channels, but one thread does not
-use the bandwidth: on 2026-11-09/10 `--serial` and `--simple` on SUSY and HIGGS
+use the bandwidth: on 2026-11-09/10 `--optimized` and `--baseline` on SUSY and HIGGS
 (10 and 3 runs each, CART and C4.5) took 0.9–1.2% longer on dell2 than on dell1
 (one 5% case: a single slow run), so they take one-thread runs only. Full
 ECBDL'14 and SOREL stay on dell1: their peaks are more than dell2's NUMA node 0
 has free (dell1's has twice that).
 
 **From 2026-11-17 dell1 is not used** (final.sh): dell4 (partition
-dell-512GB, one day a job) takes `--multicore`, thread scaling and
-cluster-profiling; dell3 takes `--serial` on full ECBDL'14 and SOREL and
-`--simple` on full SOREL after its own runs. Their peaks (243, 380 and 132 GB)
+dell-512GB, one day a job) takes `--parallel`, thread scaling and
+cluster-profiling; dell3 takes `--optimized` on full ECBDL'14 and SOREL and
+`--baseline` on full SOREL after its own runs. Their peaks (243, 380 and 132 GB)
 fit in 512 GB; one-thread first-touch spreads them over more NUMA nodes than
 on dell1.
 
@@ -107,13 +109,52 @@ seconds of training). Three things were redone:
   with as much more CPU time (the powersave governor coming out of idle); rerun
   on dell3 (job 117, with `serial-dell-chess_100m`). `batch.sh` now keeps every
   CPU busy for 30 s before its first run.
-- **dell1, slow minutes:** the HIGGS thread scaling (job 161) and `--multicore`
+- **dell1, slow minutes:** the HIGGS thread scaling (job 161) and `--parallel`
   on chess 1M and 10M (2026-11-16) were rerun after dell1 had a few slow
   minutes, presort included; the rejected folders are not kept.
 - **SOREL 4M's `--handoff-rows` sweep** was cut short (jobs 162–165): ampere
   skipped 1024 and 2048, hopper 2048, and the resubmitted job kept the values
   already measured. Resubmitting by hand needs `TREE_GIT_DESCRIBE` set (hopper
   has no git); without it `job.sh` stops at once.
+
+### The 2026-12-16/17 rerun (76aaaabc, 30 runs a case)
+
+Every ./tree benchmark but `--baseline` and the long one-thread runs, on
+76aaaabc (`src/` as 8e83e7b0: the December CPU and GPU changes), 30 runs a
+case, the data staged in `/dev/shm` and a 2 s CPU warm-up before every run
+(`run.py --shm --per-run-spin 2`, the defaults of `job.sh`), from `~/dt`:
+
+| Node | Job | Runs |
+|---|---|---|
+| hopper | 341 | `--hybrid` and `--gpu-only` on every test set and chess; cluster-gpu-vs-others `one-tree/` |
+| hopper | 342, 343 | hybrid-vs-gpu-only (MNIST8M, SOREL 4M; HIGGS), cluster-profiling (343) |
+| ampere | 344, 345 | `--hybrid` and `--gpu-only` on every test set and chess; hybrid-vs-gpu-only |
+| epyc1 | 346 | `--parallel` on every dataset, thread scaling (HIGGS, MNIST8M) |
+| epyc2 | 347 | `--optimized` on SUSY, HIGGS, chess 1000M, cluster-profiling |
+| epyc1, epyc2 | 353–367 | cluster-cpu-vs-others, in parts (`plans/sk-*.txt`; [its benchmark](../../cluster-cpu-vs-others/BENCHMARK.md)) |
+| dell4 | 348 | `--parallel` on every dataset, HIGGS thread scaling |
+| dell3 | 349 | MNIST8M thread scaling |
+| dell2 | 350 | `--optimized` on SUSY, HIGGS, chess 1000M, cluster-profiling |
+
+Not rerun, as before: `--baseline` (its code has not changed since
+2026-11-02), `--optimized` on chess 1M–100M, MNIST8M, ECBDL'14, SOREL and
+their samples (one thread, minutes to hours; 10 runs, the December changes
+do not touch it: MNIST8M 115.3 s in November against 111.0 s now, the rest
+identical), SOREL-20M thread scaling (8e83e7b0, 2026-12-01, 10 runs) and the
+power benchmark. Full ECBDL'14 and SOREL-20M are read from NFS: staged, their
+copy in RAM would add its full size to the peak. The dell4 HIGGS runs with a
+0.25 s warm-up (job 395) are kept in
+`bench/cluster-cpu-scaling/dell-warmup-0.25s-2026-12-17/`. The 10-run results
+these runs replaced are in git at bc69f7ed.
+
+### The 2026-12-18 runs for the papers (`bench/cluster-final-2026-12/`)
+
+One `run.py` per dataset on hopper with ./tree `--gpu-only` and `--hybrid`,
+cuML and XGBoost interleaved, 30 runs a case (jobs 420, 421), the single
+source of the papers' GPU columns; `--optimized` on full ECBDL'14, ECBDL'14
+15M and SOREL 4M on epyc2 (jobs 422, 423, 10 runs); rpart on SUSY into
+`cluster-cpu-vs-others/vs-epyc-susy` (job 423). Plans:
+`plans/final-2026-12-*.txt` (git-ignored); [the benchmark](../../cluster-final-2026-12/BENCHMARK.md).
 
 ### The 2026-11-19 rerun
 
@@ -122,11 +163,11 @@ node was unavailable from 2026-11-19; its runs stayed faded placeholders
 until [2026-11-23](#the-2026-11-23-gpu-rerun-7f98876f)): ./tree 81bf6e6c, built once (job 425), the same tree code as
 the CPU runs of 2026-11-17. `final.sh` planned it; the runs it kept are in
 `plans/kept.txt` (153 at the end). What changed for it (81bf6e6c):
-- **`--simple` stands** (`benchlib.SIMPLE_SINCE`: its code has not changed
+- **`--baseline` stands** (`benchlib.SIMPLE_SINCE`: its code has not changed
   since 2026-11-02), except on full SOREL-20M, whose dell run was on dell1:
   3 runs a case on epyc and dell.
 - **3 runs** where one process trains for over an hour, or for over 30 min
-  on one thread (`--serial`, `--simple`: `LONG_SECONDS=1800`); 10 otherwise.
+  on one thread (`--optimized`, `--baseline`: `LONG_SECONDS=1800`); 10 otherwise.
   Since [2026-11-21](#the-2026-11-21-top-up-to-10-runs) every case has 10.
 - **Parts:** a run longer than about 4 h is split into SLURM jobs of under
   4 h (`run.py --run-id <dir>/<name>/parts/pN`, explicit repetitions), merged
@@ -147,12 +188,12 @@ Which node ran what (jobs 426–528; parts in brackets):
 
 | Node | Jobs, in order |
 |---|---|
-| hopper | `--hybrid` and `--gpu` on SUSY, HIGGS, MNIST8M (470), ECBDL'14 15M, SOREL 4M, chess 1M–1000M (479); hybrid-vs-gpu-only HIGGS and SOREL 4M (485), MNIST8M with its profile (488); cluster-profiling `--hybrid` and `--gpu` (502); cluster-power (519) |
-| epyc1 | J48 on MNIST8M (`vs-epyc-mnist8m` p4–p6: 426, 493, 521); `--simple` on full SOREL (p1–p3: 480, 503, 522); `--serial` on full ECBDL'14 (p1: 517); cluster-power (528) |
-| epyc2 | `vs-epyc-higgs` (p1–p2: 435, 496); `vs-epyc-mnist8m` without J48 (p1–p3: 481, 505, 520); `--serial` on full SOREL (p1–p3: 486, 512, 523); thread scaling MNIST8M (p1–p2: 491, 518) and HIGGS, `--serial` on SOREL 4M (516); cluster-profiling and its plain runs (524, 525); `--serial` on full ECBDL'14 (p2: 526); `--simple` on full SOREL (p4: 527) |
-| dell2 | `--multicore` on SUSY, HIGGS, MNIST8M, ECBDL'14 15M and full (449), SOREL 4M and chess 1M–1000M, thread scaling HIGGS (487); thread scaling MNIST8M (p1–p3: 482, 492, 494); cluster-profiling and its plain runs (499, 509); `--serial` on full SOREL (p3–p4: 514, 515) |
-| dell3 | `--simple` on full SOREL (p1, p3, p5: 457, 489, 511); `--serial` on full SOREL (p1–p2: 483, 497) |
-| dell4 | `--simple` on full SOREL (p2, p4, p6: 464, 490, 510); `--serial` on full ECBDL'14 (p1–p2: 484, 513); `--multicore` on full SOREL (495) |
+| hopper | `--hybrid` and `--gpu-only` on SUSY, HIGGS, MNIST8M (470), ECBDL'14 15M, SOREL 4M, chess 1M–1000M (479); hybrid-vs-gpu-only HIGGS and SOREL 4M (485), MNIST8M with its profile (488); cluster-profiling `--hybrid` and `--gpu-only` (502); cluster-power (519) |
+| epyc1 | J48 on MNIST8M (`vs-epyc-mnist8m` p4–p6: 426, 493, 521); `--baseline` on full SOREL (p1–p3: 480, 503, 522); `--optimized` on full ECBDL'14 (p1: 517); cluster-power (528) |
+| epyc2 | `vs-epyc-higgs` (p1–p2: 435, 496); `vs-epyc-mnist8m` without J48 (p1–p3: 481, 505, 520); `--optimized` on full SOREL (p1–p3: 486, 512, 523); thread scaling MNIST8M (p1–p2: 491, 518) and HIGGS, `--optimized` on SOREL 4M (516); cluster-profiling and its plain runs (524, 525); `--optimized` on full ECBDL'14 (p2: 526); `--baseline` on full SOREL (p4: 527) |
+| dell2 | `--parallel` on SUSY, HIGGS, MNIST8M, ECBDL'14 15M and full (449), SOREL 4M and chess 1M–1000M, thread scaling HIGGS (487); thread scaling MNIST8M (p1–p3: 482, 492, 494); cluster-profiling and its plain runs (499, 509); `--optimized` on full SOREL (p3–p4: 514, 515) |
+| dell3 | `--baseline` on full SOREL (p1, p3, p5: 457, 489, 511); `--optimized` on full SOREL (p1–p2: 483, 497) |
+| dell4 | `--baseline` on full SOREL (p2, p4, p6: 464, 490, 510); `--optimized` on full ECBDL'14 (p1–p2: 484, 513); `--parallel` on full SOREL (495) |
 
 Submitted from 2026-11-19 08:33, done on 2026-11-20 at 13:30 (epyc1's
 power job last). Every tree hash matches the runs before. Moved out of
@@ -185,7 +226,7 @@ bench/tools/cluster/charts.sh             # --no-paper: without paper/figs
 
 A result measured before the final protocol (`FINAL_SINCE` in
 `bench/tools/benchlib.py`, by each row's commit, else its machine.json's:
-./tree's `--gpu` and `--hybrid` before 7f98876f, other runs on the GPU nodes
+./tree's `--gpu-only` and `--hybrid` before 7f98876f, other runs on the GPU nodes
 before 17d8b2f3, cuML and XGBoost before 7c39d6a3, CPU runs before 03c4e2d2) is drawn faded and labelled "out of
 date", with a banner over the chart naming how many of its marks are; once the
 rerun's results replace it, the next `charts.sh` drops the marks and the banner
@@ -213,7 +254,7 @@ unzip CTAN's `fonts/ps-type1/cm-super.zip` into a scratch `TEXMFHOME` with its
   ampere and epyc1, then (one after the other on each node) again without it
   into `plain/`, to see what profiling costs.
 - **`scaling.sh`** queues the same job on epyc1 and dell3 (by hand; final.sh does it too) with the thread list
-  `1,2,4,8,12,…,48` (1 thread: `--serial`); `run.log` records the CPU order
+  `1,2,4,8,12,…,48` (1 thread: `--optimized`); `run.log` records the CPU order
   the threads take (`lscpu`).
 - **`tune.sh`** runs a list of ./tree command lines on one node, interleaved
   and repeated, and prints ./tree's phase times with the CPU time, page faults
@@ -222,26 +263,26 @@ unzip CTAN's `fonts/ps-type1/cm-super.zip` into a scratch `TEXMFHOME` with its
 
 ### The 2026-11-23 GPU rerun (7f98876f)
 
-7f98876f needs less RAM for `--hybrid` and less VRAM for `--gpu` and grows
-the same trees ([docs/PERFORMANCE.md](../../../docs/PERFORMANCE.md#november-2026-less-memory-for---hybrid-and---gpu));
-the CPU backends did not change. So every `--gpu` and `--hybrid` result was
+7f98876f needs less RAM for `--hybrid` and less VRAM for `--gpu-only` and grows
+the same trees ([docs/PERFORMANCE.md](../../../docs/PERFORMANCE.md#november-2026-less-memory-for---hybrid-and---gpu-only));
+the CPU backends did not change. So every `--gpu-only` and `--hybrid` result was
 measured again on both GPU nodes, from a clone built once at 7f98876f (sm_75,
 sm_80, sm_90), with the settings of the 2026-11-19 rerun and 10 runs a case:
 
 | Node | Job | What | When |
 |---|---|---|---|
-| hopper | 789 | `--hybrid` and `--gpu` on every test-set benchmark (cluster-susy … cluster-chess); cluster-gpu-vs-others (./tree, cuML and XGBoost, one tree; replaced on 2026-11-30, below) | 2026-11-22 23:10 – 2026-11-23 01:50 |
+| hopper | 789 | `--hybrid` and `--gpu-only` on every test-set benchmark (cluster-susy … cluster-chess); cluster-gpu-vs-others (./tree, cuML and XGBoost, one tree; replaced on 2026-11-30, below) | 2026-11-22 23:10 – 2026-11-23 01:50 |
 | hopper | 790 | hybrid-vs-gpu-only, the depth runs and the MNIST8M profile (no sweep: `handoff_rows.json`) | 2026-11-23 01:50 – 09:34 |
-| hopper | 791 | cluster-profiling `--hybrid` and `--gpu`, profiled and plain | 2026-11-23 09:34 – 11:45 |
+| hopper | 791 | cluster-profiling `--hybrid` and `--gpu-only`, profiled and plain | 2026-11-23 09:34 – 11:45 |
 | hopper | 792, 793 | cluster-power: MNIST8M no depth (all three backends), ECBDL'14 15M GPU and Hybrid (`hopper-4/`) | 2026-11-23 11:47 – 16:01 |
-| ampere | 806 | `--hybrid` and `--gpu` on every test-set benchmark | 2026-11-23 12:04 – 13:39 |
+| ampere | 806 | `--hybrid` and `--gpu-only` on every test-set benchmark | 2026-11-23 12:04 – 13:39 |
 | ampere | 807 | hybrid-vs-gpu-only, the depth runs and the MNIST8M profile | 2026-11-23 13:39 – 22:23 |
 
 Every tree hash matches the runs before. ampere was free again, so its
-`--hybrid` and `--gpu` results, out of date since 2026-11-19, are current
+`--hybrid` and `--gpu-only` results, out of date since 2026-11-19, are current
 again too. The old folders are in git at 2c9ff876. Speed against the build
 before: same-node A/B jobs (805 hopper, 813 ampere), in
-[docs/PERFORMANCE.md](../../../docs/PERFORMANCE.md#november-2026-less-memory-for---hybrid-and---gpu).
+[docs/PERFORMANCE.md](../../../docs/PERFORMANCE.md#november-2026-less-memory-for---hybrid-and---gpu-only).
 
 ### The 2026-11-30 cluster-gpu-vs-others rerun (6febb630)
 
@@ -266,24 +307,24 @@ split and accuracy). The folders of job 789 are in git at dcae0de6.
 Until 2026-11-21 a case where one process trains for over an hour (or over
 30 min on one thread) had 3 runs. Since then every case has 10: the short
 cases had them already, so only these got 7 more, from `~/dt-final` (./tree
-81bf6e6c, the build of the 2026-11-19 rerun; `--simple`'s code unchanged since
+81bf6e6c, the build of the 2026-11-19 rerun; `--baseline`'s code unchanged since
 2026-11-02), one SLURM job a run, fed one after the other by a small feeder
 (at most one epyc node and two dells at a time), each run its own part
 (`parts/pN`) merged with `merge_parts.py`:
 
 | Node | Jobs | What | When |
 |---|---|---|---|
-| epyc1 | 617–970 (14) | `--simple` on full ECBDL'14 (`simple-epyc-ecbdl`), 7 runs a case | 2026-11-21 – 2026-11-26 |
-| epyc1 | 696–972 (14) | `--simple` on full SOREL-20M (`simple-epyc-sorel`), 7 runs a case | 2026-11-22 – 2026-11-26 |
+| epyc1 | 617–970 (14) | `--baseline` on full ECBDL'14 (`simple-epyc-ecbdl`), 7 runs a case | 2026-11-21 – 2026-11-26 |
+| epyc1 | 696–972 (14) | `--baseline` on full SOREL-20M (`simple-epyc-sorel`), 7 runs a case | 2026-11-22 – 2026-11-26 |
 | epyc1 | 674–823 (7) | Weka J48 on MNIST8M (`vs-epyc-mnist8m`), 4.7 h a run | 2026-11-21 – 2026-11-24 |
 | epyc1 | 657 | cluster-power ECBDL'14 15M: Serial-Simple, 7 trees a protocol (`epyc1-3/`) | 2026-11-21 – 2026-11-22 |
-| dell2 | 619–726 (14) | `--simple` on full ECBDL'14 (`simple-dell-ecbdl`) | 2026-11-21 – 2026-11-22 |
-| dell4 | 621–785 (11) | `--simple` on full SOREL-20M (`simple-dell-sorel`, parts p7–p17) | 2026-11-21 – 2026-11-23 |
+| dell2 | 619–726 (14) | `--baseline` on full ECBDL'14 (`simple-dell-ecbdl`) | 2026-11-21 – 2026-11-22 |
+| dell4 | 621–785 (11) | `--baseline` on full SOREL-20M (`simple-dell-sorel`, parts p7–p17) | 2026-11-21 – 2026-11-23 |
 | dell2 | 768–782 (3) | the same, parts p18–p20 | 2026-11-22 – 2026-11-23 |
 | hopper | 616 | cluster-power ECBDL'14 15M: Serial-Simple (`hopper-3/`) | 2026-11-21 – 2026-11-22 |
 
 Every new run grew the same tree as the first 3. Times against them:
-`--simple` ECBDL'14 −0.6 to −1.7% on epyc and −0.2 to −0.7% on dell (the first runs read the CSV, these
+`--baseline` ECBDL'14 −0.6 to −1.7% on epyc and −0.2 to −0.7% on dell (the first runs read the CSV, these
 `train.f32`; reading is outside the timed part), J48 −0.3 to +0.2%, SOREL
 −0.5 to +0.4% on epyc and −2.2 to +0.7% on dell. On dell, SOREL's node shows: dell2 is 1.9–2.6% faster than dell4
 (CART 13,054 against 13,401 s, C4.5 13,185 against 13,453 s) and the old dell3
@@ -312,11 +353,12 @@ Two protocols, depth ≤ 10, no pruning: `cart_depth10` and
 `c45_depth10_unpruned`. (Until 2026-10-27 also `cart_depth10_alpha`, α = 1e-5,
 and `c45_depth10`, CF 0.25; those runs are in git at 96705a7.) Every dataset
 runs CUDA hybrid (`cuda-*`) and GPU only (`gpuonly-*`) on hopper and ampere, and
-on epyc and dell `--multicore` with 48 threads on both sockets (`cpu-*`),
-`--serial` (`serial-*`) and `--simple` (`simple-*`); the chess sets too. Not
+on epyc and dell `--parallel` with 48 threads on both sockets (`cpu-*`),
+`--optimized` (`serial-*`) and `--baseline` (`simple-*`); the chess sets too. Not
 run: the GPUs on full SOREL and full ECBDL (they do not fit in 80 GB of VRAM;
-the GPUs get `sorel_4m` and `ecbdl_15m`). Runs per case: 10 (final.sh; until
-2026-11-21 3 where one process took over an hour). Until 2026-11-09 there were also
+the GPUs get `sorel_4m` and `ecbdl_15m`). Runs per case: 30 since 2026-12-16,
+10 for the long one-thread runs (before: 10; until 2026-11-21 3 where one
+process took over an hour). Until 2026-11-09 there were also
 one-socket runs (`socket-*`), dell2 (`cpu-dell512-*`, chess) and airline; they
 are in git at 3354a8a. `testset_chart.py` groups the bars
 by backend, the nodes under each, and draws the means on a log scale with
@@ -328,13 +370,14 @@ the mean of the other runs (none now).
 
 ### Which build ran
 
-Every ./tree run in bench is one build of main in `~/dt-final`
-(final.sh), f53347a9 (2026-11-15/16), but `--simple`: f1fe270e on epyc and
-ce907ddf on dell (2026-11-10/12), full SOREL's on 32cf657 (2026-11-02). The
-libraries ran on 2026-11-09/10. Each run's `machine.json` names its commit.
-After this run (commit after 3e9c767a) `--hybrid`'s default `--handoff-rows`
+Since 2026-12-16 most ./tree runs in bench are 76aaaabc (above); the long
+one-thread `--optimized` runs are 82745fb5/81bf6e6c/9c57bbd1 (2026-11-17/20),
+`--baseline` f1fe270e on epyc and ce907ddf on dell (2026-11-10/12), full
+SOREL's on 32cf657 (2026-11-02). Each run's `machine.json` and every row of
+`results.jsonl` name its commit. History: the 2026-11-15/16 runs were
+f53347a9, and after them (commit after 3e9c767a) `--hybrid`'s default `--handoff-rows`
 changed from rows / 8192 or / 4096 (1,024–4,096) to 10 × features
-(512–16,384); the `--hybrid` results here are on the old default, except
+(512–16,384); those `--hybrid` results were on the old default, except
 hybrid-vs-gpu-only, which set the value from its own sweep. From the next
 rerun on, every `--hybrid` run takes the value measured best for its node,
 dataset and depth limit from `bench/tools/handoff/handoff_rows.json` (`bench/tools/handoff/handoff_sweep.sh`;
@@ -347,7 +390,7 @@ The data and measurements are those of the other benchmarks
 
 | Backend | Command | Threads |
 |---|---|---|
-| Parallel (epyc1, dell4) | `./tree_cpu --multicore --threads N` | N = every CPU (48) |
+| Parallel (epyc1, dell4) | `./tree_cpu --parallel --threads N` | N = every CPU (48) |
 | CUDA (hopper, ampere) | `./tree --hybrid --threads N` | one GPU, plus N CPU threads on both sockets (hopper 32, ampere 48) for the small subtrees and pruning |
 
 - **Whole nodes.** SLURM on mordor3 hands out cores only: it tracks no GPUs
