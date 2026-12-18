@@ -1,15 +1,16 @@
 \section{Results and Discussion}
 \label{sec:results}
 
-% Numbers: bench/cluster-accuracy-pruned/report.csv and BENCHMARK.md (scikit-learn SOREL split, rpart/J48/YaDT notes). Depths 5 and 15 are in the same report.
-% rpart there was grown with cp 0, not -1 (Section 4): pruned at alpha 1e-5 both give the same tree (HIGGS 400k rows, depth 8, checked 2026-12-01).
-We first verify correctness: all our implementations build identical trees (Section~\ref{sec:impl}), so Table~\ref{tab:accuracy} reports one column per algorithm. Node-by-node checks on reference datasets match scikit-learn (CART) and Quinlan's C4.5 Release 8. They differ only on split-score ties, Release 8's single-precision rounding, and attribute values closer than $10^{-7}$ (skipped by scikit-learn). Our CART trees match scikit-learn and rpart within 0.01 percentage points (pp), except on SOREL 4M (0.20\,pp from that tolerance). Histogram-based cuML and XGBoost stay within 0.11\,pp, so binning barely affects test accuracy on these datasets. Our C4.5 trees match Weka J48 within 0.02\,pp and YaDT within 0.36\,pp, except on HIGGS, where YaDT chooses a different root split.
+% Numbers: bench/cluster-accuracy-pruned/report.csv (pruned=False, depth 10) and BENCHMARK.md (scikit-learn SOREL split, J48/YaDT notes).
+% rpart: the report's unpruned rpart trees used cp 0 (fewer nodes), not the protocol's cp -1; HIGGS cp -1 from
+% bench/cluster-cpu-vs-others/vs-epyc-higgs (2,029 nodes, 70.52 %); SUSY cp -1 not run yet.
+We first verify correctness: all our implementations build identical trees (Section~\ref{sec:impl}), so Table~\ref{tab:accuracy} reports one column per algorithm. Node-by-node checks on reference datasets match scikit-learn (CART) and Quinlan's C4.5 Release 8. They differ only on split-score ties, Release 8's single-precision rounding, and attribute values closer than $10^{-7}$ (skipped by scikit-learn). Our CART trees are within 0.15 percentage points (pp) of scikit-learn and rpart. Histogram-based cuML and XGBoost stay within 0.17\,pp, so binning barely affects test accuracy on these datasets. Our C4.5 trees match Weka J48 within 0.02\,pp and YaDT within 0.36\,pp, except on HIGGS, where YaDT chooses a different root split.
 
 % bench/cluster-accuracy-pruned/report.csv (one run per case, 2026-11-24/25, ./tree 4de42544, tree code as 7f98876f;
 % YaDT ECBDL/SOREL with 48 threads, 2026-11-26).
-% test_accuracy of each tool, pruned trees only (pruned=True), depth 10 (depths 5, 15, 20 in report.csv).
+% test_accuracy of each tool, unpruned trees only (pruned=False), depth 10 (depths 5, 15, 20 in report.csv).
 \begin{table}[tbp]
-\caption{Test accuracy (\%) of one pruned tree at depth $\le 10$ (CART cost-complexity $\alpha = 10^{-5}$; C4.5 error-based, confidence 0.25; --: did not finish). On ECBDL'14 15M (98.3\,\% one class), pruned CART trees collapse to one leaf.}
+\caption{Test accuracy (\%) of one unpruned tree at depth $\le 10$ (--: did not finish). \plan{Rerun rpart unpruned (complexity parameter $-1$) on SUSY.}}
 \label{tab:accuracy}
 \centering
 \footnotesize
@@ -20,11 +21,11 @@ We first verify correctness: all our implementations build identical trees (Sect
 \cmidrule(l{2pt}r{8pt}){2-6}\cmidrule(l{2pt}){7-9}
 Dataset & Ours & scikit-learn & rpart & cuML & XGBoost & Ours & J48 & YaDT \\
 \midrule
-SUSY         & 78.99 & 78.99 & 78.99 & 79.08 & 79.05 & 78.64 & 78.64 & 78.76 \\
-HIGGS        & 70.47 & 70.47 & 70.46 & 70.45 & 70.47 & 63.73 & 63.75 & 70.10 \\
-MNIST8M      & 84.53 & 84.53 & --    & 84.53 & 84.53 & 74.65 & 74.65 & 74.65 \\
-ECBDL'14 15M & 98.32 & 98.32 & --    & 98.32 & 98.32 & 98.32 & 98.32 & 98.32 \\
-SOREL 4M     & 92.54 & 92.74 & --    & 92.59 & 92.65 & 78.30 & 78.30 & 78.66 \\
+SUSY         & 79.01 & 79.01 & \plan{?} & 79.09 & 79.07 & 78.65 & 78.64 & 78.76 \\
+HIGGS        & 70.52 & 70.52 & 70.52 & 70.48 & 70.53 & 63.73 & 63.75 & 70.09 \\
+MNIST8M      & 84.51 & 84.51 & --    & 84.55 & 84.51 & 74.65 & 74.65 & 74.65 \\
+ECBDL'14 15M & 98.31 & 98.24 & --    & 98.23 & 98.30 & 98.32 & 98.32 & 98.32 \\
+SOREL 4M     & 92.57 & 92.73 & --    & 92.63 & 92.75 & 78.30 & 78.30 & 78.66 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -81,7 +82,7 @@ In Fig.~\ref{fig:libs}, our implementations are faster than every existing libra
 \begin{figure}[tbp]
 \centering
 \includegraphics[width=\textwidth]{results-libs.pdf}
-\caption{Training time and peak memory of one tree at depth $\le 10$ on HIGGS and MNIST8M, compared with existing libraries. Labels $a/b$ give host/GPU memory; YaDT 48T uses 48 threads; rpart fails on MNIST8M.}
+\caption{Training time and peak memory of one tree at depth $\le 10$ on HIGGS and MNIST8M, compared with existing libraries. YaDT 48T uses 48 threads; rpart fails on MNIST8M.}
 \label{fig:libs}
 \end{figure}
 

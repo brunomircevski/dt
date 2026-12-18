@@ -30,7 +30,7 @@
 %
 \begin{document}
 %
-\title{Large-Scale Decision Tree Induction on Multicore CPUs and GPUs}
+\title{shortpaper: Large-Scale Decision Tree Induction on Multicore CPUs and GPUs}
 \titlerunning{Large-Scale Decision Tree Induction on Multicore CPUs and GPUs}
 %
 \author{Bruno Mirčevski\orcidID{0009-0007-1008-6708} \and Krzysztof Jurczuk\orcidID{0000-0001-6469-1769}}
@@ -54,7 +54,7 @@ Decision trees are among the most widely used models in machine learning and dat
 
 Modern tabular datasets in particle physics~\cite{baldi2014higgs}, bioinformatics~\cite{triguero2015ecbdl}, and malware detection~\cite{harang2020sorel} contain millions of samples and up to thousands of attributes. At this scale, evaluating exact candidate thresholds at every node turns a single tree build into a multi-minute computation on one core. Because model selection, cross-validation, and ensembles build tens to thousands of trees, this cost quickly becomes prohibitive. High-performance libraries such as XGBoost~\cite{chen2016xgboost}, LightGBM~\cite{ke2017lightgbm}, and cuML~\cite{raschka2020cuml} accelerate induction through parallel execution and attribute binning, but binning alters the candidate thresholds and resulting trees.
 
-To accelerate classical CART without changing its splits, we combine attribute presorting and provably exact threshold skipping with parallel execution on multicore CPUs and GPUs. All our implementations build identical trees across single-core CPUs, multicore CPUs, and GPUs. We evaluate them on five real-world datasets (4.5--32 million samples) on a 48-core CPU server and an H100 GPU server. We measure accuracy, training time, peak memory, and multicore scaling, comparing against scikit-learn~\cite{pedregosa2011sklearn}. Across these datasets, presorting and threshold skipping speed up a single-core baseline by 16--30$\times$, and 48 CPU cores add up to another 41$\times$. When the dataset fits in GPU memory, the H100 GPU adds up to another 2.3$\times$. Across these datasets, our optimized implementations are 9.1--1,600$\times$ faster than scikit-learn. All implementations are released as open-source software.\footnote{\plan{Repository URL.}}
+To accelerate classical CART without changing its splits, we combine attribute presorting and provably exact threshold skipping with parallel execution on multicore CPUs and GPUs. All our implementations build identical trees across single-core CPUs, multicore CPUs, and GPUs. We evaluate them on five real-world datasets (4.5--32 million samples) on a 48-core CPU server and an H100 GPU server. We measure accuracy, training time, peak memory, and multicore scaling, comparing against scikit-learn~\cite{pedregosa2011sklearn}, cuML, and XGBoost. Across these datasets, presorting and threshold skipping speed up a single-core baseline by 16--30$\times$, and 48 CPU cores add up to another 41$\times$. When the dataset fits in GPU memory, the H100 GPU adds up to another 2.3$\times$. Compared with scikit-learn, our implementations are up to 33$\times$ faster on a single core and up to 684$\times$ faster on 48 CPU cores. All implementations are released as open-source software.\footnote{\plan{Repository URL.}}
 
 \section{Related Work}
 \label{sec:related}
@@ -118,86 +118,74 @@ SOREL-20M~\cite{harang2020sorel}    & 2,381 & 2  & 12,699,013 & 4,195,042 & 112.
 
 \subsection{Hardware}
 
-We run the CPU implementations on \texttt{epyc}, a dual-socket server with two 24-core AMD EPYC 9255 CPUs (48 cores total, 3.25/4.3\,GHz base/turbo) and 512\,GiB of DDR5-6400 RAM. We run \ImplGpu{} on \texttt{hopper}, a dual-socket server with two 16-core Intel Xeon Gold 6444Y CPUs (32 cores total, 3.6/4.0\,GHz), 1\,TiB of DDR5-4800 RAM, and an 80\,GiB NVIDIA H100 PCIe 5.0 GPU. Simultaneous multithreading is disabled on both servers, and every job has exclusive use of its server. \ImplParallel{} uses all 48 cores on \texttt{epyc}, and \ImplGpu{} can use all CPU cores on \texttt{hopper}. We compile our code with g++~13.3 (\texttt{-O3}) and CUDA~12.9 on Ubuntu~24.04.
+We run the CPU implementations on \texttt{epyc}, a dual-socket server with two 24-core AMD EPYC 9255 CPUs (48 cores total, 3.25/4.3\,GHz base/turbo) and 512\,GiB of DDR5-6400 RAM. We run \ImplGpu{} on \texttt{hopper}, a dual-socket server with two 16-core Intel Xeon Gold 6444Y CPUs (32 cores total, 3.6/4.0\,GHz), 1\,TiB of DDR5-4800 RAM, and an 80\,GiB NVIDIA H100 PCIe 5.0 GPU. Simultaneous multithreading is disabled on both servers, and every job has exclusive use of its server. We compile our code with g++~13.3 (\texttt{-O3}) and CUDA~12.9 on Ubuntu~24.04.
 
 \subsection{Protocol and Measurement}
 \label{sec:protocol}
 
-Each run executes in a fresh process without warm-up: it loads the dataset, builds a single tree, and exits. Unless stated otherwise, we build unpruned CART trees with a maximum depth of 10 and a minimum leaf size of 1. We run each timing configuration up to 30 times (ten times for slow single-core runs) and report the mean. We stage datasets in host memory when space allows and briefly load target CPU cores before each run to stabilize frequencies. In Table~\ref{tab:time}, standard deviations stay at most 5.1\,\% of the mean for runs over 1\,s and at most 0.016\,s on sub-second runs. We record training time, peak host and GPU memory, and test accuracy.
+Each run executes in a fresh process: it loads the dataset, builds a single tree, and exits. We build CART trees without pruning, with a maximum depth of 10 and a minimum leaf size of 1. We record training time, peak host and GPU memory, and test accuracy. Training time covers all work once the training set is in host memory: memory allocation, GPU upload, presorting, and tree building. It excludes file I/O, process startup, prediction, and evaluation. On the GPU, only the CUDA context is initialized before the timer starts. Training time therefore includes kernel loading, memory-pool setup, and page-locked buffer allocation. Before each run, we keep the CPU cores busy for a short time, so that their clock frequencies are stable when the timer starts. We run each timing configuration 10 to 30 times, fewer for slow runs, and report the mean.
 
-Training time covers all work once the training set is in host memory: memory allocation, GPU upload, presorting, and tree building. It excludes file I/O, process startup, prediction, and evaluation. On the GPU, only the CUDA context is initialized before the timer starts. Training time therefore includes kernel loading, memory-pool setup, and page-locked buffer allocation.
-
-We evaluate our four implementations (Section~\ref{sec:impl}) and compare them with scikit-learn~1.9.1~\cite{pedregosa2011sklearn}, a single-core CPU library for exact CART without binning. Test accuracy is compared on all five datasets, using the GPU subsamples for ECBDL'14 and SOREL-20M. For scikit-learn, we also compare training time across all datasets and peak memory on MNIST8M. We run scikit-learn with the same maximum depth and minimum leaf size, keeping default settings otherwise. Pruning is enabled only in the accuracy comparison. Built-in pruning in scikit-learn uses Gini impurity rather than misclassification error. We therefore apply the same misclassification-based pruning step to its unpruned tree.
+We evaluate our four implementations (Section~\ref{sec:impl}) and compare them with three existing libraries. scikit-learn~1.9.1~\cite{pedregosa2011sklearn} implements classical top-down CART induction on a single CPU core. The GPU libraries cuML~26.10~\cite{raschka2020cuml} and XGBoost~3.4.1~\cite{chen2016xgboost} group attribute values into their default 128 and 256 histogram bins, respectively. All libraries use the same maximum depth and minimum leaf size and keep default settings otherwise. Because cuML and XGBoost build tree ensembles, we configure them to build one tree without sampling samples or attributes. To match CART's Gini criterion, XGBoost uses unregularized squared-error loss on class labels (one-hot encoded for MNIST8M), which gives an equivalent split gain.
 
 \section{Results and Discussion}
 \label{sec:results}
 
-\subsection{Accuracy}
-\label{sec:accuracy}
-% Numbers: bench/cluster-accuracy-pruned/report.csv (pruned=True, depth 10, cart).
-Because all our implementations build identical trees (Section~\ref{sec:impl}), Table~\ref{tab:accuracy} reports one row for our implementations alongside scikit-learn. Node-by-node checks on smaller public datasets show that our trees differ from scikit-learn only on exact split-score ties and on attribute values closer than $10^{-7}$, which scikit-learn skips. In Table~\ref{tab:accuracy}, our CART trees match scikit-learn exactly on four of the five datasets. On SOREL 4M, scikit-learn's $10^{-7}$ tolerance causes a 0.20 percentage-point (pp) difference.
-
-\begin{table}[tbp]
-\caption{Test accuracy (\%) of one pruned CART tree at depth $\le 10$ (cost-complexity $\alpha = 10^{-5}$). On ECBDL'14 15M (98.3\,\% one class), pruned trees collapse to one leaf.}
-\label{tab:accuracy}
-\centering
-\setlength{\tabcolsep}{5pt}
-\begin{tabular}{@{}lrrrrr@{}}
-\toprule
-Implementation & SUSY & HIGGS & MNIST8M & ECBDL'14 15M & SOREL 4M \\
-\midrule
-Ours         & 78.99 & 70.47 & 84.53 & 98.32 & 92.54 \\
-scikit-learn & 78.99 & 70.47 & 84.53 & 98.32 & 92.74 \\
-\bottomrule
-\end{tabular}
-\end{table}
+% Numbers: bench/cluster-accuracy-pruned/report.csv (pruned=False, depth 10, cart). Test accuracy (%), ours / scikit-learn / cuML / XGBoost:
+% SUSY 79.01/79.01/79.09/79.07, HIGGS 70.52/70.52/70.48/70.53, MNIST8M 84.51/84.51/84.55/84.51, ECBDL'14 15M 98.31/98.24/98.23/98.30,
+% SOREL 4M 92.57/92.73/92.63/92.75. Largest gap: XGBoost on SOREL 4M, +0.17 pp.
+We first verify that our implementations are correct. Node-by-node checks show that our trees match scikit-learn's, except on exact split-score ties and on attribute values closer than $10^{-7}$, between which scikit-learn places no threshold. On all five datasets (with the GPU subsamples of ECBDL'14 and SOREL-20M), the test accuracy of our trees differs by at most 0.17 percentage points from that of scikit-learn, cuML, and XGBoost.
 
 \subsection{Training Time and Scaling}
 \label{sec:time}
 
-Table~\ref{tab:time} compares training times at depth $\le 10$. On a single core, algorithmic optimizations make \ImplSerial{} 16--30$\times$ faster than \ImplSerialBase{}. Parallelizing \ImplSerial{} across 48 cores in \ImplParallel{} adds another 19--41$\times$, peaking on SOREL-20M. Figure~\ref{fig:perf}b shows how this speedup scales with thread count on \texttt{epyc}. Wide datasets with hundreds or thousands of attributes (MNIST8M and SOREL-20M) keep all 48 threads busy across both sockets, reaching 37$\times$ and 41$\times$ over a single thread. HIGGS reaches 25$\times$ because its 28 attributes and sub-0.35\,s training time leave less parallel work to amortize cross-socket synchronization. Moving the same work to the H100 makes \ImplGpu{} 1.5--2.3$\times$ faster than 48-core \ImplParallel{} on the datasets that fit in GPU memory. We attribute this modest GPU speedup to host--device dataset transfer and memory-bandwidth limits during scanning and partitioning. A fixed GPU setup cost also limits speedups on small inputs such as SUSY.
+Table~\ref{tab:time} compares training times at depth $\le 10$. On a single core, algorithmic optimizations make \ImplSerial{} 16--30$\times$ faster than \ImplSerialBase{}. Parallelizing across 48 cores in \ImplParallel{} adds another 19--41$\times$ (the most on SOREL-20M). Figure~\ref{fig:perf}b shows how this speedup scales with thread count on \texttt{epyc}. Wide datasets with hundreds or thousands of attributes (MNIST8M and SOREL-20M) keep all 48 threads busy across both sockets, reaching 37$\times$ and 41$\times$ over a single thread. HIGGS reaches 25$\times$, likely because its 28 attributes and training time under 0.35\,s leave little work to divide among 48 threads. Moving the same work to the H100 makes \ImplGpu{} 1.5--2.3$\times$ faster than 48-core \ImplParallel{} on the datasets that fit in GPU memory. We attribute this small GPU speedup to host--device dataset transfer and memory-bandwidth limits during scanning and partitioning. A fixed GPU setup cost also limits speedups on small inputs such as SUSY.
 
-Compared with scikit-learn, our three optimized implementations are substantially faster across all datasets (Table~\ref{tab:time} and Fig.~\ref{fig:perf}a). On a single core, \ImplSerial{} is 9.1--33$\times$ faster than scikit-learn, ranging from 9.1$\times$ on multiclass MNIST8M to 33$\times$ on SUSY. Because both evaluate the same exact split criterion without binning, this speedup comes from presorting attributes once and skipping provably suboptimal thresholds. Adding 48-core parallelism raises the speedup over scikit-learn to 336--684$\times$, and \ImplGpu{} reaches 492--1,600$\times$ where data fits in GPU memory. The trade-off is memory: on MNIST8M, presorted attributes and spare buffers make \ImplSerial{} and \ImplParallel{} use roughly 3$\times$ as much host memory as scikit-learn. \ImplGpu{} keeps host memory equal to scikit-learn's footprint, storing its sorted attributes and spare buffer in GPU memory instead (roughly twice the dataset size).
+Compared with scikit-learn, our three optimized implementations are substantially faster across all datasets (Table~\ref{tab:time} and Fig.~\ref{fig:perf}a). On a single core, \ImplSerial{} is 9.1$\times$ (multiclass MNIST8M) to 33$\times$ (SUSY) faster than scikit-learn. Because both evaluate the same exact split criterion without binning, this speedup comes from presorting attributes once and skipping provably suboptimal thresholds. Adding 48-core parallelism raises the speedup over scikit-learn to 336--684$\times$, and \ImplGpu{} reaches 492--1,600$\times$. On the same H100, \ImplGpu{} is also 2.7--4.4$\times$ faster than the histogram-based GPU libraries cuML and XGBoost on HIGGS and MNIST8M. \plan{Update after the cuML and XGBoost rerun.} The trade-off is memory: on MNIST8M our implementations use roughly 3$\times$ as much host memory as scikit-learn. \ImplGpu{} needs 49\,GiB of GPU memory, about twice as much as cuML (25\,GiB) but less than XGBoost (67\,GiB). 
 
 % Cells: means of bench/cluster-<data>/{simple,serial,cpu}-epyc-<data> and gpuonly-hopper-<data> (up to 30 runs);
 % scikit-learn: bench/cluster-cpu-vs-others/vs-epyc-<data> (10 runs);
+% cuML and XGBoost (HIGGS, MNIST8M): bench/cluster-gpu-vs-others/summary.csv (30 runs, separate job; Parallel GPU there: 0.136 s and 1.85 s);
+% MNIST8M memory in Section 5.1 text: bench/cluster-gpu-vs-others/one-tree/vs-hopper-mnist8m/summary.csv (GPU memory 48.6/24.7/67.0 GiB).
+% '--' for cuML and XGBoost: not run on the full sets, the GPU subsamples are used, as for Parallel GPU.
 % Serial Optimized and Parallel CPU on HIGGS, MNIST8M, and SOREL-20M use the 1- and 48-thread points of
-% bench/cluster-cpu-scaling/cpu-epyc-<data>/scaling.csv so Table 3 and Fig. 2 match.
+% bench/cluster-cpu-scaling/cpu-epyc-<data>/scaling.csv so Table 2 and Fig. 2 match.
 \begin{table}[tbp]
-\caption{Mean training time (s) over up to 30 runs for one unpruned CART tree at depth $\le 10$ (--: does not fit in 80\,GiB of GPU memory). CPU runs use \texttt{epyc}, and GPU runs use \texttt{hopper} (H100).}
+\caption{Mean training time (s) for one unpruned CART tree at depth $\le 10$. Standard deviations are at most 5.0\,\% of the mean, or 12\,\% for runs under 1\,s. CPU runs use \texttt{epyc}, and GPU runs use \texttt{hopper} (H100). \plan{Run cuML and XGBoost for the [?] cells, in one job with \ImplGpu{}, then update the standard-deviation bounds.}}
 \label{tab:time}
 \centering
-\setlength{\tabcolsep}{5pt}
+\setlength{\tabcolsep}{3.5pt}
 \newcommand{\hdr}[1]{\multicolumn{1}{c}{\begin{tabular}[b]{@{}c@{}}#1\end{tabular}}}
-\begin{tabular}{@{}lrrrrr@{}}
+\newcommand{\na}{\plan{?}}
+\begin{tabular}{@{}l*{4}{r}@{\hspace{14pt}}*{3}{r}@{}}
 \toprule
-Dataset & \hdr{scikit-\\learn} & \hdr{Serial\\Baseline} & \hdr{Serial\\Optimized} & \hdr{Parallel\\CPU} & \hdr{Parallel\\GPU} \\
+Dataset & \hdr{Serial\\Baseline} & \hdr{Serial\\Optimized} & \hdr{Parallel\\CPU} & \hdr{Parallel\\GPU} & \hdr{scikit-\\learn} & \hdr{cuML} & \hdr{XGBoost} \\
 \midrule
-SUSY          & 86.1  & 70.3   & 2.61 & 0.136 & 0.072 \\
-HIGGS         & 216   & 237    & 7.80 & 0.316 & 0.135 \\
-ECBDL'14      & 4,985 & 5,914  & 316  & 8.56  & --    \\
-\quad 15M     & 2,197 & 2,316  & 148  & 4.03  & 2.58  \\
-MNIST8M       & 1,008 & 1,896  & 111  & 3.01  & 2.05  \\
-SOREL-20M     & 7,049 & 12,527 & 598  & 14.4  & --    \\
-\quad 4M      & 2,163 & 2,939  & 177  & 4.55  & 2.64  \\
+SUSY & 70.3 & 2.61 & 0.136 & 0.072 & 86.1 & \na & \na \\
+HIGGS & 237 & 7.80 & 0.316 & 0.135 & 216 & 0.599 & 0.477 \\
+ECBDL'14 & 5,914 & 316 & 8.56 & -- & 4,985 & -- & -- \\
+\quad 15M & 2,316 & 148 & 4.03 & 2.58 & 2,197 & \na & \na \\
+MNIST8M & 1,896 & 111 & 3.01 & 2.05 & 1,008 & 5.46 & 7.42 \\
+SOREL-20M & 12,527 & 598 & 14.4 & -- & 7,049 & -- & -- \\
+\quad 4M & 2,939 & 177 & 4.55 & 2.64 & 2,163 & \na & \na \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-% (a) scikit-learn: bench/cluster-cpu-vs-others/vs-epyc-mnist8m; Serial & Parallel CPU:
-% bench/cluster-cpu-scaling/cpu-epyc-mnist8m; Parallel GPU: bench/cluster-mnist8m/gpuonly-hopper-mnist8m.
+% (a) Serial Baseline: bench/cluster-mnist8m/simple-epyc-mnist8m; Serial & Parallel CPU:
+% bench/cluster-cpu-scaling/cpu-epyc-mnist8m; Parallel GPU: bench/cluster-mnist8m/gpuonly-hopper-mnist8m;
+% scikit-learn: bench/cluster-cpu-vs-others/vs-epyc-mnist8m; cuML, XGBoost: bench/cluster-gpu-vs-others/one-tree/vs-hopper-mnist8m.
 % (b) bench/cluster-cpu-scaling/cpu-epyc-{higgs,mnist8m,sorel}/scaling.csv. short-paper/tools/charts.py
 \begin{figure}[tbp]
 \centering
 \includegraphics[width=\textwidth]{results-perf.pdf}
-\caption{(a)~Training time and peak memory of one CART tree at depth $\le 10$ on MNIST8M, compared with scikit-learn (label $a/b$: host/GPU memory). (b)~Speedup of \ImplParallel{} over \ImplSerial{} on \texttt{epyc} for HIGGS, MNIST8M, and SOREL-20M (CART, depth $\le 10$); end labels give the speedup at 48 threads.}
+\caption{(a)~Training time and peak memory of one CART tree at depth $\le 10$ on MNIST8M, compared with scikit-learn, cuML, and XGBoost. (b)~Speedup of \ImplParallel{} over \ImplSerial{} on \texttt{epyc} for HIGGS, MNIST8M, and SOREL-20M (CART, depth $\le 10$); end labels give the speedup at 48 threads.}
 \label{fig:perf}
 \end{figure}
 
 \subsection{Limitations}
 \label{sec:limitations}
 
-Hardware memory capacity and bandwidth set the main practical limits of our approach. Presorting and spare buffers increase peak memory over in-place methods (Fig.~\ref{fig:perf}a), and targeting a single GPU restricts \ImplGpu{} to datasets that fit on one device. Memory traffic and host--device transfers also likely cap single-tree GPU speedups over a 48-core CPU. Our implementations support only single classification CART trees on numeric attributes without missing values. Our upper bounds for skipping whole blocks on the CPU and tiles on the GPU apply only to two-class problems, and MNIST8M is our only multiclass dataset. Finally, we evaluate single trees rather than ensembles, where data preparation is reused across trees and subsampling changes the per-tree workload.
+Hardware memory capacity and bandwidth set the main practical limits of our approach. Presorting and spare buffers increase peak memory usage over in-place methods (Fig.~\ref{fig:perf}a). Memory traffic and host--device transfers also likely cap single-tree GPU speedups over a 48-core CPU. Our implementations support only single classification CART trees on numeric attributes without missing values. Our upper bounds for skipping whole blocks on the CPU and tiles on the GPU apply only to two-class problems, and MNIST8M is our only multiclass dataset. Finally, we evaluate single trees rather than ensembles, where data preparation is reused across trees and subsampling changes the per-tree workload.
 
 \section{Conclusion}
 \label{sec:conclusion}

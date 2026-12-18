@@ -50,12 +50,12 @@ Server & CPU & Cores & Clock & RAM & GPU \\
 \subsection{Compared Implementations}
 \label{sec:compared}
 
-We evaluate all our implementations (Section~\ref{sec:impl}) on both CART and C4.5. To evaluate \ImplHybrid{} at its best, we select the fastest handoff threshold $m$ from a preliminary parameter search for each dataset, server, and maximum depth. To verify our trees and put performance in context, we also compare with existing libraries (Table~\ref{tab:compared}). We measure library training time and peak memory on HIGGS and MNIST8M. We compare test accuracy on all five real-world datasets, using the GPU subsamples for ECBDL'14 and SOREL-20M.
+We evaluate all our implementations (Section~\ref{sec:impl}) on both CART and C4.5. To evaluate \ImplHybrid{} at its best, we select the fastest handoff threshold $m$ from a preliminary parameter search for each dataset, server, and maximum depth. To verify our trees and put performance in context, we also compare with existing libraries (Table~\ref{tab:compared}).
 
-All libraries use the same maximum depth and minimum leaf size (1 for CART, 2 for C4.5) and otherwise keep default settings. For rpart, we disable early stopping (complexity parameter $-1$, minimum split size 2). Because J48 has no maximum-depth option, we extend its tree builder to stop at the maximum depth. On the GPU, cuML and XGBoost build a single CART tree from all samples and attributes. To match CART's Gini criterion, XGBoost uses unregularized squared-error loss on class labels (one-hot encoded for multiclass data), which gives an equivalent split gain.
+All libraries use the same maximum depth and minimum leaf size (1 for CART, 2 for C4.5) and otherwise keep default settings. For rpart, we disable early stopping (complexity parameter $-1$, minimum split size 2). Because J48 has no maximum-depth option, we extend its tree builder to stop at the maximum depth. Because cuML and XGBoost build tree ensembles, we configure them to build one CART tree without sampling samples or attributes. To match CART's Gini criterion, XGBoost uses unregularized squared-error loss on class labels (one-hot encoded for multiclass data), which gives an equivalent split gain.
 
 \begin{table}
-\caption{Existing libraries compared with our implementations.}
+\caption{Existing libraries compared with our implementations. Binning gives each library's default number of histogram bins.}
 \label{tab:compared}
 \centering
 \begin{tabular}{@{}llllr@{}}
@@ -75,7 +75,7 @@ XGBoost~\cite{chen2016xgboost}        & 3.4.1  & CART & GPU                     
 \subsection{Protocol and Measurement}
 \label{sec:protocol}
 
-Each run executes in a fresh process: it loads the dataset, builds a single tree, and exits. Unless stated otherwise, trees are unpruned with a maximum depth of 10; pruning is enabled only in the accuracy comparison. We run each timing configuration up to 30 times (ten times for slow single-core baselines and existing CPU libraries) and report the mean. We stage datasets in host memory when space allows and briefly load target CPU cores before each run to stabilize frequencies. We record training time, peak host and GPU memory, test accuracy, and energy per tree.
+Each run executes in a fresh process: it loads the dataset, builds a single tree, and exits. We build all trees without pruning and, unless stated otherwise, with a maximum depth of 10. We run each timing configuration up to 30 times (ten times for slow single-core baselines and existing CPU libraries) and report the mean. Before each run, we keep the CPU cores that the run will use busy for a short time, so that their clock frequencies are stable when the timer starts. We record training time, peak host and GPU memory, test accuracy, and energy per tree.
 
 Training time covers all work once the training set is in host memory: memory allocation, GPU upload, presorting or binning, and tree building. It excludes file I/O, process startup, prediction, and evaluation. On the GPU, only the CUDA context is initialized before the timer starts. Training time therefore includes kernel loading, memory-pool setup, and page-locked buffer allocation. Both our GPU-based implementations and the GPU libraries start from the same single-precision, column-major data in host memory. All of them use our staged upload (Section~\ref{sec:impl-gpu}) so that comparisons reflect data preparation and tree building rather than data transfer speed.
 

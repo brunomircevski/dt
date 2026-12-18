@@ -139,7 +139,7 @@ def spread(ys, gap):
 def perf():
     """Combined side-by-side figure:
     (a) MNIST8M training time (log) and peak memory (GiB) at depth <= 10:
-        scikit-learn first, then Serial, Parallel CPU, Parallel GPU;
+        our four implementations, then scikit-learn, cuML, and XGBoost;
     (b) Multicore scaling of Parallel CPU over Serial on epyc (HIGGS, MNIST8M, SOREL-20M)."""
 
     def runs(path):
@@ -162,17 +162,22 @@ def perf():
     ax_m = fig.add_subplot(gs[0, 1], sharey=ax_t)
     ax_s = fig.add_subplot(gs[0, 3])
 
-    # ---- (a) MNIST8M vs scikit-learn (scikit-learn first, no Serial Baseline)
+    # ---- (a) MNIST8M: our implementations, then the existing libraries
     groups = [
-        ("scikit-learn", "cpu", "sklearn", PROTO_CART, None),
+        ("Serial Base.", "simple", "tree_simple", PROTO_CART, None),
         ("Serial Opt.", "scaling", "tree", PROTO_CART, 1),
         ("Parallel CPU", "scaling", "tree", PROTO_CART, 48),
         ("Parallel GPU", "gpuonly", "tree_gpu_only", PROTO_CART, None),
+        ("scikit-learn", "cpu", "sklearn", PROTO_CART, None),
+        ("cuML", "gpulibs", "cuml", PROTO_CART, None),
+        ("XGBoost", "gpulibs", "xgboost", PROTO_CART, None),
     ]
     src = {
         "cpu": runs(RES / "cluster-cpu-vs-others" / "vs-epyc-mnist8m"),
         "scaling": runs(RES / "cluster-cpu-scaling" / "cpu-epyc-mnist8m"),
         "gpuonly": runs(RES / "cluster-mnist8m" / "gpuonly-hopper-mnist8m"),
+        "simple": runs(RES / "cluster-mnist8m" / "simple-epyc-mnist8m"),
+        "gpulibs": runs(RES / "cluster-gpu-vs-others" / "one-tree" / "vs-hopper-mnist8m"),
     }
 
     t_lo, t_hi, t_ticks = 1.0, 2.2e4, [1, 100, 10000]
@@ -187,10 +192,9 @@ def perf():
             ax_m.text(ram + 0.03 * m_hi, yi, f"{ram:.0f}", va="center", ha="left",
                       fontsize=FS_ANN, color=INK)
         else:
-            ax_m.barh(yi - 0.15, ram, height=0.28, color=RAMC, lw=0, zorder=2)
-            ax_m.barh(yi + 0.15, vram, height=0.28, color=VRAMC, lw=0, zorder=2)
-            m_end = max(ram, vram)
-            ax_m.text(m_end + 0.03 * m_hi, yi, f"{ram:.0f}/{vram:.0f}", va="center", ha="left",
+            for dy, v, c in ((-0.15, ram, RAMC), (0.15, vram, VRAMC)):
+                ax_m.barh(yi + dy, v, height=0.28, color=c, lw=0, zorder=2)
+            ax_m.text(max(ram, vram) + 0.03 * m_hi, yi, f"{ram:.0f}/{vram:.0f}", va="center", ha="left",
                       fontsize=FS_ANN, color=INK)
 
     log_axis(ax_t, "x")
@@ -206,7 +210,7 @@ def perf():
         ax.grid(axis="x", color=GRID, lw=0.4, zorder=0)
         ax.set_axisbelow(True)
         ax.tick_params(axis="y", length=0)
-        ax.axhline(0.5, color=MUTED, lw=0.5, ls=(0, (3, 2)), zorder=1)
+        ax.axhline(3.5, color=MUTED, lw=0.5, ls=(0, (3, 2)), zorder=1)
 
     ax_t.set_yticks(range(len(groups)), [tex(g[0]) for g in groups], fontsize=FS_TICK)
     ax_t.set_ylim(len(groups) - 0.45, -0.55)
@@ -245,12 +249,12 @@ def perf():
     ax_s.set_xlabel("threads", fontsize=FS_TICK, labelpad=1.5)
     ax_s.set_ylabel("speedup over 1 thread", fontsize=FS_TICK, labelpad=1.5)
     ax_s.grid(color=GRID, lw=0.3, zorder=0)
-    ax_s.set_title(r"\textbf{(b)} Multicore scaling (\texttt{epyc})", loc="left", pad=4)
+    ax_s.set_title(r"\textbf{(b)} Multicore scaling", loc="left", pad=4)
 
     # Panel (a) title aligned horizontally with (b) title
     fig.canvas.draw()
     ytop = ax_t.get_position().y1
-    ax_t.set_title(r"\textbf{(a)} MNIST8M (depth $\le 10$)", loc="left", pad=4)
+    ax_t.set_title(r"\textbf{(a)} MNIST8M", loc="left", pad=4)
 
     # Two compact legends, each centered under its own panel
     b = ink_box(fig)

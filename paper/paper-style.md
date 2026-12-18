@@ -18,6 +18,7 @@ Working note for `paper/main.tex` and `paper/sections/*.tex` (per `paper-writing
 - Plain, direct language; no colloquialisms ("cheap", "blew up") and no empty hype words ("novel", "powerful", "delve", "seamlessly").
 - Keep subject--verb agency and comparisons strictly literal: attribute actions to the right actor (implementations *store* data; optimizations *require storing* it), compare only like-for-like categories, and verify generalizations (e.g., "most existing libraries") against the figures and tables.
 - Keep verbs, objects, and domain words explicit in context: name what an action operates on and why (scan *sorted attributes* or *thresholds*, never *nodes* or *children*; use *split search* when bare *scanning* would be unclear). Never overload a core domain word with a second meaning (*split* = tree split, not dividing work; *partition* = routing a node's samples to children, not cluster data placement; *gain* = split criterion gain, not speedup). Ensure every shorthand term (e.g., *blocks*, *tiles*, *exact ties*, *sorted order*) is explicitly defined on first use and remains defined if earlier sections are edited.
+- Never write "exact CART" or "exact trees": there is no "exact CART", and our implementations perform classical top-down CART induction. "Exact split search" (every candidate threshold evaluated, unlike histogram binning) is fine, and so are "exact" uses such as "exact split-score ties". Do not add "without binning" next to "classical top-down CART induction".
 - Keep sentences short and readable: generally at most two rendered lines in `llncs` (~24 words / ~145 characters), verified with `pdftotext` after building.
 
 ## Chosen Terminology (One Term per Concept)
@@ -35,7 +36,7 @@ Working note for `paper/main.tex` and `paper/sections/*.tex` (per `paper-writing
 | Device / host RAM | GPU memory / host memory | VRAM |
 | Machine in experiments | server | cluster node / node (reserved for tree nodes) |
 | Depth cap | maximum depth | depth limit |
-| Split finding | split search ("exact" used sparingly) | — |
+| Split finding | split search ("exact split search" is fine) | "exact CART", "exact trees" |
 | Core induction family | classical top-down (decision) tree induction | greedy top-down induction |
 | Threshold pair wording | adjacent distinct values | consecutive distinct values |
 | Runtime metric | training time | runtime (except "runtime breakdown") |

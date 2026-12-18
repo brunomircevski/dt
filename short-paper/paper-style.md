@@ -18,6 +18,7 @@ Working note for `short-paper/main.tex` (per `paper-writing` skill §2). Do not 
 - Plain, direct language; no colloquialisms ("cheap", "blew up") and no empty hype words ("novel", "powerful", "delve", "seamlessly").
 - Keep subject--verb agency and comparisons strictly literal: attribute actions to the right actor (implementations *store* data; optimizations *require storing* it), compare only like-for-like categories, and verify generalizations (e.g., "most existing libraries") against the figures and tables.
 - Keep verbs, objects, and domain words explicit in context: name what an action operates on and why (scan *sorted attributes* or *thresholds*, never *nodes* or *children*; use *split search* when bare *scanning* would be unclear). Never overload a core domain word with a second meaning (*split* = tree split, not dividing work; *partition* = routing a node's samples to children, not cluster data placement; *gain* = split criterion gain, not speedup). Ensure every shorthand term (e.g., *blocks*, *tiles*, *exact ties*, *sorted order*) is explicitly defined on first use and remains defined if earlier sections are edited.
+- Never write "exact CART" or "exact trees": there is no "exact CART", and our implementations perform classical top-down CART induction. "Exact split search" (every candidate threshold evaluated, unlike histogram binning) is fine, and so are "exact" uses such as "exact split-score ties". Do not add "without binning" next to "classical top-down CART induction".
 - Keep sentences short and readable: generally at most two rendered lines in `llncs` (~24 words / ~145 characters), verified with `pdftotext` after building.
 
 ## Chosen Terminology (One Term per Concept)
@@ -33,7 +34,7 @@ Working note for `short-paper/main.tex` (per `paper-writing` skill §2). Do not 
 | Device / host RAM | GPU memory / host memory | VRAM |
 | Machine in experiments | server | cluster node / node (reserved for tree nodes) |
 | Depth cap | maximum depth | depth limit |
-| Split finding | split search ("exact" used sparingly) | — |
+| Split finding | split search ("exact split search" is fine) | "exact CART", "exact trees" |
 | Core induction family | classical top-down (decision) tree induction | greedy top-down induction |
 | Threshold pair wording | adjacent distinct values | consecutive distinct values |
 | Runtime metric | training time | runtime |
@@ -43,7 +44,7 @@ Working note for `short-paper/main.tex` (per `paper-writing` skill §2). Do not 
 | Runtime improvement | speedup | gain (reserved for information/split gain) |
 
 ## Scope & Narrative Framing
-- Scope: CART only (no C4.5), four implementations (`Serial Baseline`, `Serial Optimized`, `Parallel CPU`, `Parallel GPU` — no hybrid mode), no profiling breakdowns, no CHESS dataset, no energy measurements, servers `epyc` and `hopper` only (described in prose without a hardware table), external comparison with scikit-learn only (accuracy on all five datasets; training time on all datasets; peak memory on MNIST8M).
+- Scope: CART only (no C4.5), four implementations (`Serial Baseline`, `Serial Optimized`, `Parallel CPU`, `Parallel GPU` — no hybrid mode), no profiling breakdowns, no CHESS dataset, no energy measurements, servers `epyc` and `hopper` only (described in prose without a hardware table), external comparison with scikit-learn (accuracy on all five datasets; training time on all datasets; peak memory on MNIST8M) and the GPU libraries cuML and XGBoost (accuracy on all five datasets; training-time columns pending a rerun of the missing datasets).
 - Main message: fast multicore CPU and GPU implementations of classical top-down CART decision tree induction, using the GPU when data fits in GPU memory and the CPU otherwise.
 - Section 3 contains no measured numbers, dataset names, or unexplained tuning constants.
 - Target length: approximately 8 pages.
