@@ -58,6 +58,9 @@ import numpy as np
 DATA_ROOT = os.environ.get("DATA_ROOT", os.path.expanduser("~/datasets"))
 EVAL = os.environ.get("EVAL", "1") == "1"
 BINS = {"cuml": 128, "xgboost": 256}  # each library's default
+# default: each library's own device memory (CuPy's pool for the uploaded arrays);
+# async: RMM's CudaAsyncMemoryResource (cudaMallocAsync, ./tree's) for all of it
+MEMORY_RESOURCE = os.environ.get("GPU_MR", "default")
 UPLOADER = os.environ.get("UPLOADER", str(Path(__file__).resolve().parents[1] / ".tools" / "libuploader.so"))
 if os.environ.get("WARM", "0") != "0" or os.environ.get("FOREST", "identical") != "identical":
     sys.exit("gpubench.py: one cold tree only (no WARM, no FOREST)")
@@ -227,7 +230,8 @@ def xgb_fit(dev, depth, classes, timer, base_score, trees):
     dev.clear()  # the only references to the raw device copy
     cp.get_default_memory_pool().free_all_blocks()  # the raw copy: XGBoost keeps its bins
     timer("prepare", "free raw copy")
-    multi = ({"multi_strategy": "multi_output_tree", "max_cached_hist_node": 128} if classes > 2 else {})
+    cache = int(os.environ.get("XGB_HIST_CACHE", "128"))
+    multi = ({"multi_strategy": "multi_output_tree", "max_cached_hist_node": cache} if classes > 2 else {})
     params = {"device": "cuda", "tree_method": "hist", "objective": "reg:squarederror", **multi,
               "eta": 1.0, "lambda": 0.0, "alpha": 0.0, "gamma": 0.0, "min_child_weight": 1.0,
               **({"base_score": base_score} if classes == 2 else {}), "max_bin": BINS["xgboost"],
@@ -295,11 +299,11 @@ def main():
     read = time.perf_counter() - t
     # untimed: the start-up (import, CUDA context)
     t = time.perf_counter()
-    import cupy  # noqa: F401
+    import cupy
     if impl == "cuml":
         import cuml.ensemble  # noqa: F401  (imports RMM)
     else:
-        import xgboost  # noqa: F401
+        import xgboost
     imported = time.perf_counter() - t
     from cuda.bindings import runtime
     t = time.perf_counter()
@@ -323,6 +327,16 @@ def main():
         timeline.append({"name": section, "start": last - start, "end": now - start})
         last = now
 
+    if MEMORY_RESOURCE == "async":
+        # every device allocation (CuPy's, the library's) from CUDA's
+        # stream-ordered pool, as ./tree's (cudaMallocAsync), made in the timer
+        import rmm
+        from rmm.allocators.cupy import rmm_cupy_allocator
+        rmm.mr.set_current_device_resource(rmm.mr.CudaAsyncMemoryResource())
+        cupy.cuda.set_allocator(rmm_cupy_allocator)
+        if impl == "xgboost":
+            xgboost.set_config(use_rmm=True)
+        timer("buffers", "memory pool")
     uploader.start()
     timer("buffers", "staging buffers")
     dev = {"y": uploader.upload(np.ascontiguousarray(labels)), "X": uploader.upload(X)}
@@ -345,7 +359,8 @@ def main():
            "peak_rss_train_bytes": peak_kib * 1024, "read_seconds": read, "import_seconds": imported, "gpu_startup_seconds": context,
            "startup_seconds": imported + context, "uploader_cpus": uploader.cpus,
            "n_train_loaded": int(X.shape[0]), "n_features_loaded": int(X.shape[1]),
-           "version": __import__(impl).__version__, "commit": os.environ.get("TREE_GIT_DESCRIBE"),
+           "version": __import__(impl).__version__, "memory_resource": MEMORY_RESOURCE,
+           **({"hist_cache": int(os.environ.get("XGB_HIST_CACHE", "128"))} if impl == "xgboost" and classes > 2 else {}), "commit": os.environ.get("TREE_GIT_DESCRIBE"),
            "host": socket.gethostname(), "cpus": cpu_list(), "gpu": gpu_name,
            "gpu_index": os.environ.get("CUDA_VISIBLE_DEVICES"),
            "cuda_module_loading": os.environ.get("CUDA_MODULE_LOADING"),
