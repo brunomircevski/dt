@@ -369,13 +369,11 @@ def energy(algo="c45", cpu_nodes=("epyc",), gpu_nodes=("hopper",), mn_extra_cpu=
     hgt, fs = 0.68, FS_ANN
 
     def unused_gpus(r, k):
-        """(energy J, power W, idle W) of hopper's GPUs that a one-GPU server would not have: the three
-        not in use (a GPU run), or three of the four idle ones (a CPU run); 0 on servers without GPUs."""
-        if not isinstance(r.get("E_gpus_other"), float) or r["E_gpus_other"] != r["E_gpus_other"]:
-            return 0.0, 0.0, 0.0
-        share = 1.0 if k in ("gpuonly", "cuda") else 0.75
-        return (share * r["E_gpus_other"], share * r["P_gpus_other"],
-                share * r["Eidle_gpus_other"] / r["span_s"])
+        """(energy J, power W, idle W) of hopper's GPUs that a one-GPU server would not have: every GPU
+        but the one the GPU runs use (GPU 2), which a CPU run leaves idle (analyze.py's "without the
+        unused GPUs" columns); 0 on servers without GPUs."""
+        return (r["energy_J"] - r["energy_wo_unused_gpus_J"], r["power_W"] - r["power_wo_unused_gpus_W"],
+                r["idle_W"] - r["idle_wo_unused_gpus_W"])
 
     for yi, k, r, _ in entries:
         c, lc = STYLE[k][1], IDLE_C

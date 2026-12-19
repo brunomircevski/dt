@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Energy of ./tree's backends from bench/tools/power/power_bench.sh jobs: tables and charts.
 
-  bench/.venv/bin/python bench/tools/power/analyze.py bench/cluster-power/ecbdl_15m-depth10 bench/cluster-power/mnist8m-nodepth
+  bench/tools/.venv/bin/python bench/tools/power/analyze.py bench/cluster-power/ecbdl_15m-depth10 bench/cluster-power/mnist8m-nodepth
 
 One measurement (a dataset and depth limit) per folder, which holds a job
 folder per node (epyc1/, hopper/) and any more jobs of the same node (epyc1-2/, hopper-2/: a top-up of some cases; one pooled linear meter model is fitted per server across all jobs of that server passed on the command line, then the runs of a
@@ -10,9 +10,9 @@ and out/<run>.txt (./tree's output, with the --repeat K training windows).
 Writes into the folder: runs.csv (every process), summary.csv (mean and
 standard deviation per case), meter.csv (the meter model of each node),
 warmup.csv (the warm-up check), summary.md (tables) and charts chart-*.png.
-POWER_TIME_BENCH (environment): the time benchmark's cluster-ecbdl folder for
-the time check of ECBDL'14 15M at depth <= 10 (default bench/cluster-ecbdl);
-MNIST8M without a depth limit is checked against bench/hybrid-vs-gpu-only.
+Time check: each case's time per tree against the timing runs the paper's
+training times come from (TIME_BENCHES below: Table 1's sources for ECBDL'14
+15M at depth <= 10, Fig. depth's for MNIST8M without a depth limit).
 The dataset and depth limit in titles and tables come from the jobs' machine.txt (the first job's "data" and "protocol" lines).
 
 Per process (one ./tree --repeat K), over its K training windows (each one a
@@ -52,8 +52,11 @@ reading of the case's own processes (leave the case out: what the model
 predicts for a load it has not seen, and the mean residual of those held-out
 readings).
 
-"E without the unused GPUs": the energy minus the unused GPUs' NVML energy
-(a GPU watt counts once at the PSU in the model), the server as if it held only the GPU in use (CPU backends: no GPU). A
+"E without the unused GPUs": the energy minus the NVML energy of every GPU except
+the one the GPU backends use (hopper's GPU 2; a GPU watt counts once at the PSU in
+the model): the server as if it held only that GPU, for every backend alike, so a
+CPU backend's figure keeps that one GPU, idle (the paper's energy figure, too). Its
+power and idle power likewise (power_wo_unused_gpus_W, idle_wo_unused_gpus_W). A
 counterfactual for comparing servers, not a measurement.
 
 Idle power of each source: the job's idle windows (before and after the
@@ -177,7 +180,9 @@ def read_tree_output(path):
                re.findall(r"repeat \d+/\d+: train ([\d.]+) ms, unix ([\d.]+) ([\d.]+)", text)]
     load = re.search(r"load\s+([\d.]+) ms", text)
     nodes = re.search(r"nodes (\d+), leaves (\d+), depth (\d+)", text)
+    upload = re.search(r"setup upload\s+([\d.]+) ms", text)  # the last tree's
     return {"windows": windows, "load_s": float(load.group(1)) / 1000 if load else None,
+            "upload_last_s": float(upload.group(1)) / 1000 if upload else float("nan"),
             "nodes": int(nodes.group(1)) if nodes else None,
             "depth": int(nodes.group(3)) if nodes else None, "text": text}
 
@@ -462,17 +467,31 @@ def analyse(job):
         comp_e = components(job, energy, attrs["impl"])
         comp_idle = components(job, idle, attrs["impl"])
         total = energy["psu"] if job.has_psu else sum(comp_e.values())
+        # every GPU except the one the GPU backends use: what a server with that GPU alone would not have
+        unused = [g for g in job.gpus if g != job.used_gpu]
+        e_unused = sum(energy["gpu%d" % g] for g in unused)
+        idle_unused = sum(idle["gpu%d" % g] for g in unused)
+        total_idle = idle["psu"] if job.has_psu else sum(comp_idle.values())
         res = job.residuals_in(spans) if job.has_psu else np.array([])
         steady = windows[1:] if k >= 3 else windows
+        # per tree: (time, PSU energy, the unused GPUs' energy), for the time check's estimate of
+        # the energy at the timing runs' time
+        others = [g for g in job.gpus if not (attrs["impl"] in GPU_IMPLS and g == job.used_gpu)]
+        per_tree = [(w[2], job.energy("psu", w[0], w[1]) if job.has_psu else float("nan"),
+                     sum(job.energy("gpu%d" % g, w[0], w[1]) for g in others)) for w in windows]
         rows.append({
             "node": job.node, "host": job.host, "job": job.job_id, "impl": attrs["impl"], "algo": attrs["algo"],
             "rep": int(run.split("-")[0][3:]), "repeat": k,
             "train_s": statistics.mean(w[2] for w in windows), "first_tree_s": windows[0][2],
             "steady_train_s": statistics.mean(w[2] for w in steady),
-            "span_s": span / k, "load_s": tree["load_s"], "nodes": tree["nodes"], "depth": tree["depth"],
-            "energy_J": total, "above_idle_J": total - (idle["psu"] if job.has_psu else sum(comp_idle.values())),
+            "span_s": span / k, "load_s": tree["load_s"], "upload_last_s": tree["upload_last_s"],
+            "nodes": tree["nodes"], "depth": tree["depth"],
+            "energy_J": total, "above_idle_J": total - total_idle,
             "power_W": total / (span / k),
-            "idle_W": (idle["psu"] if job.has_psu else sum(comp_idle.values())) / (span / k),
+            "idle_W": total_idle / (span / k),
+            "energy_wo_unused_gpus_J": total - e_unused,
+            "power_wo_unused_gpus_W": (total - e_unused) / (span / k),
+            "idle_wo_unused_gpus_W": (total_idle - idle_unused) / (span / k),
             "psu_J": energy.get("psu", float("nan")), "psu_idle_J": idle.get("psu", float("nan")),
             "meter_J": energy.get("meter", float("nan")),
             "model_half1_J": job.model_energy_in(spans, job.coef_halves[0]) / k if job.has_psu else float("nan"),
@@ -484,7 +503,7 @@ def analyse(job):
             else float("nan"),
             **{f"E_{c}": v for c, v in comp_e.items()},
             **{f"Eidle_{c}": v for c, v in comp_idle.items()},
-            "_window": (a, b, start, end), "_spans": spans, "_job": job.folder.name,
+            "_window": (a, b, start, end), "_spans": spans, "_job": job.folder.name, "_trees": per_tree,
         })
     if job.has_psu:
         model_checks(job, rows)
@@ -519,8 +538,6 @@ def model_checks(job, rows):
             r.update({"model_loco_J": job.model_energy_in(r["_spans"], coef) / k,
                       "loco_n": int(mine.sum()), "loco_sum": float(res.sum()),
                       "loco_sq": float((res ** 2).sum())})
-    for r in rows:
-        r["energy_wo_unused_gpus_J"] = r["energy_J"] - r.get("E_gpus_other", 0.0)
 
 
 def mean_sd(values):
@@ -537,11 +554,12 @@ def summarise(rows):
     summary = []
     for (node, impl, algo), rs in cases.items():
         s = {"node": node, "host": rs[0]["host"], "impl": impl, "algo": algo, "runs": len(rs),
-             "repeat": rs[0]["repeat"], "nodes": sorted({r["nodes"] for r in rs})}
-        for key in ("train_s", "load_s", "energy_J", "above_idle_J", "power_W", "idle_W", "steady_train_s",
+             "repeat": rs[0]["repeat"], "nodes": sorted({r["nodes"] for r in rs}),
+             "_trees": [t for r in rs for t in r["_trees"]]}
+        for key in ("train_s", "load_s", "upload_last_s", "energy_J", "above_idle_J", "power_W", "idle_W", "steady_train_s",
                     "first_tree_s", "span_s", "peak_cpu_W", "peak_gpu_W", "peak_psu_W", "psu_J", "psu_idle_J",
                     "meter_J", "model_half1_J", "model_half2_J", "model_loco_J",
-                    "energy_wo_unused_gpus_J"):
+                    "energy_wo_unused_gpus_J", "power_wo_unused_gpus_W", "idle_wo_unused_gpus_W"):
             s[key], s[key + "_sd"] = mean_sd([r.get(key) for r in rs])
         n = sum(r["res_in_n"] for r in rs)
         s["res_in_n"] = n
@@ -607,9 +625,9 @@ def write_tables(folder, jobs, rows, summary, warmup):
         w = csv.DictWriter(f, keys, extrasaction="ignore")
         w.writeheader()
         w.writerows(rows)
-    skeys = sorted({k for s in summary for k in s}, key=lambda k: (k not in summary[0], k))
+    skeys = sorted({k for s in summary for k in s if not k.startswith("_")}, key=lambda k: (k not in summary[0], k))
     with open(folder / "summary.csv", "w", newline="") as f:
-        w = csv.DictWriter(f, skeys)
+        w = csv.DictWriter(f, skeys, extrasaction="ignore")
         w.writeheader()
         w.writerows(summary)
     meters = meter_rows(jobs)
@@ -644,7 +662,7 @@ def write_tables(folder, jobs, rows, summary, warmup):
 
 def wo_unused(s):
     """E without the unused GPUs, or – on a node without GPUs."""
-    if "E_gpus_other" not in s:
+    if "E_gpus_other" not in s or s["energy_wo_unused_gpus_J"] == s["energy_J"]:
         return "–"
     return f"{fmt_j(s['energy_wo_unused_gpus_J'])} ({pct(s['energy_wo_unused_gpus_J'], s['energy_J'])})"
 
@@ -720,36 +738,92 @@ def method_check(summary):
                                                 f"{s['loco_res_se_W']:.1f} W")
         lines.append(f"| {IMPLS[s['impl']]} | {s['node']} | {ALGOS[s['algo']].split(' (')[0]} | {fmt_j(e)} | "
                      f"{halves} | {loco} | {loco_res} | {meter} | {s['res_in_n']} | {res} |")
-    return lines + [""]
+    return lines + [""] + agreement(summary)
 
 
-# The time benchmark of the same cases: <folder>/<prefix>-<node>-<suffix>/runs.csv, per
-# (dataset, depth limit) of the jobs. Which node ran it (bench/tools/cluster/final.sh): epyc's
-# Multicore and Serial-Simple on epyc1, Serial-Opt on epyc2 (the same hardware). MNIST8M without a
-# depth limit: hybrid-vs-gpu-only's GPU and Hybrid runs on hopper (same --handoff-rows, 8192).
+# s: trees at least this long span several meter refreshes, so the meter's own energy over
+# their windows is a usable check (on shorter trees it mostly measures how the held readings
+# straddle the gaps between trees)
+LONG_TREE_S = 7.0
+
+
+def agreement(summary):
+    """The largest differences between the model and the meter over all cases, the numbers a
+    text quotes for the model's agreement: (1) the mean residual of the readings inside the
+    training windows, relative to the mean power; (2) the meter's own energy against the
+    model's, on trees >= LONG_TREE_S and on all; (3) leave the case out; (4) the halves."""
+    cases = [s for s in summary if not math.isnan(s["psu_J"])]
+    if not cases:
+        return []
+
+    def worst(values):
+        values = [(abs(v), v, s) for v, s in values if not math.isnan(v)]
+        if not values:
+            return "–"
+        _, v, s = max(values, key=lambda x: x[0])
+        return f"{v:+.1%} ({IMPLS[s['impl']]} · {s['node']}, {ALGOS[s['algo']].split(' (')[0]})"
+
+    res = [(s["res_in_W"] / s["power_W"], s) for s in cases if s["res_in_n"]]
+    meter = [(s["meter_J"] / s["psu_J"] - 1, s) for s in cases]
+    long_ = [(v, s) for v, s in meter if s["train_s"] >= LONG_TREE_S]
+    loco = [(s["model_loco_J"] / s["psu_J"] - 1, s) for s in cases]
+    halves = [(s[k] / s["psu_J"] - 1, s) for s in cases for k in ("model_half1_J", "model_half2_J")]
+    lines = ["Largest difference over the cases (what a text may quote for the model's agreement):", "",
+             f"- mean residual of the readings inside the training windows (reading − model, relative "
+             f"to the mean power): {worst(res)};",
+             f"- the meter's own energy against the model's, trees of {LONG_TREE_S:g} s or longer: "
+             f"{worst(long_)}; every case: {worst(meter)};",
+             f"- the model fitted without the case's readings: {worst(loco)};",
+             f"- the model fitted on either half of the readings: {worst(halves)}.", ""]
+    print("model against the meter: " + " ".join(lines[2:-1]))
+    return lines
+
+
+# The time check's reference: the timing runs that the paper's training times come from, per
+# (dataset, depth limit) of the jobs and per (node, implementation): (run folder, the impl
+# column's value in its runs.csv, {algorithm: protocol}). ECBDL'14 15M at depth <= 10: the
+# paper's Table 1 sources (paper/sections/results.tex): Serial Baseline and Parallel CPU from
+# cluster-ecbdl, Serial Opt. on epyc2 (the same hardware as epyc1) and GPU-Only and Hybrid
+# from cluster-final-2026-12. MNIST8M without a depth limit: Fig. depth's hybrid-vs-gpu-only
+# (the same --handoff-rows, 8192); Parallel CPU has no timing run there. If the paper's
+# timing source of a case changes, change it here and rerun this script.
 BENCH_ROOT = Path(__file__).resolve().parents[2]
+D10 = {"cart": "cart_depth10", "c45": "c45_depth10_unpruned"}
+NODEPTH = {"cart": "cart_full_nodepth", "c45": "c45_unpruned"}
 TIME_BENCHES = {
-    ("ECBDL'14 15M", "depth ≤ 10"): (Path(os.environ.get("POWER_TIME_BENCH", BENCH_ROOT / "cluster-ecbdl")),
-                                     "ecbdl_15m", {"cart": "cart_depth10", "c45": "c45_depth10_unpruned"}),
-    ("MNIST8M", "no depth limit"): (BENCH_ROOT / "hybrid-vs-gpu-only", "mnist8m",
-                                    {"cart": "cart_full_nodepth", "c45": "c45_unpruned"}),
+    ("ECBDL'14 15M", "depth ≤ 10"): {
+        ("epyc", "simple"): ("cluster-ecbdl/simple-epyc-ecbdl_15m", "tree_simple", D10),
+        ("epyc", "serial"): ("cluster-final-2026-12/serial-epyc-ecbdl_15m", "tree", D10),
+        ("epyc", "parallel"): ("cluster-ecbdl/cpu-epyc-ecbdl_15m", "tree", D10),
+        ("hopper", "gpuonly"): ("cluster-final-2026-12/vs-hopper-ecbdl_15m", "tree_gpu_only", D10),
+        ("hopper", "cuda"): ("cluster-final-2026-12/vs-hopper-ecbdl_15m", "tree_cuda", D10),
+    },
+    ("MNIST8M", "no depth limit"): {
+        ("hopper", "gpuonly"): ("hybrid-vs-gpu-only/gpuonly-hopper-mnist8m", "tree_gpu_only", NODEPTH),
+        ("hopper", "cuda"): ("hybrid-vs-gpu-only/cuda-hopper-mnist8m", "tree_cuda", NODEPTH),
+    },
 }
-TIME_PREFIX = {"simple": "simple", "serial": "serial", "parallel": "cpu", "gpuonly": "gpuonly", "cuda": "cuda"}
-TIME_SKIP = set()  # (node, impl) cases whose time benchmark ran on other hardware
 TIME_TOLERANCE = 0.03
 
 
 def time_bench(node, impl, algo):
-    """Mean training time of the case in the time benchmark, or None."""
-    if (WHAT, DEPTH_TXT) not in TIME_BENCHES or (node, impl) in TIME_SKIP:
+    """(mean training time, mean host-to-device upload time or None, runs, source folder) of the
+    case in its timing runs, or None."""
+    src = TIME_BENCHES.get((WHAT, DEPTH_TXT), {}).get((node, impl))
+    if src is None:
         return None
-    folder, suffix, protocols = TIME_BENCHES[WHAT, DEPTH_TXT]
-    path = folder / f"{TIME_PREFIX[impl]}-{node}-{suffix}" / "runs.csv"
+    folder, tool, protocols = src
+    path = BENCH_ROOT / folder / "runs.csv"
     if not path.exists():
+        print(f"WARNING: time check: {path} is missing", file=sys.stderr)
         return None
-    t = [float(r["train_seconds"]) for r in read_csv_rows(path)
-         if r["protocol"] == protocols[algo] and r.get("status", "ok") == "ok"]
-    return statistics.mean(t) if t else None
+    rs = [r for r in read_csv_rows(path) if r["protocol"] == protocols[algo]
+          and r.get("impl", tool) == tool and r.get("status", "ok") == "ok"]
+    if not rs:
+        return None
+    up = [float(r["setup_upload_seconds"]) for r in rs if r.get("setup_upload_seconds")]
+    return (statistics.mean(float(r["train_seconds"]) for r in rs), statistics.mean(up) if up else None,
+            len(rs), folder)
 
 
 def read_csv_rows(path):
@@ -758,21 +832,26 @@ def read_csv_rows(path):
 
 
 def time_check(summary):
-    """Markdown lines: each case's time per tree against its first tree and the
-    time benchmark. Prints a warning for every difference above TIME_TOLERANCE."""
-    tb = TIME_BENCHES.get((WHAT, DEPTH_TXT))
-    ref = (f"the time benchmark ({tb[0].name}, {tb[1]}, {' and '.join(tb[2].values())})" if tb
-           else f"the time benchmark (none for {WHAT}, {DEPTH_TXT})")
+    """Markdown lines: each case's time per tree against its first tree and its timing runs
+    (TIME_BENCHES), and for the GPU backends the host-to-device upload. Prints a warning for
+    every difference above TIME_TOLERANCE."""
     lines = ["### Time check", "",
-             f"Time per tree (./tree's train time) against the first tree of each process and {ref}. "
+             "Time per tree (./tree's train time) against the first tree of each process and the timing "
+             "runs the paper's training times come from (`analyze.py` TIME_BENCHES). GPU backends: "
+             "the host-to-device upload (`setup upload`) of the last tree of each process (./tree "
+             "prints only that tree's phases) against the timing runs' mean. Where the time differs "
+             f"by more than {TIME_TOLERANCE:.0%}: the energy per tree at the timing runs' mean time, "
+             "from a straight line fitted to the energy of every measured tree against its time "
+             "(E per tree; E without the unused GPUs), relative to the measured mean. "
              f"Flagged (!) above {TIME_TOLERANCE:.0%}.", "",
-             "| Implementation | Node | Algorithm | t per tree | first tree | time benchmark |",
-             "|---|---|---|---|---|---|"]
+             "| Implementation | Node | Algorithm | t per tree | first tree | timing runs | runs | source | "
+             "upload: last trees / timing runs | E at the timing runs' time |",
+             "|---|---|---|---|---|---|---|---|---|---|"]
     for s in summary:
         t = s["train_s"]
         bench = time_bench(s["node"], s["impl"], s["algo"])
         cells = []
-        for name, ref in (("first tree", s["first_tree_s"]), ("time benchmark", bench)):
+        for name, ref in (("first tree", s["first_tree_s"]), ("timing runs", bench and bench[0])):
             if ref is None or math.isnan(ref):
                 cells.append("–")
                 continue
@@ -782,9 +861,30 @@ def time_check(summary):
             if bad:
                 print(f"WARNING: {s['node']} {s['impl']} {s['algo']}: {fmt_s(t)} per tree, "
                       f"{name} {fmt_s(ref)} ({d:+.1%})", file=sys.stderr)
+        up = s.get("upload_last_s", float("nan"))
+        upload = "–"
+        if not math.isnan(up):
+            upload = f"{up:.2f} s" + (f" / {bench[1]:.2f} s" if bench and bench[1] is not None else "")
         lines.append(f"| {IMPLS[s['impl']]} | {s['node']} | {ALGOS[s['algo']].split(' (')[0]} | "
-                     f"{fmt_s(t)} | " + " | ".join(cells) + " |")
+                     f"{fmt_s(t)} | " + " | ".join(cells) + f" | {bench[2] if bench else '–'} | "
+                     f"{'`' + bench[3] + '`' if bench else '–'} | {upload} | {energy_at(s, bench)} |")
     return lines + [""]
+
+
+def energy_at(s, bench):
+    """Markdown cell: the energy per tree at the timing runs' mean time (a straight line through
+    every tree's energy against its time), E and E without the unused GPUs, relative to the
+    measured means; – unless the time differs by more than TIME_TOLERANCE."""
+    if not bench or abs(s["train_s"] / bench[0] - 1) <= TIME_TOLERANCE:
+        return "–"
+    t, e, other = (np.array(c) for c in zip(*s["_trees"]))
+    if len(t) < 10 or np.ptp(t) <= 0 or np.isnan(e).any():
+        return "–"
+    out = []
+    for y in (e, e - other):
+        slope, icept = np.polyfit(t, y, 1)
+        out.append(f"{(slope * bench[0] + icept) / y.mean() - 1:+.1%}")
+    return " / ".join(out)
 
 
 def read_warmup(folder):
