@@ -16,4 +16,4 @@ Runtime footprint (peak RSS on the 200-row _baseline dataset): ./tree GPU 383 Mi
 
 | Implementation | Train time (median) | min–max | × ./tree | Peak RSS | RSS − footprint | Nodes | Leaves | Depth | Train acc. | Test acc. |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| ./tree GPU | 170 ms | 143 ms–177 ms |  | 1.53 GiB (+ GPU 2.81 GiB) | 1.15 GiB | 935 | 468 | 10 | 63.76% |  |
+| ./tree GPU | 171 ms | 144 ms–179 ms |  | 1.53 GiB (+ GPU 2.81 GiB) | 1.15 GiB | 935 | 468 | 10 | 63.76% |  |

@@ -16,6 +16,6 @@ Runtime footprint (peak RSS on the 200-row _baseline dataset): ./tree GPU 378 Mi
 
 | Implementation | Train time (median) | min–max | × ./tree | Peak RSS | RSS − footprint | Nodes | Leaves | Depth | Train acc. | Test acc. |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| ./tree GPU | 203 ms | 196 ms–209 ms |  | 1.52 GiB (+ GPU 2.77 GiB) | 1.15 GiB | 935 | 468 | 10 | 63.76% | 63.73% |
+| ./tree GPU | 204 ms | 197 ms–210 ms |  | 1.52 GiB (+ GPU 2.77 GiB) | 1.15 GiB | 935 | 468 | 10 | 63.76% | 63.73% |
 
 Test accuracy is measured on 500,000 rows: its 95% interval is ±0.13 percentage points at most.

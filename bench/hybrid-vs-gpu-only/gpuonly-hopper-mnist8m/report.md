@@ -40,7 +40,7 @@ Runtime footprint (peak RSS on the 200-row _baseline dataset): ./tree GPU 383 Mi
 
 | Implementation | Train time (median) | min–max | × ./tree | Peak RSS | RSS − footprint | Nodes | Leaves | Depth | Train acc. | Test acc. |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| ./tree GPU | 1.32 s | 1.06 s–1.4 s |  | 24.07 GiB (+ GPU 48.20 GiB) | 23.69 GiB | 61 | 31 | 5 | 44.80% |  |
+| ./tree GPU | 1.32 s | 1.07 s–1.4 s |  | 24.07 GiB (+ GPU 48.20 GiB) | 23.69 GiB | 61 | 31 | 5 | 44.80% |  |
 
 **CART, grown to depth 15, no pruning** (`cart_depth15`), 32 threads
 
@@ -52,13 +52,13 @@ Runtime footprint (peak RSS on the 200-row _baseline dataset): ./tree GPU 383 Mi
 
 | Implementation | Train time (median) | min–max | × ./tree | Peak RSS | RSS − footprint | Nodes | Leaves | Depth | Train acc. | Test acc. |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| ./tree GPU | 3.15 s | 2.91 s–3.28 s |  | 24.28 GiB (+ GPU 48.64 GiB) | 23.91 GiB | 12,313 | 6,157 | 15 | 82.42% |  |
+| ./tree GPU | 3.16 s | 2.91 s–3.28 s |  | 24.28 GiB (+ GPU 48.64 GiB) | 23.91 GiB | 12,313 | 6,157 | 15 | 82.42% |  |
 
 **CART, grown to depth 20, no pruning** (`cart_depth20`), 32 threads
 
 | Implementation | Train time (median) | min–max | × ./tree | Peak RSS | RSS − footprint | Nodes | Leaves | Depth | Train acc. | Test acc. |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| ./tree GPU | 5.79 s | 5.71 s–5.95 s |  | 25.42 GiB (+ GPU 50.52 GiB) | 25.05 GiB | 168,241 | 84,121 | 20 | 97.59% |  |
+| ./tree GPU | 5.79 s | 5.72 s–5.95 s |  | 25.42 GiB (+ GPU 50.52 GiB) | 25.05 GiB | 168,241 | 84,121 | 20 | 97.59% |  |
 
 **C4.5, grown to depth 20, unpruned (only C4.5's collapse of useless splits)** (`c45_depth20_unpruned`), 32 threads
 
@@ -70,13 +70,13 @@ Runtime footprint (peak RSS on the 200-row _baseline dataset): ./tree GPU 383 Mi
 
 | Implementation | Train time (median) | min–max | × ./tree | Peak RSS | RSS − footprint | Nodes | Leaves | Depth | Train acc. | Test acc. |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| ./tree GPU | 7.3 s | 7.16 s–7.44 s |  | 25.44 GiB (+ GPU 50.52 GiB) | 25.07 GiB | 231,991 | 115,996 | 25 | 98.95% |  |
+| ./tree GPU | 7.3 s | 7.16 s–7.45 s |  | 25.44 GiB (+ GPU 50.52 GiB) | 25.07 GiB | 231,991 | 115,996 | 25 | 98.95% |  |
 
 **C4.5, grown to depth 25, unpruned (only C4.5's collapse of useless splits)** (`c45_depth25_unpruned`), 32 threads
 
 | Implementation | Train time (median) | min–max | × ./tree | Peak RSS | RSS − footprint | Nodes | Leaves | Depth | Train acc. | Test acc. |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| ./tree GPU | 6.62 s | 6.22 s–6.73 s |  | 24.53 GiB (+ GPU 49.49 GiB) | 24.16 GiB | 84,917 | 42,459 | 25 | 93.54% |  |
+| ./tree GPU | 6.62 s | 6.22 s–6.74 s |  | 24.53 GiB (+ GPU 49.49 GiB) | 24.16 GiB | 84,917 | 42,459 | 25 | 93.54% |  |
 
 **CART, grown to depth 30, no pruning** (`cart_depth30`), 32 threads
 

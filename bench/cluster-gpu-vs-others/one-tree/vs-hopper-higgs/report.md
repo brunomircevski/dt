@@ -10,8 +10,8 @@ Runtime footprint (peak RSS on the 200-row _baseline dataset): ./tree Hybrid 383
 
 | Implementation | Train time (median) | min–max | × ./tree | Peak RSS | RSS − footprint | Nodes | Leaves | Depth | Train acc. | Test acc. |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| ./tree Hybrid | 141 ms | 117 ms–156 ms |  | 1.46 GiB (+ GPU 3.28 GiB) | 1.08 GiB | 2,029 | 1,015 | 10 | 70.63% | 70.52% |
-| ./tree GPU | 139 ms | 120 ms–157 ms |  | 1.49 GiB (+ GPU 2.78 GiB) | 1.12 GiB | 2,029 | 1,015 | 10 | 70.63% | 70.52% |
+| ./tree Hybrid | 141 ms | 117 ms–157 ms |  | 1.46 GiB (+ GPU 3.28 GiB) | 1.08 GiB | 2,029 | 1,015 | 10 | 70.63% | 70.52% |
+| ./tree GPU | 140 ms | 120 ms–158 ms |  | 1.49 GiB (+ GPU 2.78 GiB) | 1.12 GiB | 2,029 | 1,015 | 10 | 70.63% | 70.52% |
 | cuML | 585 ms | 472 ms–735 ms |  | 2.18 GiB (+ GPU 1.87 GiB) |  | 2,039 |  | 10 | 70.59% | 70.48% |
 | XGBoost | 478 ms | 437 ms–528 ms |  | 2.03 GiB (+ GPU 2.73 GiB) |  | 2,031 |  | 10 | 70.63% | 70.53% |
 

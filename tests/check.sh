@@ -192,6 +192,46 @@ for rows in 150 9; do
   done
 done
 
+# The training time is one continuous interval (src/app/trainer.h): its phases
+# plus "other" make the total, no phase is counted twice ("other" >= 0), and the
+# printed unix window spans the same interval. Each --repeat window must
+# likewise span its own training time. (Printed values are rounded to 0.1 ms,
+# unix times to 1 us.)
+timing_ok() {
+  awk '
+    /^  (load|evaluate) / { next }
+    /^  (gpu setup|presort|build|prune) / { phases += $(NF - 1) }
+    /^  other / { other = $(NF - 1) }
+    /^  train total / { total = $(NF - 1); seen = 1 }
+    /^  train unix / { window = ($4 - $3) * 1000 }
+    /repeat [0-9]+\/[0-9]+: train/ {
+      ms = $4; w = ($8 - $7) * 1000; repeats++
+      if (w < ms - 0.06 || w > ms + 0.06) bad = 1
+    }
+    END {
+      if (!seen || other < 0) exit 1
+      if (phases + other < total - 0.11 || phases + other > total + 0.11) exit 1
+      if (window < total - 0.06 || window > total + 0.06) exit 1
+      if (bad) exit 1
+    }' "$1"
+}
+for backend in "${backends[@]}"; do
+  for algorithm in --cart --c45; do
+    for repeat in "" "--repeat 2"; do
+      # shellcheck disable=SC2086
+      if "$TREE_BIN" $backend $algorithm $repeat "${datasets[-1]}" > "$WORK/log.txt" 2>&1 &&
+         timing_ok "$WORK/log.txt"; then
+        result=ok
+      else
+        result=DIFFERENT
+        failures=$((failures + 1))
+      fi
+      printf '%-9s %-22s %-52s %s\n' "$result" "$(basename "${datasets[-1]}" .csv)" \
+        "$algorithm $repeat timings" "$backend"
+    done
+  done
+done
+
 if ((failures > 0)); then
   echo "$failures check(s) failed"
   exit 1

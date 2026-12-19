@@ -16,7 +16,7 @@ Runtime footprint (peak RSS on the 200-row _baseline dataset): ./tree Hybrid 377
 
 | Implementation | Train time (median) | min–max | × ./tree | Peak RSS | RSS − footprint | Nodes | Leaves | Depth | Train acc. | Test acc. |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| ./tree Hybrid | 2.89 s | 2.83 s–3 s |  | 24.06 GiB (+ GPU 49.04 GiB) | 23.69 GiB | 2,047 | 1,024 | 10 | 80.77% |  |
+| ./tree Hybrid | 2.9 s | 2.83 s–3 s |  | 24.06 GiB (+ GPU 49.04 GiB) | 23.69 GiB | 2,047 | 1,024 | 10 | 80.77% |  |
 
 **C4.5, grown to depth 10, unpruned (only C4.5's collapse of useless splits)** (`c45_depth10_unpruned`), 48 threads
 
@@ -46,13 +46,13 @@ Runtime footprint (peak RSS on the 200-row _baseline dataset): ./tree Hybrid 377
 
 | Implementation | Train time (median) | min–max | × ./tree | Peak RSS | RSS − footprint | Nodes | Leaves | Depth | Train acc. | Test acc. |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| ./tree Hybrid | 4.28 s | 4.23 s–4.38 s |  | 24.06 GiB (+ GPU 48.76 GiB) | 23.69 GiB | 44,359 | 22,180 | 15 | 92.45% |  |
+| ./tree Hybrid | 4.28 s | 4.24 s–4.38 s |  | 24.06 GiB (+ GPU 48.76 GiB) | 23.69 GiB | 44,359 | 22,180 | 15 | 92.45% |  |
 
 **C4.5, grown to depth 15, unpruned (only C4.5's collapse of useless splits)** (`c45_depth15_unpruned`), 48 threads
 
 | Implementation | Train time (median) | min–max | × ./tree | Peak RSS | RSS − footprint | Nodes | Leaves | Depth | Train acc. | Test acc. |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| ./tree Hybrid | 3.96 s | 3.94 s–4.06 s |  | 24.06 GiB (+ GPU 48.70 GiB) | 23.69 GiB | 12,313 | 6,157 | 15 | 82.42% |  |
+| ./tree Hybrid | 3.96 s | 3.94 s–4.07 s |  | 24.06 GiB (+ GPU 48.70 GiB) | 23.69 GiB | 12,313 | 6,157 | 15 | 82.42% |  |
 
 **CART, grown to depth 20, no pruning** (`cart_depth20`), 48 threads
 
@@ -88,4 +88,4 @@ Runtime footprint (peak RSS on the 200-row _baseline dataset): ./tree Hybrid 377
 
 | Implementation | Train time (median) | min–max | × ./tree | Peak RSS | RSS − footprint | Nodes | Leaves | Depth | Train acc. | Test acc. |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| ./tree Hybrid | 6.7 s | 6.65 s–6.8 s |  | 24.06 GiB (+ GPU 48.70 GiB) | 23.69 GiB | 123,289 | 61,645 | 30 | 96.11% |  |
+| ./tree Hybrid | 6.7 s | 6.66 s–6.8 s |  | 24.06 GiB (+ GPU 48.70 GiB) | 23.69 GiB | 123,289 | 61,645 | 30 | 96.11% |  |

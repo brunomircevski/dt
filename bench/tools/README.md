@@ -119,9 +119,10 @@ read is longer than the start-up (HIGGS, MNIST8M from NFS), nothing with a
 short read.
 
 **The GPU tools' upload is the same code.** cuML and XGBoost send their data
-to the GPU through `adapters/uploader.cpp`, a copy of ./tree's own staged
-upload (page-locked buffers, copy threads), inside their timed fit, as ./tree
-does inside its own: the comparison measures the tree algorithms, not how
+to the GPU through `adapters/uploader.cpp`, ./tree's own staged upload (since
+2026-12-19 the same allocation code, `src/build/pinned_host.h`: one 128 MiB
+huge-page block registered with CUDA, copy threads; copies up to 32 MiB go
+directly), inside their timed fit, as ./tree does inside its own: the comparison measures the tree algorithms, not how
 fast each library copies from pageable memory. Every GPU run records a
 timeline, when each section of its training started and ended (./tree's
 `span` lines, `src/core/timeline.h`; gpubench.py's `timeline`), kept in its
@@ -133,8 +134,8 @@ Each tool measures it with its own monotonic clock:
 
 | Tool | Start-up (not timed) | Timed |
 |---|---|---|
-| ./tree `--optimized`, `--parallel`, `--baseline` | none | `train total`: presort and build |
-| ./tree `--gpu-only`, `--hybrid` | the CUDA context, printed as `gpu startup`; it runs while the data loads, and `train total` starts only after it has finished (`gpu startup wait`: the part still running when the load ended) | `train total`: GPU setup (kernel loading, memory pool, page-locked staging buffers, copy threads, allocations) and upload, presort, build |
+| ./tree `--optimized`, `--parallel`, `--baseline` | none | `train total`: one interval from `trainTree()`'s start (input in memory, validated) to the finished tree: the grower's allocations, presort, the split rules' tables, build, C4.5's pruning (`other`: the part outside the printed phases). Until 2026-12-19 the sum of the phases, 0.3–1 ms less ([cluster-timer-gap](../cluster-timer-gap/BENCHMARK.md)) |
+| ./tree `--gpu-only`, `--hybrid` | the CUDA context, printed as `gpu startup`; it runs while the data loads, and `train total` starts only after it has finished (`gpu startup wait`: the part still running when the load ended) | `train total`, the same interval: GPU setup (kernel loading, memory pool, page-locked staging buffer, copy threads, allocations) and upload, presort, build, everything between them. GPU runs since 2026-11-21 that were timed as the sum of phases were rewritten from their timeline (`continuous_train.py`) |
 | scikit-learn | interpreter, imports | `DecisionTreeClassifier.fit` |
 | rpart | R, `library(rpart)` | `rpart()` |
 | Weka J48 | JVM, class loading | `buildClassifier` (HotSpot's JIT compilation during it stays in: a user who trains one tree pays it too) |

@@ -16,6 +16,6 @@ Runtime footprint (peak RSS on the 200-row _baseline dataset): ./tree Hybrid 377
 
 | Implementation | Train time (median) | min–max | × ./tree | Peak RSS | RSS − footprint | Nodes | Leaves | Depth | Train acc. | Test acc. |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| ./tree Hybrid | 2.84 s | 2.8 s–2.97 s |  | 24.06 GiB (+ GPU 48.67 GiB) | 23.69 GiB | 1,453 | 727 | 10 | 70.96% | 74.65% |
+| ./tree Hybrid | 2.85 s | 2.8 s–2.97 s |  | 24.06 GiB (+ GPU 48.67 GiB) | 23.69 GiB | 1,453 | 727 | 10 | 70.96% | 74.65% |
 
 Test accuracy is measured on 10,000 rows: its 95% interval is ±0.85 percentage points at most.

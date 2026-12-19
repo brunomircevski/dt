@@ -10,10 +10,10 @@ Runtime footprint (peak RSS on the 200-row _baseline dataset): ./tree GPU 383 Mi
 
 | Implementation | Train time (median) | min–max | × ./tree | Peak RSS | RSS − footprint | Nodes | Leaves | Depth | Train acc. | Test acc. |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| ./tree GPU | 65 ms | 53 ms–78 ms |  | 482 MiB (+ GPU 751 MiB) | 99 MiB | 17 | 9 | 4 | 100.00% |  |
+| ./tree GPU | 66 ms | 53 ms–79 ms |  | 482 MiB (+ GPU 751 MiB) | 99 MiB | 17 | 9 | 4 | 100.00% |  |
 
 **C4.5, grown to depth 10, unpruned (only C4.5's collapse of useless splits)** (`c45_depth10_unpruned`), 32 threads
 
 | Implementation | Train time (median) | min–max | × ./tree | Peak RSS | RSS − footprint | Nodes | Leaves | Depth | Train acc. | Test acc. |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| ./tree GPU | 72 ms | 56 ms–86 ms |  | 483 MiB (+ GPU 783 MiB) | 100 MiB | 17 | 9 | 4 | 100.00% |  |
+| ./tree GPU | 74 ms | 57 ms–88 ms |  | 483 MiB (+ GPU 783 MiB) | 100 MiB | 17 | 9 | 4 | 100.00% |  |

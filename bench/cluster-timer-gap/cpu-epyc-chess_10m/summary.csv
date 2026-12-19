@@ -1,0 +1,3 @@
+run,dataset,protocol,impl,threads,status,consistent,time_median,time_min,time_max,time_mean,time_stdev,time_reps,ratio_to_tree,wall_median,peak_rss,peak_rss_min,peak_rss_max,peak_rss_above_baseline,nodes,leaves,depth,train_accuracy,test_accuracy,test_accuracy_ci95,gpu_peak,prune_median
+cpu-epyc-chess_10m,chess_10m,cart_depth10,tree,48,ok,True,0.03535,0.0318,0.0554,0.03679666666666667,0.004728525565436704,30,1.0,0.08230303699383512,451796992.0,445607936,457125888,445290496.0,17,9,4,1.0,,,,0.0
+cpu-epyc-chess_10m,chess_10m,c45_depth10_unpruned,tree,48,ok,True,0.042749999999999996,0.032600000000000004,0.0583,0.04383666666666666,0.005322786626501607,30,1.0,0.09005567897111177,454375424.0,446894080,456626176,447868928.0,17,9,4,1.0,,,,0.0001
