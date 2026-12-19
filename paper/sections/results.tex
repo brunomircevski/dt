@@ -92,12 +92,12 @@ On one core, \ImplSerialOpt{} builds CART trees 9.1$\times$ (MNIST8M) to 33$\tim
 
 \ImplGpu{} overlaps presorting with the upload (Section~\ref{sec:impl-gpu}). In contrast, cuML checks the inputs and XGBoost computes histogram bins after the upload. On HIGGS and MNIST8M, both libraries spend more time building a tree than \ImplGpu{} spends on all training steps combined. On ECBDL'14 15M and SOREL 4M, XGBoost builds the tree faster once the bins are ready, but binning alone takes longer than the entire \ImplGpu{} run.
 
-% Ten identical trees: bench/cluster-gpu-vs-others/identical-forest/ (job 735, 2026-12-01, 10 runs):
-% per extra tree (T10-T1)/9 vs GPU-Only's "build" section (76aaaabc, 30 runs), HIGGS d10 / MNIST8M: cuML 0.249/4.48 s, XGBoost 0.034/3.83 s against 0.061/1.33 s.
 % XGBoost quantile binning alone: 3.292 s (ECBDL 15M), 4.401 s (SOREL 4M), cluster-final-2026-12/vs-hopper-*/runs.csv timelines.
 % Libraries' build phases (cluster-final-2026-12/vs-hopper-{higgs,mnist8m}, 30 runs, build_seconds): HIGGS cuML 0.294 s,
-% XGBoost 0.241 s; MNIST8M cuML 4.562 s, XGBoost 4.477 s; GPU-Only totals (Table 3) 0.137 s and 1.89 s.
-To measure how much the libraries save by sharing data preparation, we train one tree and ten identical trees in separate runs. We divide the difference in mean training time by nine. On HIGGS, each additional tree costs 0.249\,s in cuML and 0.034\,s in XGBoost. On MNIST8M, the corresponding times are 4.48 and 3.83\,s.
+% XGBoost 0.241 s; MNIST8M cuML 4.562 s, XGBoost 4.477 s; GPU-Only totals 0.137023 s and 1.885663 s.
+% bench/cluster-gpu-vs-others/identical-forest/{higgs,mnist8m}/runs.csv (job 735, 10 runs):
+% mean train_seconds for 10 trees divided by 10, HIGGS / MNIST8M: cuML 0.281664/4.572381 s, XGBoost 0.081746/4.193299 s.
+On HIGGS and MNIST8M, cuML and XGBoost also build ten identical CART trees in one run, sharing data preparation. We compare each library's average time per tree with \ImplGpu{}'s full training time for one tree. \ImplGpu{} is 2.1--2.4$\times$ faster in three of the four comparisons. On HIGGS, XGBoost is 1.7$\times$ faster per tree than \ImplGpu{}.
 
 \subsection{CPU--GPU Cooperation on Deep Trees}
 \label{sec:deep}
