@@ -25,7 +25,7 @@ Medians in ms (old / `DT_NUMA=0` / new):
 
 * **28–36 threads up to 12% faster** (MNIST8M 5.5–12%, HIGGS 0–10%), 40–44 up to 4.4%, 48 the same (±1.6%). No case is slower beyond the run spread (the worst, dell HIGGS CART at 40 threads, +1.3%).
 * **`DT_NUMA=0` is no answer:** at 28 threads on epyc it matches the fix, but from 32 threads on it is 2–12% slower than the fix, and at 48 threads 4–12% slower than the old code.
-* **The rerun** of `cluster-cpu-scaling` at 28–44 threads (all three datasets, both nodes) confirms it: MNIST8M CART at 28 threads 22.6× on epyc (was 20.5×) and 20.0× on dell (17.7×); SOREL-20M on dell 26.6× at 36 threads (21.9×); every other point the same or faster.
+* **The rerun** of `cluster-cpu-scaling` at 28–44 threads (all three datasets, both nodes) confirms it: MNIST8M CART at 28 threads 22.6× on epyc (was 20.5×) and 20.0× on dell (17.7×); SOREL-20M on dell 23.8× at 36 threads (21.9×); every other point the same or faster.
 
 ## November 2026: `--hybrid`'s default `--handoff-rows` from every sweep
 
