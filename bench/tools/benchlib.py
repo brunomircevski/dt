@@ -927,14 +927,14 @@ def hardware_line(machine, gpu_used):
 # itself once the chart is redrawn from the new results. GPU runs (hopper,
 # ampere): one GPU timing rule, an 80 GB GPU, hand-off buffers only for
 # --hybrid, and ./tree without --gpu-startup (only the CUDA context untimed,
-# 17d8b2f3; cuML and XGBoost on the GPU nodes: 0cff6d1b, as 17d8b2f3 changed
-# only ./tree); ./tree's --gpu and --hybrid since 7f98876f (less RAM and VRAM:
+# 17d8b2f3; cuML and XGBoost since 78835ff2: ./tree's staging in their uploader,
+# 52-58 ms of set-up before, and XGBoost's default histogram cache on MNIST8M); ./tree's --gpu and --hybrid since 7f98876f (less RAM and VRAM:
 # their memory figures changed, and every case was measured again); every
 # other run (the CPU backends on the GPU nodes too): the final harness
 # (03c4e2d2; on the GPU nodes 17d8b2f3). A run on
 # dell1 is out of date too: the paper's dell is a 512 GB node (dell2-4, 8 of 16
 # memory channels); dell1 has 1 TB and every channel, 1.8x the bandwidth.
-FINAL_SINCE = {"cpu": "03c4e2d2", "gpuhost": "17d8b2f3", "gpu": "7f98876f", "gpulibs": "7c39d6a3"}
+FINAL_SINCE = {"cpu": "03c4e2d2", "gpuhost": "17d8b2f3", "gpu": "7f98876f", "gpulibs": "78835ff2"}
 # ./tree's GPU backends, as results (run.py) and power jobs (analyze.py) name them
 GPU_TREE_IMPLS = ("tree_cuda", "tree_gpu_only", "cuda", "gpuonly")
 GPU_LIBRARIES = ("cuml", "xgboost")

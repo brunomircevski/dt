@@ -392,7 +392,7 @@ def gpu_train_peak(samples, start, end):
 # ./tree's backends: one binary's command line and output.
 TREE_IMPLS = ("tree", "tree_cuda", "tree_gpu_only", "tree_simple")
 # The GPU libraries, run by cluster-gpu-vs-others' gpubench.py in its venv
-# (GPU_PYTHON); only when --impls names them (cluster-gpu-vs-others/one-tree).
+# (GPU_PYTHON); only when --impls names them (cluster-final-2026-12/vs-hopper-*).
 GPU_LIBRARIES = ("cuml", "xgboost")
 GPU_IMPLS = ("tree_cuda", "tree_gpu_only") + GPU_LIBRARIES
 GPUBENCH = B.BENCH / "cluster" / "gpubench.py"

@@ -18,7 +18,7 @@ Every run of a case grew the same tree (the same `tree_sha256`). The tables give
 
 ![chart](chart.png)
 
-- **Speed:** GPU only on the H100 takes 135 ms (CART) and 157 ms (C4.5), 2.2–2.3× faster than epyc's `--parallel` (305 and 341 ms); hybrid 138 and 161 ms, as fast at depth 10. The A100 takes 179 and 203 ms (hybrid 181 and 205 ms). dell (a 512 GB node) takes 540 and 665 ms, 1.8–2.0× epyc.
+- **Speed:** GPU only on the H100 takes 136 ms (CART) and 158 ms (C4.5), 2.2× faster than epyc's `--parallel` (305 and 341 ms); hybrid 139 and 163 ms, as fast at depth 10. The A100 takes 180 and 204 ms (hybrid 182 and 206 ms). dell (a 512 GB node) takes 540 and 665 ms, 1.8–2.0× epyc.
 - **Optimized and baseline:** `--optimized` takes 7.89 s (CART) and 7.43 s (C4.5) on epyc, 22–26× `--parallel`, and 12.8 s and 12.6 s on dell. `--baseline` takes 237–259 s on both: 30–35× `--optimized` on epyc, 19–20× on dell.
 - **Accuracy:** CART reaches 70.5% on the test set, C4.5 63.7%.
 - **Memory:** VRAM 2.8 GB for GPU only, 3.2–3.3 GB for hybrid (its hand-off buffers). GPU only and hybrid need 1.5 GB of RAM, `--parallel` 5.7 GB, `--optimized` 3.5 GB, `--baseline` 1.4 GB.
@@ -36,7 +36,7 @@ Every run of a case grew the same tree (the same `tree_sha256`). The tables give
 | dell, --optimized, one thread | 30 | 12.8 s | 12.6 s | 3.5 | – |
 | epyc, parallel, both sockets | 30 | 305 ms | 341 ms | 5.7 | – |
 | dell, parallel, both sockets | 30 | 540 ms | 665 ms | 5.7 | – |
-| hopper, CUDA hybrid | 30 | 138 ms | 161 ms | 1.5 | 3.3 |
-| ampere, CUDA hybrid | 30 | 181 ms | 205 ms | 1.4 | 3.2 |
-| hopper, CUDA, GPU only | 30 | 135 ms | 157 ms | 1.5 | 2.8 |
-| ampere, CUDA, GPU only | 30 | 179 ms | 203 ms | 1.5 | 2.8 |
+| hopper, CUDA hybrid | 30 | 139 ms | 163 ms | 1.5 | 3.3 |
+| ampere, CUDA hybrid | 30 | 182 ms | 206 ms | 1.4 | 3.2 |
+| hopper, CUDA, GPU only | 30 | 136 ms | 158 ms | 1.5 | 2.8 |
+| ampere, CUDA, GPU only | 30 | 180 ms | 204 ms | 1.5 | 2.8 |

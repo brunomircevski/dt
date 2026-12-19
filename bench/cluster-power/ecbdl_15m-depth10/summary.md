@@ -89,10 +89,10 @@ Time per tree (./tree's train time) against the first tree of each process and t
 | Serial-Opt | hopper | C4.5 | 259 s | 259 s (+0.0%) | – | – | – | – | – |
 | Multicore | hopper | CART | 8.53 s | 8.82 s (-3.3%) ! | – | – | – | – | – |
 | Multicore | hopper | C4.5 | 9.11 s | 9.34 s (-2.5%) | – | – | – | – | – |
-| GPU | hopper | CART | 2.56 s | 2.65 s (-3.4%) ! | 2.41 s (+6.2%) ! | 30 | `cluster-final-2026-12/vs-hopper-ecbdl_15m` | 0.90 s / 0.80 s | -3.8% / -3.2% |
+| GPU | hopper | CART | 2.56 s | 2.65 s (-3.4%) ! | 2.38 s (+7.5%) ! | 30 | `cluster-final-2026-12/vs-hopper-ecbdl_15m` | 0.90 s / 0.78 s | -4.5% / -3.8% |
 | GPU | hopper | C4.5 | 2.6 s | 2.63 s (-1.1%) | 2.4 s (+8.5%) ! | 30 | `cluster-final-2026-12/vs-hopper-ecbdl_15m` | 0.93 s / 0.78 s | -4.8% / -3.9% |
-| Hybrid | hopper | CART | 2.54 s | 2.6 s (-2.6%) | 2.42 s (+5.0%) ! | 30 | `cluster-final-2026-12/vs-hopper-ecbdl_15m` | 0.89 s / 0.82 s | -2.8% / -2.3% |
-| Hybrid | hopper | C4.5 | 2.58 s | 2.67 s (-3.2%) ! | 2.48 s (+4.2%) ! | 30 | `cluster-final-2026-12/vs-hopper-ecbdl_15m` | 0.93 s / 0.87 s | -2.7% / -2.4% |
+| Hybrid | hopper | CART | 2.54 s | 2.6 s (-2.6%) | 2.4 s (+5.6%) ! | 30 | `cluster-final-2026-12/vs-hopper-ecbdl_15m` | 0.89 s / 0.80 s | -3.2% / -2.6% |
+| Hybrid | hopper | C4.5 | 2.58 s | 2.67 s (-3.2%) ! | 2.46 s (+4.9%) ! | 30 | `cluster-final-2026-12/vs-hopper-ecbdl_15m` | 0.93 s / 0.85 s | -3.2% / -2.8% |
 
 ### Warm-up check
 

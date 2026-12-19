@@ -5,23 +5,24 @@ timed on each side and where the comparison is still not even. Results,
 settings and the scripts are in
 [bench/cluster-gpu-vs-others](../bench/cluster-gpu-vs-others/BENCHMARK.md)
 (one CART tree per fresh process, depth ≤ 10, no pruning, hopper's H100;
-2026-11-18, job 397, 10 runs a case, ./tree at 7c39d6a3; HIGGS at depth ≤ 30:
-job 410, ./tree at 608b387f).
+2026-12-19, job 507, 30 runs a case, all five GPU datasets and HIGGS at
+depth ≤ 30, the runs in
+[cluster-final-2026-12](../bench/cluster-final-2026-12/BENCHMARK.md)).
 
 ## The result in one sentence
 
 In a fresh process, `./tree --gpu-only` trains an **exact** CART tree (every
 distinct value tested, byte-identical to the CPU backends) of depth ≤ 10 on
-one H100 **2.4–2.5× faster than cuML 26.10** and **2.4–3.3× faster than
-XGBoost 3.4.1** on HIGGS and MNIST8M, from the same host data through the same
-upload code. cuML and XGBoost split only at 128 and 256 histogram bins: their
-trees are comparable, not identical, and their test accuracy is within 0.05
+one H100 **1.9–3.2× faster than cuML 26.10** and **1.9–3.7× faster than
+XGBoost 3.4.1** on SUSY, HIGGS, MNIST8M, ECBDL'14 15M and SOREL 4M, from the
+same host data through the same upload code. cuML and XGBoost split only at 128 and 256 histogram bins: their
+trees are comparable, not identical, and their test accuracy is within 0.18
 points. The totals are the comparison; each tool's phases have its own
 boundaries and only explain where its time goes.
 
 On a deep tree the gap widens: HIGGS at depth ≤ 30 (2.2M nodes) takes
-`./tree --hybrid` 0.84 s and `--gpu-only` 0.96 s, cuML 4.5 s (4.7× `--gpu-only`) and
-XGBoost 23.8 s (24.8×). There the libraries' trees are 8–21% larger and test
+`./tree --hybrid` 0.61 s and `--gpu-only` 0.88 s, cuML 3.8 s (4.3× `--gpu-only`) and
+XGBoost 24.0 s (27.2×). There the libraries' trees are 8–21% larger and test
 0.58 points lower.
 
 ## Why the design is faster
@@ -35,7 +36,7 @@ grows with rows, not with nodes × bins.
 
 Histogram libraries bin first and then build per-node class × bin × feature
 histograms. XGBoost's binning is a separate, measured step
-(`QuantileDMatrix`: 0.15 s on HIGGS, 2.3 s on MNIST8M). cuML computes its
+(`QuantileDMatrix`: 0.13 s on HIGGS, 2.3 s on MNIST8M). cuML computes its
 128 quantiles from a row sample inside its fit (about 0.2 ms of GPU time,
 `nsys`), so its time is almost all tree construction. A per-kernel comparison
 of the libraries' tree construction with ./tree's has not been made.
@@ -68,17 +69,20 @@ The same for every tool (`bench/tools/cluster/gpubench.py` for the libraries, ./
 - One fresh process per run, no warm-up, exactly one tree. The tools'
   runs are interleaved in a new shuffled order each repetition (one
   `bench/tools/run.py` per dataset).
-- VRAM: peak `nvidia-smi` memory above idle, sampled from outside for every
-  tool and the whole process.
+- VRAM: peak `nvidia-smi` memory above idle, sampled from outside every
+  10 ms for every tool, within its training window (the same as the whole
+  process's peak in every case measured).
 - Prediction, accuracy and the tree walk run after the timer.
 
 ## Fairness
 
 **Matched:** the same rows, features and depth limit, no sampling, no pruning;
 the same GPU (hopper's H100, GPU 2) on an exclusive node; the same host data
-in the same layout (column-major float32); the same upload code (4
-page-locked 32 MB buffers on the GPU's NUMA node, up to 32 copy threads
-pinned to its CPUs, asynchronous copies; each library row records
+in the same layout (column-major float32); the same upload code (one
+128 MiB huge-page block registered with CUDA on the GPU's NUMA node, used as
+4 buffers of 32 MiB, up to 32 copy threads pinned to its CPUs, asynchronous
+copies; `src/build/pinned_host.h` since 2026-12-19, before which the
+libraries' copy allocated 4 `cudaMallocHost` buffers, 35–40 ms slower; each library row records
 `uploader_cpus`, and gpubench.py stops if they are unpinned); the same untimed start-up (import and bare
 context) and the same lazy kernel loading; every tool pays its own
 preprocessing (presort against binning) and allocations inside the timer.
@@ -101,7 +105,7 @@ preprocessing (presort against binning) and allocations inside the timer.
    every distinct value. Their trees differ from the exact tree in a few nodes
    on HIGGS (2,039 and 2,031 against 2,029) and are the same size on MNIST8M.
 2. **VRAM:** cuML needs half of ./tree's memory (25 against 49 GiB on
-   MNIST8M). XGBoost needs more (67 GiB).
+   MNIST8M). XGBoost needs more (73 GiB with its default histogram cache).
 
 **What changed on 2026-11-18:** until then each library uploaded its input its
 own way inside its fit (cuML from pageable row-major NumPy, which on MNIST8M
@@ -122,13 +126,13 @@ cost or MinSplit), so the libraries run CART only.
 * **./tree --hybrid is a CPU + GPU hybrid:** nodes below `--handoff-rows`
   (10 × features within [1024, 16384], with a depth limit D at most 2^D and
   4096) go to the CPU.
-  At depth 10 on these datasets its build is the same as `--gpu-only`'s and its
-  set-up 0.1 s longer; at depth 30 on HIGGS its build is 0.22 s shorter, 1.14×
-  faster in all.
+  At depth 10 on these datasets it takes the same time as `--gpu-only`
+  (within 5%; its hand-off buffers share the upload block since 1f68e858);
+  at depth 30 on HIGGS its build is 0.28 s shorter, 1.46× faster in all.
 * **Memory cost of exactness:** ./tree keeps presorted 8-byte entries for every
-  value: more VRAM than cuML on both datasets, less than XGBoost on MNIST8M.
+  value: more VRAM than cuML on every dataset, less than XGBoost on MNIST8M.
 * **Depth:** against the GPU libraries the lead grows with depth (HIGGS:
-  2.4–2.5× at depth 10, 4.7× and 24.8× at depth 30), because their build
+  3.0–3.2× at depth 10, 4.3× and 27.2× at depth 30), because their build
   works per node. Against ./tree's own CPU backend it shrinks (HIGGS CART
   against epyc: 4× at depth 10, 1.1× unlimited), and depth 10 underfits
   ([PERFORMANCE.md](PERFORMANCE.md#october-2026-what-the-benchmarks-showed-mordor3-cluster)).

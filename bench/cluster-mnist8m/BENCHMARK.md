@@ -18,7 +18,7 @@ Every run of a case grew the same tree (the same `tree_sha256`), the same as in 
 
 ![chart](chart.png)
 
-- **Speed:** GPU only on the H100 takes 2.05 s (CART) and 2.07 s (C4.5), 1.45–1.50× faster than epyc's `--parallel` (2.97 and 3.10 s); hybrid 1.93 and 1.95 s. The A100 takes 2.88–2.92 s, as fast as epyc. dell's `--parallel` on a 512 GB node takes 6.65 and 7.54 s, 2.2–2.4× epyc. 784 features keep the CPU close to the GPUs.
+- **Speed:** GPU only on the H100 takes 2.05 s (CART) and 2.08 s (C4.5), 1.45–1.50× faster than epyc's `--parallel` (2.97 and 3.10 s); hybrid 1.93 and 1.95 s. The A100 takes 2.88–2.92 s, as fast as epyc. dell's `--parallel` on a 512 GB node takes 6.65 and 7.54 s, 2.2–2.4× epyc. 784 features keep the CPU close to the GPUs.
 - **Optimized and baseline:** `--optimized` takes 115 s (CART) and 114 s (C4.5) on epyc, 37–39× `--parallel`, and 205 s and 207 s on dell. `--baseline` takes 1,896–2,166 s: 16–17× `--optimized` on epyc, 10× on dell.
 - **Accuracy:** CART 84.5% on the test set, C4.5 74.7%. Test accuracy is above training accuracy: the training digits are distorted copies, harder than the original test digits.
 - **Memory:** VRAM 48.5–48.9 GB. GPU only and hybrid need 24 GB of RAM, `--parallel` 74 GB, `--optimized` 71 GB, `--baseline` 24 GB.
@@ -37,6 +37,6 @@ Every run of a case grew the same tree (the same `tree_sha256`), the same as in 
 | epyc, parallel, both sockets | 30 | 2.97 s | 3.1 s | 74.0 | – |
 | dell, parallel, both sockets | 30 | 6.65 s | 7.54 s | 74.0 | – |
 | hopper, CUDA hybrid | 30 | 1.93 s | 1.95 s | 24.0 | 48.7 |
-| ampere, CUDA hybrid | 30 | 2.9 s | 2.88 s | 24.1 | 48.9 |
-| hopper, CUDA, GPU only | 30 | 2.05 s | 2.07 s | 24.1 | 48.6 |
+| ampere, CUDA hybrid | 30 | 2.91 s | 2.88 s | 24.1 | 48.9 |
+| hopper, CUDA, GPU only | 30 | 2.05 s | 2.08 s | 24.1 | 48.6 |
 | ampere, CUDA, GPU only | 30 | 2.92 s | 2.91 s | 24.1 | 48.5 |

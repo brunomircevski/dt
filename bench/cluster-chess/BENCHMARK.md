@@ -43,9 +43,9 @@ Training time (`train total`: presort and build, on CUDA also GPU setup and uplo
 
 | CART, no pruning | 1M | 10M | 100M | 1000M |
 |---|--:|--:|--:|--:|
-| CUDA hybrid · hopper (H100 PCIe + 32 threads) | 47 ms (30) | 61 ms (30) | **94 ms** (30) | **618 ms** (30) |
-| CUDA hybrid · ampere (A100 80GB PCIe + 48 threads) | 43 ms (30) | 54 ms (30) | 112 ms (30) | 1.01 s (30) |
-| GPU only · hopper | 49 ms (30) | 61 ms (30) | 94 ms (30) | 629 ms (30) |
+| CUDA hybrid · hopper (H100 PCIe + 32 threads) | 48 ms (30) | 61 ms (30) | **94 ms** (30) | **618 ms** (30) |
+| CUDA hybrid · ampere (A100 80GB PCIe + 48 threads) | 44 ms (30) | 54 ms (30) | 113 ms (30) | 1.01 s (30) |
+| GPU only · hopper | 50 ms (30) | 62 ms (30) | 94 ms (30) | 630 ms (30) |
 | GPU only · ampere | 44 ms (30) | 52 ms (30) | 112 ms (30) | 1.02 s (30) |
 | Parallel · epyc (EPYC 9255, 48 threads) | **19 ms** (30) | **38 ms** (30) | 157 ms (30) | 1.54 s (30) |
 | Parallel · dell (Xeon 6542Y, 48 threads) | 49 ms (30) | 67 ms (30) | 321 ms (30) | 3.77 s (30) |
@@ -56,10 +56,10 @@ Training time (`train total`: presort and build, on CUDA also GPU setup and uplo
 
 | C4.5, no pruning | 1M | 10M | 100M | 1000M |
 |---|--:|--:|--:|--:|
-| CUDA hybrid · hopper | 48 ms (30) | 59 ms (30) | **99 ms** (30) | **669 ms** (30) |
-| CUDA hybrid · ampere | 44 ms (30) | 54 ms (30) | 118 ms (30) | 1.09 s (30) |
-| GPU only · hopper | 50 ms (30) | 62 ms (30) | 100 ms (30) | 692 ms (30) |
-| GPU only · ampere | 45 ms (30) | 54 ms (30) | 119 ms (30) | 1.08 s (30) |
+| CUDA hybrid · hopper | 49 ms (30) | 61 ms (30) | **100 ms** (30) | **670 ms** (30) |
+| CUDA hybrid · ampere | 45 ms (30) | 55 ms (30) | 119 ms (30) | 1.09 s (30) |
+| GPU only · hopper | 51 ms (30) | 64 ms (30) | 101 ms (30) | 693 ms (30) |
+| GPU only · ampere | 46 ms (30) | 55 ms (30) | 120 ms (30) | 1.08 s (30) |
 | Parallel · epyc | **22 ms** (30) | **46 ms** (30) | 189 ms (30) | 1.85 s (30) |
 | Parallel · dell | 59 ms (30) | 77 ms (30) | 384 ms (30) | 4.37 s (30) |
 | Optimized · epyc | 26 ms (10) | 267 ms (10) | 2.41 s (10) | 42.13 s (30) |
@@ -79,9 +79,9 @@ Peak memory (the same for CART and C4.5 within 0.01 GiB):
 | VRAM, CUDA hybrid (hopper / ampere) | 0.53 / 0.49 GiB | 0.88 / 0.85 GiB | 3.44 / 3.41 GiB | 25.4 / 25.4 GiB |
 | VRAM, GPU only (hopper / ampere) | 0.51 / 0.47 GiB | 0.73 / 0.70 GiB | 2.94 / 2.91 GiB | 24.9 / 24.9 GiB |
 
-- **Up to 10M rows epyc's 48 threads are the fastest:** 19–22 ms at 1M, 2.0–2.6× faster than the fastest GPU run (the A100's 43–45 ms, the H100's 47–50 ms), and 38–46 ms at 10M (1.2–1.4× the A100, 1.3–1.6× the H100). There a GPU run is mostly its timed setup (39–56 ms, against a build of 4–6 ms).
-  - From 100M rows on the H100 leads: hybrid is 1.7× (CART) to 1.9× (C4.5) faster than epyc at 100M (94–99 ms) and **2.5–2.8× at 1000M** (0.62–0.67 s); GPU only is within 1–3% of hybrid at 100M and 2–3% slower at 1000M (0.63–0.69 s).
-  - The A100 is 1.4–1.6× faster than epyc at 100M (112–119 ms) and 1.5–1.7× at 1000M (1.01–1.09 s), hybrid and GPU only alike.
+- **Up to 10M rows epyc's 48 threads are the fastest:** 19–22 ms at 1M, 2.0–2.6× faster than the fastest GPU run (the A100's 44–46 ms, the H100's 48–51 ms), and 38–46 ms at 10M (1.2–1.4× the A100, 1.3–1.6× the H100). There a GPU run is mostly its timed setup (39–56 ms, against a build of 4–6 ms).
+  - From 100M rows on the H100 leads: hybrid is 1.7× (CART) to 1.9× (C4.5) faster than epyc at 100M (94–100 ms) and **2.5–2.8× at 1000M** (0.62–0.67 s); GPU only is within 1–3% of hybrid at 100M and 2–3% slower at 1000M (0.63–0.69 s).
+  - The A100 is 1.4–1.6× faster than epyc at 100M (112–120 ms) and 1.5–1.7× at 1000M (1.01–1.09 s), hybrid and GPU only alike.
 - **From 100M to 1000M** (10× the rows) the time grows 6.6–6.9× on the H100 (its fixed setup is a smaller share at 1000M), 9.0–9.2× on the A100, 9.8× on epyc and 11.4–11.7× on dell.
 - **epyc is 2.0× faster than dell at 100M rows and 2.4× at 1000M**, where dell's 48 threads share 8 memory channels; 1.7–1.8× at 10M and 2.6–2.7× at 1M, where dell's fixed costs dominate.
 - **Memory is linear in the rows:** 43 bytes per row with `--parallel` (40.6 GiB for 1000M rows, 2G values: 22 bytes per value) and 27 bytes per row of VRAM (25.4 GiB of the 80 GB). Every size fits on every GPU; the 40 GB A100s of ampere would hold the 1000M set too. A CUDA run needs about a quarter of the host RAM of a `--parallel` run (9.65 GiB hybrid, 9.70 GiB GPU only at 1000M; 24.9 GiB before 7f98876f), `--baseline` about half (21.4 GiB).

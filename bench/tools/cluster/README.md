@@ -128,7 +128,7 @@ case, the data staged in `/dev/shm` and a 2 s CPU warm-up before every run
 
 | Node | Job | Runs |
 |---|---|---|
-| hopper | 341 | `--hybrid` and `--gpu-only` on every test set and chess; cluster-gpu-vs-others `one-tree/` |
+| hopper | 341 | `--hybrid` and `--gpu-only` on every test set and chess; cluster-gpu-vs-others `one-tree/` (removed 2026-12-19, in git at 9ca7d60d) |
 | hopper | 342, 343 | hybrid-vs-gpu-only (MNIST8M, SOREL 4M; HIGGS), cluster-profiling (343) |
 | ampere | 344, 345 | `--hybrid` and `--gpu-only` on every test set and chess; hybrid-vs-gpu-only |
 | epyc1 | 346 | `--parallel` on every dataset, thread scaling (HIGGS, MNIST8M) |
@@ -149,11 +149,15 @@ copy in RAM would add its full size to the peak. The dell4 HIGGS runs with a
 `bench/cluster-cpu-scaling/dell-warmup-0.25s-2026-12-17/`. The 10-run results
 these runs replaced are in git at bc69f7ed.
 
+### The 2026-12-19 GPU rerun (continuous timer, matched staging)
+
+./tree's `train total` became one continuous interval and the libraries' uploader got ./tree's staging (one huge-page block, 18–26 ms instead of 52–58 ms of set-up); XGBoost runs with its default histogram cache on MNIST8M. On hopper (`--exclusive`, ./tree built at 700de5b7, rows `TREE_GIT_DESCRIBE=78835ff2`, the same `src/`): job 507, `cluster-final-2026-12/vs-hopper-*` (all five GPU datasets and HIGGS at depth ≤ 30, 30 runs a case, the protocol of jobs 420–421); job 508, `cluster-gpu-vs-others/identical-forest/{higgs,mnist8m}` (10 runs). Older GPU runs whose timeline was recorded got their continuous time from it (`bench/tools/continuous_train.py`); the CPU runs were kept ([cluster-timer-gap](../../cluster-timer-gap/BENCHMARK.md): 0.3–1 ms, at most 0.35% of a paper cell). Jobs 501/502 (epyc1, dell2) measured that gap; 503/504 probed the libraries' settings; 506 validated the harness.
+
 ### The 2026-12-18 runs for the papers (`bench/cluster-final-2026-12/`)
 
 One `run.py` per dataset on hopper with ./tree `--gpu-only` and `--hybrid`,
-cuML and XGBoost interleaved, 30 runs a case (jobs 420, 421), the single
-source of the papers' GPU columns; `--optimized` on full ECBDL'14, ECBDL'14
+cuML and XGBoost interleaved, 30 runs a case (jobs 420, 421; replaced on
+2026-12-19 by job 507, above, in git at 9ca7d60d); `--optimized` on full ECBDL'14, ECBDL'14
 15M and SOREL 4M on epyc2 (jobs 422, 423, 10 runs); rpart on SUSY into
 `cluster-cpu-vs-others/vs-epyc-susy` (job 423). Plans:
 `plans/final-2026-12-*.txt` (git-ignored); [the benchmark](../../cluster-final-2026-12/BENCHMARK.md).

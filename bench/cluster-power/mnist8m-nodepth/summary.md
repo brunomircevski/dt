@@ -57,7 +57,7 @@ Time per tree (./tree's train time) against the first tree of each process and t
 | Multicore | epyc | C4.5 | 16.7 s | 16.7 s (+0.1%) | – | – | – | – | – |
 | Multicore | hopper | CART | 27.8 s | 27.8 s (+0.1%) | – | – | – | – | – |
 | Multicore | hopper | C4.5 | 33.1 s | 33.1 s (+0.1%) | – | – | – | – | – |
-| GPU | hopper | CART | 11.7 s | 11.7 s (+0.1%) | 11.8 s (-1.2%) | 30 | `hybrid-vs-gpu-only/gpuonly-hopper-mnist8m` | 0.50 s / 0.66 s | – |
+| GPU | hopper | CART | 11.7 s | 11.7 s (+0.1%) | 11.8 s (-1.3%) | 30 | `hybrid-vs-gpu-only/gpuonly-hopper-mnist8m` | 0.50 s / 0.66 s | – |
 | GPU | hopper | C4.5 | 14.6 s | 14.3 s (+1.6%) | 14.9 s (-2.1%) | 30 | `hybrid-vs-gpu-only/gpuonly-hopper-mnist8m` | 0.53 s / 0.69 s | – |
 | Hybrid | hopper | CART | 7.43 s | 7.42 s (+0.1%) | 7.39 s (+0.6%) | 30 | `hybrid-vs-gpu-only/cuda-hopper-mnist8m` | 0.47 s / 0.51 s | – |
 | Hybrid | hopper | C4.5 | 8.86 s | 8.85 s (+0.0%) | 8.77 s (+1.0%) | 30 | `hybrid-vs-gpu-only/cuda-hopper-mnist8m` | 0.59 s / 0.52 s | – |
