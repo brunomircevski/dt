@@ -30,7 +30,9 @@ cut and the whole tree is 81 deep.
 On a smaller scale, float's wider rounding margins also make the CPU bounds
 skip fewer cuts, which is why SUSY and HIGGS are slower even at depth 10.
 
-The experiment is on the local branch `fp32-experiment`.
+The experiment (`make FLOAT=1` built `./tree_f32` with float split scoring)
+was on the local branch `fp32-experiment`, deleted unmerged on 2026-12-19;
+the numbers above are its record.
 
 ## What the compared implementations use
 

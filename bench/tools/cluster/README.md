@@ -52,11 +52,13 @@ a case since 2026-12-16 (10 for the one-thread runs of minutes to hours; until
 then 10, and until 2026-11-21 3 where one run took over an hour). The
 libraries of `vs` share one `run.py` per dataset, and so do ./tree's GPU
 backends, cuML and XGBoost on hopper (`gpulibs`; the libraries in
-`~/gpu-dt-bench/venv`), so their runs interleave. It runs from `~/dt-final`, a fresh clone with its own build
-and tools, so `~/dt` cannot change it.
+`~/gpu-dt-bench/venv`), so their runs interleave. It runs from `~/dt` at the commit to measure, with
+a clean tree; don't edit, pull or stash there until the jobs finish (until
+2026-12-19 it ran from a separate clone, `~/dt-final`, which the older
+results name).
 
 ```bash
-git clone git@github.com:brunomircevski/dt.git ~/dt-final && cd ~/dt-final
+cd ~/dt   # first time only: the two data links below
 ln -s ~/datasets bench/tools/data; ln -s ~/datasets datasets
 sbatch -p dell ... bench/tools/setup.sh   # R and the JDK: ~/micromamba/envs/dtbench/bin on PATH (job.sh adds it)
 TREE_GIT_DESCRIBE="$(git describe --always --abbrev=12)" sbatch bench/tools/cluster/build.sh

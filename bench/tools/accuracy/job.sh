@@ -16,7 +16,7 @@ trap 'rm -rf "$TMPDIR"' EXIT
 trap 'exit 143' TERM INT
 DTBENCH="${DTBENCH:-$HOME/micromamba/envs/dtbench}"
 [ ! -d "$DTBENCH/bin" ] || export PATH="$DTBENCH/bin:$PATH"
-export ACC_TOOLS="${ACC_TOOLS:-$HOME/dt-final/bench/tools/.tools}"  # weka.jar, bounce.jar, yadt/
+export ACC_TOOLS="${ACC_TOOLS:-$SLURM_SUBMIT_DIR/bench/tools/.tools}"  # weka.jar, bounce.jar, yadt/
 export PYTHONUNBUFFERED=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 echo "job $SLURM_JOB_ID on $(hostname), ${SLURM_CPUS_PER_TASK:-?} CPUs, $(date '+%F %T'), commit ${TREE_GIT_DESCRIBE:-?}"
 if [ "$SIDE" = gpu ]; then

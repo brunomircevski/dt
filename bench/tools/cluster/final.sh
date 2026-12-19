@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The final benchmark (the paper's data): every result in bench from one
-# build, in one go. Run it on the mordor3 login node in a clean clone at the
-# commit to measure (~/dt-final), after build.sh:
+# build, in one go. Run it on the mordor3 login node from ~/dt, clean and at
+# the commit to measure, after build.sh (don't edit or pull ~/dt while it runs):
 #
 #   bench/tools/cluster/final.sh -t      # the quick check: one run of each kind of job, into cluster-test/
 #   bench/tools/cluster/final.sh -n      # write the plan files only (bench/tools/cluster/plans/final-*.txt)

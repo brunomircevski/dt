@@ -14,8 +14,10 @@ bc6384e2). Every agent measured on mordor3 under the same rules:
 
 Each proposal's own report (method, full tables, spreads) is
 `docs/experiments/2026-12-pNN-*.md`, with raw results in
-`docs/experiments/data/pNN/`. Its code is on the branch named below; nothing
-was pushed or merged.
+`docs/experiments/data/pNN/`. Its code was on the branch named below (never
+pushed). The merged ones are in main (see "Final merge decisions"); all the
+branches were deleted on 2026-12-19, so the dropped proposals' code is gone and
+these write-ups, their data and the drop reasons below are the record.
 
 **How the verdicts are weighted** (the user's rules, 2026-12-13):
 - results at depth 10 count more than at unlimited depth;
