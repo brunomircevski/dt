@@ -155,7 +155,11 @@ Faster implementations almost always use less energy per tree because server pow
 
 On MNIST8M without a maximum depth (Fig.~\ref{fig:energy}b), \ImplHybrid{} keeps \texttt{hopper}'s CPUs busy. Compared with \ImplGpu{}, this CPU work more than doubles CPU power and raises server power by nearly 60\,\%. Yet \ImplHybrid{}'s 1.65$\times$ speedup more than offsets that increase, reducing energy per tree by 3\,\% relative to \ImplGpu{}. Both GPU-based implementations still use 27--29\,\% less energy than \ImplParallel{} on \texttt{epyc}, even though running \ImplParallel{} on \texttt{hopper} uses 2.4$\times$ as much energy as on \texttt{epyc}.
 
-% paper/tools/charts.py energy (bench/cluster-power)
+% paper/tools/charts.py energy; numbers from bench/cluster-power/{ecbdl_15m-depth10,mnist8m-nodepth}/summary.csv
+% (C4.5; hopper without its three unused GPUs, as in the figure: energy_wo_unused_gpus_J, every GPU but GPU 2 removed).
+% ECBDL'14 15M: Serial Base. 685 kJ / Serial Opt. 40.2 kJ = 17.0x; / Parallel 2.56 kJ = 15.7x; GPU-Only 1.48 kJ = -42.2 %;
+% Serial Base./GPU-Only 464x; server power 264-598 W. MNIST8M: Hybrid 1.645x faster, CPU power 2.22x, server power +59 %,
+% energy -3.3 %; GPU-Only 7.47 kJ and Hybrid 7.23 kJ vs Parallel 10.2 kJ: -26.7 / -29.1 %; Parallel on hopper 24.9 kJ = 2.44x.
 \begin{figure}[tbp]
 \centering
 \includegraphics[width=\textwidth]{results-energy.pdf}
