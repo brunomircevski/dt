@@ -4,6 +4,7 @@
 // timing for --profile, and the page-locked staging buffers for copies
 // between host and device. Included only by gpu_grower.cu.
 
+#include "build/pinned_host.h"
 #include "core/thread_pool.h"
 #include "core/trace.h"
 
@@ -257,55 +258,7 @@ private:
   std::vector<Pending> pending_;
 };
 
-// The CPUs of the GPU's NUMA node that this process may use; empty if that
-// is unknown or the machine has a single node.
-std::vector<int> gpuNodeCpus() {
-  int device = 0;
-  char busId[32] = {};
-  if (cudaGetDevice(&device) != cudaSuccess ||
-      cudaDeviceGetPCIBusId(busId, sizeof busId, device) != cudaSuccess) {
-    return {};
-  }
-  std::string id(busId);
-  std::transform(id.begin(), id.end(), id.begin(), [](unsigned char c) { return std::tolower(c); });
-  int node = -1;
-  if (std::FILE *file = std::fopen(("/sys/bus/pci/devices/" + id + "/numa_node").c_str(), "r")) {
-    if (std::fscanf(file, "%d", &node) != 1) {
-      node = -1;
-    }
-    std::fclose(file);
-  }
-  std::FILE *file =
-      node < 0 ? nullptr
-               : std::fopen(("/sys/devices/system/node/node" + std::to_string(node) + "/cpulist").c_str(), "r");
-  if (!file) {
-    return {};
-  }
-  cpu_set_t allowed;
-  CPU_ZERO(&allowed);
-  sched_getaffinity(0, sizeof allowed, &allowed);
-  std::vector<int> cpus;
-  int first = 0;
-  while (std::fscanf(file, "%d", &first) == 1) {
-    int last = first;
-    if (std::fscanf(file, "-%d", &last) != 1) {
-      last = first;
-    }
-    for (int cpu = first; cpu <= last; ++cpu) {
-      if (cpu < CPU_SETSIZE && CPU_ISSET(cpu, &allowed)) {
-        cpus.push_back(cpu);
-      }
-    }
-    if (std::fgetc(file) != ',') {
-      break;
-    }
-  }
-  std::fclose(file);
-  if (static_cast<int>(cpus.size()) == CPU_COUNT(&allowed)) {
-    return {}; // one node (or only its CPUs allowed): nothing to choose
-  }
-  return cpus;
-}
+using pinned::gpuNodeCpus; // (pinned_host.h)
 
 // Page-locked staging buffers for copies between the GPU and pageable memory
 // (GpuGrower::uploadStaged, downloadStaged). Allocating them takes tens of
@@ -353,34 +306,14 @@ struct Staging {
   std::vector<int> nodeCpus; // gpuNodeCpus(), set by prepare()
   std::size_t pinnedBytes = 0; // page-locked so far
 
-  // `bytes` of page-locked memory, on the calling thread's node.
+  // `bytes` of page-locked memory, on the calling thread's node (huge pages,
+  // pinned_host.h: the GPU libraries' benchmark upload uses the same).
   char *allocatePinned(std::size_t bytes) {
     pinnedBytes += bytes;
-    // 2 MiB aligned and on huge pages: page-locking faults the pages in,
-    // with huge pages 4x faster (see PinnedBuffer).
-    constexpr std::size_t kHuge = std::size_t{2} << 20;
-    const std::size_t rounded = (bytes + kHuge - 1) / kHuge * kHuge;
-    void *mapped = mmap(nullptr, rounded + kHuge, PROT_READ | PROT_WRITE,
-                        MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE, -1, 0);
-    if (mapped == MAP_FAILED) {
-      throw std::bad_alloc();
-    }
-    const auto address = reinterpret_cast<std::uintptr_t>(mapped);
-    const std::uintptr_t aligned = (address + kHuge - 1) / kHuge * kHuge;
-    if (aligned > address) {
-      munmap(mapped, aligned - address);
-    }
-    if (const std::uintptr_t tail = address + rounded + kHuge - (aligned + rounded); tail > 0) {
-      munmap(reinterpret_cast<void *>(aligned + rounded), tail);
-    }
-    char *memory = reinterpret_cast<char *>(aligned);
-    madvise(memory, rounded, MADV_HUGEPAGE); // only a hint
-    if (cudaHostRegister(memory, rounded, cudaHostRegisterDefault) != cudaSuccess) {
-      (void)cudaGetLastError(); // cannot register: the runtime's own page-locked memory
-      munmap(memory, rounded);
-      void *fallback = nullptr;
-      CUDA_CHECK(cudaMallocHost(&fallback, bytes));
-      return static_cast<char *>(fallback);
+    char *memory = pinned::allocateHugePinned(bytes);
+    if (!memory) {
+      throw std::runtime_error("Cannot allocate " + std::to_string(bytes) +
+                               " bytes of page-locked memory");
     }
     return memory;
   }

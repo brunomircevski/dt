@@ -138,8 +138,15 @@ void printResults(const Tree &tree, const LoadedData &data, const TrainTimings &
   printMs("presort", timings.presortSeconds);
   printMs("build", timings.buildSeconds);
   printMs("prune", timings.pruneSeconds);
+  // Outside every phase above: the grower's construction, the split rules'
+  // tables, the steps between phases.
+  printMs("other", timings.otherSeconds());
+  // One interval from trainTree()'s start to the finished tree (the phases
+  // and "other" add up to it).
   printMs("train total", timings.total());
   printMs("evaluate", results.evalSeconds);
+  std::cout << "  train unix " << std::fixed << std::setprecision(6) << timings.startUnix << " "
+            << timings.endUnix << "\n";
   // When each section of the training ran (ms since train total started;
   // busy: the summed work of its tasks on several threads).
   const std::vector<timeline::Span> spans = timeline::spans();
@@ -194,7 +201,8 @@ void writeProfile(const Options &options, const Tree &tree, const LoadedData &da
                                 ", \"setup_finish\": " + number(timings.gpuSetup.finishSeconds) +
                                 ", \"presort\": " + number(timings.presortSeconds) +
                                 ", \"build\": " + number(timings.buildSeconds) +
-                                ", \"prune\": " + number(timings.pruneSeconds) + "}"},
+                                ", \"prune\": " + number(timings.pruneSeconds) +
+                                ", \"other\": " + number(timings.otherSeconds()) + "}"},
                 {"peak_rss_train_kib", number(static_cast<double>(results.trainPeakKiB))}});
 }
 
@@ -251,13 +259,12 @@ int run(const Options &options, bool &exitWithoutCleanup) {
   if (profile) {
     trace::start();
   }
-  const double start = unixNow();
   // The training values are used for nothing else: the training may give
   // their memory back (the training accuracy then comes from the leaves).
   const Tree tree = trainTree(data.train, options, pool.get(), timings, /*verbose=*/true,
                               &data.train);
   if (options.repeat > 0) {
-    printRepeatWindow(options, options.repeat, timings, start);
+    printRepeatWindow(options, options.repeat, timings);
   }
   if (profile) {
     trace::stop();

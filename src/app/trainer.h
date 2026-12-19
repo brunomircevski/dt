@@ -9,22 +9,34 @@
 namespace dt {
 
 struct TrainTimings {
+  // The training time: one interval of the steady clock, from trainTree()'s
+  // start (the training data in host memory) to the finished tree (C4.5's
+  // collapse and thresholds, any pruning), before the grower and the
+  // training's other temporaries are freed. Everything in between is in it,
+  // timed phase or not (the grower's construction, the split rules' tables).
+  double trainSeconds = 0.0;
+  // Its phases. Their sum is at most trainSeconds; the rest is otherSeconds().
   double gpuSetupSeconds = 0.0; // Cuda: allocation, upload (gpuSetup.total())
   GpuSetupTimings gpuSetup;     // Cuda: gpuSetupSeconds in its steps
   double presortSeconds = 0.0;  // sorting every feature once
   double buildSeconds = 0.0;    // growing the tree
-  double pruneSeconds = 0.0;    // pruning
-  // Cuda: the one-time start-up before training (CUDA context, memory pool,
-  // page-locked staging buffers), made while the dataset loads. Not training
-  // work, so not in total(); reported apart.
+  double pruneSeconds = 0.0;    // C4.5's collapse and thresholds; pruning
+  // Cuda: the one-time start-up before training (the CUDA context), made
+  // while the dataset loads. Not training work, so not in total(); reported
+  // apart.
   double gpuStartupSeconds = 0.0;
-  // Unix time when training ended: after the pruning, before the grower frees
-  // its memory (the end of --repeat's energy window).
+  // Unix times of trainSeconds' start and end (the --repeat energy window
+  // ends at endUnix).
+  double startUnix = 0.0;
   double endUnix = 0.0;
 
-  double total() const {
+  double total() const { return trainSeconds; }
+  double phasesSeconds() const {
     return gpuSetupSeconds + presortSeconds + buildSeconds + pruneSeconds;
   }
+  // The training time outside every phase: the grower's construction and
+  // the split rules' tables before the first phase, the steps between phases.
+  double otherSeconds() const { return trainSeconds - phasesSeconds(); }
 };
 
 // Train a CART or C4.5 tree on `train` as configured by `options`. `pool`

@@ -13,16 +13,12 @@ namespace dt {
 
 // --repeat N: train N trees on the data loaded once and print each one's
 // training window as Unix times, so that an outside power sampler can
-// integrate the energy of training only (bench/cluster-power). A window runs from
-// the start of trainTree() to the end of training, before the grower frees
-// its memory.
-
-// Seconds since the Unix epoch.
-double unixNow();
+// integrate the energy of training only (bench/cluster-power). A window is the
+// training time (TrainTimings::trainSeconds): from the start of trainTree() to
+// the finished tree, before the grower frees its memory.
 
 // "repeat RUN/N: train X ms, unix START END".
-void printRepeatWindow(const Options &options, std::size_t run, const TrainTimings &timings,
-                       double start);
+void printRepeatWindow(const Options &options, std::size_t run, const TrainTimings &timings);
 
 // --repeat N > 1: every tree is trained in a forked child, so none of them
 // inherits what an earlier tree left behind (on the GPU, a later tree in the

@@ -309,6 +309,8 @@ def measure(command, env, timeout, pin=(), gpu=False):
                      use the GPU during the run. The samples go to a file: in a
                      pipe read only at the end, nvidia-smi blocked once 64 KiB
                      were written (about 170 s) and missed the training.
+    gpu_samples      (gpu=True) the samples, (Unix time, MiB used above idle), for
+                     the peak within the training window (gpu_train_peak()).
     """
     with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err, \
             tempfile.TemporaryFile() as gpu_samples, tempfile.TemporaryDirectory() as folder:
@@ -316,7 +318,7 @@ def measure(command, env, timeout, pin=(), gpu=False):
         sampler = None
         if gpu:
             idle_mib = gpu_memory_used_mib()
-            sampler = subprocess.Popen(["nvidia-smi", "--query-gpu=memory.used",
+            sampler = subprocess.Popen(["nvidia-smi", "--query-gpu=timestamp,memory.used",
                                         "--format=csv,noheader,nounits", f"--id={gpu_index()}", "-lms", "10"],
                                        stdout=gpu_samples, stderr=subprocess.DEVNULL)
         start = time.perf_counter()
@@ -345,8 +347,8 @@ def measure(command, env, timeout, pin=(), gpu=False):
         if sampler:
             sampler.wait()
             gpu_samples.seek(0)
-            samples = [int(line) for line in gpu_samples.read().decode().split() if line.isdigit()]
-            gpu_peak = (max(samples) - idle_mib) * 2**20 if samples else None
+            samples = gpu_sample_lines(gpu_samples.read().decode(), idle_mib)
+            gpu_peak = max(mib for _, mib in samples) * 2**20 if samples else None
         process.returncode = os.waitstatus_to_exitcode(status)
         out.seek(0)
         err.seek(0)
@@ -358,7 +360,31 @@ def measure(command, env, timeout, pin=(), gpu=False):
                 "peak_rss_bytes": int(usage[0]) * 1024 if usage else None,
                 "user_seconds": float(usage[1]) if usage else None,
                 "system_seconds": float(usage[2]) if usage else None,
-                **({"gpu_peak_bytes": gpu_peak} if gpu else {})}
+                **({"gpu_peak_bytes": gpu_peak, "gpu_samples": samples if sampler else []}
+                   if gpu else {})}
+
+
+def gpu_sample_lines(text, idle_mib):
+    """nvidia-smi's "timestamp, memory.used" lines -> [(Unix time, MiB above idle)]
+    (its timestamps are local time, to the millisecond)."""
+    samples = []
+    for line in text.splitlines():
+        stamp, _, mib = line.partition(",")
+        try:
+            when = datetime.datetime.strptime(stamp.strip(), "%Y/%m/%d %H:%M:%S.%f").timestamp()
+            samples.append((when, int(mib) - idle_mib))
+        except ValueError:
+            continue
+    return samples
+
+
+def gpu_train_peak(samples, start, end):
+    """The most GPU memory in use (bytes above idle) during the training,
+    [start, end] in Unix time (each tool reports its timer's window: ./tree's
+    "train unix" line, gpubench.py's train_start/end_unix), so evaluation and
+    exit never count; None without a sample inside the window."""
+    inside = [mib for when, mib in samples if start <= when <= end]
+    return max(inside) * 2**20 if inside else None
 
 
 # ------------------------------------------------------------------ commands
@@ -492,8 +518,12 @@ def build_command(case, kind, args, scratch, rep=0):
                          float(ms) / 1000
                          for name, ms in re.findall(r"^  (load|gpu startup wait|gpu startup|gpu setup|"
                                                     r"setup buffers|setup allocate|setup upload|setup finish|"
-                                                    r"presort|build|prune)\s+([\d.]+) ms$",
+                                                    r"presort|build|prune|other)\s+([\d.]+) ms$",
                                                     stdout, re.M)},
+                      # The training time's interval in Unix time (since the
+                      # continuous timer; the GPU memory peak inside it).
+                      **({"train_start_unix": float(w.group(1)), "train_end_unix": float(w.group(2))}
+                         if (w := re.search(r"^  train unix ([\d.]+) ([\d.]+)$", stdout, re.M)) else {}),
                       # When each section ran (CUDA: "span" lines, seconds since
                       # train total started; busy: the CPU subtree tasks' summed work).
                       **({"timeline": [{"name": name, "start": float(a) / 1000, "end": float(b) / 1000,
@@ -1119,6 +1149,10 @@ def main():
                     # the harness's own fields win (gpubench.py also reports cpus, time, gpu_index)
                     row = {**parse(run["stdout"]), **row}
                     row["status"] = "ok"
+                    if run.get("gpu_samples") and "train_start_unix" in row:
+                        # VRAM of the training alone (gpu_peak_bytes: the whole process)
+                        row["gpu_peak_train_bytes"] = gpu_train_peak(
+                            run["gpu_samples"], row["train_start_unix"], row["train_end_unix"])
                 except Exception as error:  # noqa: BLE001 - keep the run, record why
                     row["status"] = "error"
                     row["error"] = f"parse: {error!r}: {run['stdout'][-1000:]}"

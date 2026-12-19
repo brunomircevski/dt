@@ -54,16 +54,10 @@ pid_t forkFlushed() {
 
 } // namespace
 
-double unixNow() {
-  return std::chrono::duration<double>(std::chrono::system_clock::now().time_since_epoch())
-      .count();
-}
-
-void printRepeatWindow(const Options &options, std::size_t run, const TrainTimings &timings,
-                       double start) {
+void printRepeatWindow(const Options &options, std::size_t run, const TrainTimings &timings) {
   std::cout << "  repeat " << run << "/" << options.repeat << ": train " << std::fixed
             << std::setprecision(1) << timings.total() * 1000.0 << " ms, unix "
-            << std::setprecision(6) << start << " " << timings.endUnix << std::endl;
+            << std::setprecision(6) << timings.startUnix << " " << timings.endUnix << std::endl;
 }
 
 std::optional<int> forkRepeatedTrees(const Dataset &train, const Options &options,
@@ -75,9 +69,8 @@ std::optional<int> forkRepeatedTrees(const Dataset &train, const Options &option
       try {
         const std::unique_ptr<ThreadPool> childPool = prepareChild(options);
         TrainTimings timings;
-        const double start = unixNow();
         trainTree(train, options, childPool.get(), timings, /*verbose=*/false);
-        printRepeatWindow(options, run, timings, start);
+        printRepeatWindow(options, run, timings);
       } catch (const std::exception &exception) {
         std::cerr << "Error (--repeat tree " << run << "): " << exception.what() << '\n';
         status = 1;

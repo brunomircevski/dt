@@ -16,6 +16,15 @@
 
 namespace dt {
 
+namespace {
+
+double unixSeconds() {
+  return std::chrono::duration<double>(std::chrono::system_clock::now().time_since_epoch())
+      .count();
+}
+
+} // namespace
+
 bool trainingMayReleaseValues(const Options &options) {
   // Only --hybrid: its CPU subtrees work on the hand-offs' columns and never
   // read the raw values. The CPU backends mark the rows of their big nodes
@@ -36,7 +45,10 @@ Tree trainTree(const Dataset &train, const Options &options, ThreadPool *pool,
   if (train.classCount() == 0 || train.rowCount == 0) {
     throw std::runtime_error("Cannot train on an empty dataset.");
   }
-  timeline::begin(); // train total starts here
+  // The training time starts here (TrainTimings::trainSeconds), on the
+  // timeline's clock: every span lies inside it.
+  timeline::begin();
+  timings.startUnix = unixSeconds();
   ThreadPool *buildPool = options.backend == Backend::Serial || options.backend == Backend::Simple
                                ? nullptr
                                : pool;
@@ -48,15 +60,12 @@ Tree trainTree(const Dataset &train, const Options &options, ThreadPool *pool,
   struct TraceEnd {
     ~TraceEnd() { trace::stop(); }
   } traceEnd;
-  // Declared after the grower, so it runs before the grower frees its memory.
-  struct TrainEnd {
-    TrainTimings &timings;
-    ~TrainEnd() {
-      timings.endUnix =
-          std::chrono::duration<double>(std::chrono::system_clock::now().time_since_epoch())
-              .count();
-    }
-  } trainEnd{timings};
+  // ... and the training time at the finished tree, before anything of the
+  // training is freed (the grower, the rules, the distinct values).
+  auto finish = [&timings]() {
+    timings.trainSeconds = timeline::now();
+    timings.endUnix = unixSeconds();
+  };
   if (usesGpu(options.backend)) {
     if (!pool) {
       throw std::logic_error("The GPU backends need a thread pool");
@@ -105,9 +114,7 @@ Tree trainTree(const Dataset &train, const Options &options, ThreadPool *pool,
       c45PessimisticPrune(tree, train, options.c45.confidence, buildPool, workspace, &leafOfRow,
                           arranger);
     }
-    return tree;
-  }
-  if (options.cart.prune) {
+  } else if (options.cart.prune) {
     if (verbose) {
       std::cout << "  unpruned: " << tree.nodeCount() << " nodes\n";
     }
@@ -116,6 +123,7 @@ Tree trainTree(const Dataset &train, const Options &options, ThreadPool *pool,
     trace::Doing doing(trace::Work::Prune);
     cartCostComplexityPrune(tree, options.cart.alpha);
   }
+  finish();
   return tree;
 }
 

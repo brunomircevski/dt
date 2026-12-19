@@ -33,7 +33,7 @@ mkdir -p bench/tools/.tools
   cc -O2 -static -Wall -o bench/tools/.tools/rusage bench/tools/adapters/rusage.c 2>/dev/null ||
   cc -O2 -Wall -o bench/tools/.tools/rusage bench/tools/adapters/rusage.c
 # ./tree's upload as a library, for the GPU libraries' runs (cluster-gpu-vs-others' gpubench.py)
-g++ -O2 -Wall -shared -fPIC bench/tools/adapters/uploader.cpp -I/usr/local/cuda/include \
+g++ -O2 -Wall -shared -fPIC bench/tools/adapters/uploader.cpp -Isrc -I/usr/local/cuda/include \
   -L/usr/local/cuda/lib64 -lcudart -o bench/tools/.tools/libuploader.so
 /usr/local/cuda/bin/cuobjdump --list-elf tree | sed 's/^/kernels: /'
 # the commit these binaries are built from (run.py records it in machine.json;

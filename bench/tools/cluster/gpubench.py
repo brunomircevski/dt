@@ -30,7 +30,8 @@ The same for every tool, ./tree included:
            load inside it, as ./tree's do;
   timed    from the host arrays to the finished tree, in steps:
     buffers  ./tree's page-locked staging buffers and copy threads
-             (bench/tools/adapters/uploader.cpp, the same code as ./tree's upload);
+             (bench/tools/adapters/uploader.cpp, the same code as ./tree's upload:
+             one 128 MiB huge-page block from src/build/pinned_host.h);
     upload   labels and values to the GPU through them, into a column-major
              device array (./tree: its own upload, with the presort overlapped);
     prepare  cuML: its input checks (dtypes, classes); XGBoost: QuantileDMatrix
@@ -158,6 +159,7 @@ class Uploader:
 
     def start(self):  # timed: the buffers and copy threads, pinned to the GPU's node as ./tree's
         self.handle = self.lib.staged_create()
+        assert self.handle, "uploader: cannot page-lock the staging block"
         self.cpus = self.lib.staged_cpus(self.handle)
 
     def upload(self, host):
@@ -310,6 +312,7 @@ def main():
 
     # timed: host arrays -> finished tree, step by step
     steps, timeline = {}, []
+    start_unix = time.time()  # the window of the GPU memory peak (run.py)
     start = last = time.perf_counter()
 
     def timer(step, section):  # the end of a section of a step: the GPU's queued work included
@@ -329,6 +332,7 @@ def main():
     else:
         model = xgb_fit(dev, depth, classes, timer, float(y.mean()), trees)
     seconds = time.perf_counter() - start
+    end_unix = start_unix + seconds
     peak_kib = next(int(line.split()[1]) for line in open("/proc/self/status")
                     if line.startswith("VmHWM:"))  # the peak RAM up to the finished tree
     if uploader.cpus == 0 and numa_nodes() > 1:  # ./tree pins its copies there: so must the libraries'
@@ -336,7 +340,7 @@ def main():
 
     row = {"impl": impl, "dataset": dataset, "case": case, "bins": BINS[impl], "trees": trees,
            **({"n_streams": streams} if impl == "cuml" else {}),
-           "depth_limit": depth, "train_seconds": seconds, **steps, "timeline": timeline,
+           "depth_limit": depth, "train_seconds": seconds, "train_start_unix": start_unix, "train_end_unix": end_unix, **steps, "timeline": timeline,
            "upload_bytes": int(X.nbytes + labels.nbytes), "layout": "column-major",
            "peak_rss_train_bytes": peak_kib * 1024, "read_seconds": read, "import_seconds": imported, "gpu_startup_seconds": context,
            "startup_seconds": imported + context, "uploader_cpus": uploader.cpus,
