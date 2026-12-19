@@ -134,7 +134,7 @@ Figure~\ref{fig:scaling} shows that multicore scaling depends on the number of a
 \label{fig:scaling}
 \end{figure}
 
-Figure~\ref{fig:chess} breaks down training time on CHESS and two real-world datasets. On CHESS, fixed setup dominates \ImplGpu{} at 10M samples, but \ImplGpu{} overtakes \ImplParallel{} by 100M. With no small nodes to move to the CPU, \ImplHybrid{} matches \ImplGpu{} at every CHESS size. From 1B to 2B samples, training time scales nearly linearly (2.0--2.1$\times$) for both \ImplParallel{} and \ImplGpu{}. At 2B samples and on ECBDL'14 15M, split search takes only a small share; memory traffic from presorting, partitioning, and host--device transfers dominates. On the smaller HIGGS dataset, setup and other steps still account for 41\,\% of \ImplGpu{}'s time.
+Figure~\ref{fig:chess} breaks down training time on CHESS and two real-world datasets. On CHESS, fixed setup dominates \ImplGpu{} at 10M samples, but \ImplGpu{} overtakes \ImplParallel{} by 100M. From 1B to 2B samples, training time scales nearly linearly (2.0--2.1$\times$) for both \ImplParallel{} and \ImplGpu{}. At 2B samples and on ECBDL'14 15M, split search takes only a small share; memory traffic from presorting, partitioning, and host--device transfers dominates. On the smaller HIGGS dataset, setup and other steps still account for 41\,\% of \ImplGpu{}'s time.
 
 % bench/cluster-profiling/{cpu-epyc,gpuonly-hopper}-{chess_{10m,100m,1b,2b},higgs,ecbdl_15m} (profiled runs, CART);
 % paper/tools/charts.py chess
