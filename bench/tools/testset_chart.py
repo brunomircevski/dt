@@ -185,7 +185,7 @@ def bar_note(rows, same, text):
     time = duration(statistics.mean(times))  # means only (BENCHMARK-CHANGES.MD)
     runs = f"{len(times)} run" + ("s" if len(times) > 1 else "")
     memory = f"RAM {gib(statistics.mean(r['peak_rss_train_bytes'] for r in rows))}"
-    gpu = [r["gpu_peak_bytes"] for r in rows if r.get("gpu_peak_bytes") is not None]
+    gpu = [B.gpu_peak(r) for r in rows if B.gpu_peak(r) is not None]
     if gpu:
         memory += f" · VRAM {gib(statistics.mean(gpu))}"
     return f"{time} ({runs})   {memory}" + ("" if same else f"   {text}")
@@ -344,7 +344,7 @@ def table(dataset, runs):
                          "")
         counts = sorted({len(ok[p]) for p in panels if ok[p]})
         ram = statistics.mean(r["peak_rss_train_bytes"] for r in rows) / 2**30
-        gpu = [r["gpu_peak_bytes"] for r in rows if r.get("gpu_peak_bytes") is not None]
+        gpu = [B.gpu_peak(r) for r in rows if B.gpu_peak(r) is not None]
         what = BACKENDS[backend][1].replace("Parallel", "parallel")
         if B.rows_out_of_date(rows, runs[name]["machine"]):  # as on the chart
             commits = sorted({(r.get("commit") or runs[name]["machine"].get("versions", {}).get("tree_git")

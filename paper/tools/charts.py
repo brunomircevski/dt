@@ -616,7 +616,9 @@ def gpulibs():
 def libs():
     """Every implementation, depth <= 10, CART (top) and C4.5 (bottom), four aligned horizontal
     panels: HIGGS time (log) and peak RAM/VRAM (GiB), MNIST8M time (log) and peak RAM/VRAM (GiB).
-    Sources: cluster-cpu-vs-others/vs-epyc-<ds>, cluster-final-2026-12/vs-hopper-<ds> (H100:
+    Sources: cluster-cpu-vs-others/vs-epyc-<ds> (the CPU libraries), cluster-cpu-scaling/cpu-epyc-<ds>
+    (Serial Optimized and Parallel CPU: the 1- and 48-thread points, as in Table 1),
+    cluster-final-2026-12/vs-hopper-<ds> (H100:
     ./tree's GPU-Only and Hybrid, CART and C4.5, cuML and XGBoost in one job), cluster-<ds> for
     Serial Baseline."""
     C, Q = "cart_depth10", "c45_depth10_unpruned"
@@ -631,7 +633,7 @@ def libs():
         if not rs:
             return None
         USED.append(B.rows_out_of_date(rs))
-        vram = [r["gpu_peak_bytes"] for r in rs if r.get("gpu_peak_bytes")]
+        vram = [B.gpu_peak(r) for r in rs if B.gpu_peak(r)]
         return (statistics.mean(r["train_seconds"] for r in rs),
                 statistics.mean(r["peak_rss_train_bytes"] for r in rs) / 2**30,
                 statistics.mean(vram) / 2**30 if vram else None)
@@ -641,8 +643,8 @@ def libs():
 
     cart_groups = [
         ("Serial Baseline", "simple", "tree_simple", C, None),
-        ("Serial Optimized", "cpu", "tree", C, 1),
-        ("Parallel CPU", "cpu", "tree", C, 48),
+        ("Serial Optimized", "scaling", "tree", C, 1),
+        ("Parallel CPU", "scaling", "tree", C, 48),
         ("GPU-Only", "gpu", "tree_gpu_only", C, None),
         ("Hybrid", "gpu", "tree_cuda", C, None),
         ("scikit-learn", "cpu", "sklearn", C, None),
@@ -652,8 +654,8 @@ def libs():
     ]
     c45_groups = [
         ("Serial Baseline", "simple", "tree_simple", Q, None),
-        ("Serial Optimized", "cpu", "tree", Q, 1),
-        ("Parallel CPU", "cpu", "tree", Q, 48),
+        ("Serial Optimized", "scaling", "tree", Q, 1),
+        ("Parallel CPU", "scaling", "tree", Q, 48),
         ("GPU-Only", "gpuonly", "tree_gpu_only", Q, None),
         ("Hybrid", "cuda", "tree_cuda", Q, None),
         ("Weka J48", "cpu", "j48", Q, None),
@@ -703,6 +705,8 @@ def libs():
     for ds, ds_title, ax_t, ax_m, t_lo, t_hi, t_ticks, m_hi, m_ticks in panels:
         d = DATA[ds][1]
         src = {"cpu": runs(RES / "cluster-cpu-vs-others" / f"vs-epyc-{ds}"),
+               # ./tree's CPU bars: Table 1's runs (the 1- and 48-thread points of the scaling runs)
+               "scaling": runs(RES / "cluster-cpu-scaling" / f"cpu-epyc-{ds}"),
                "gpu": runs(RES / "cluster-final-2026-12" / f"vs-hopper-{ds}"),
                "simple": runs(RES / d / f"simple-epyc-{ds}"),
                "gpuonly": runs(RES / "cluster-final-2026-12" / f"vs-hopper-{ds}"),

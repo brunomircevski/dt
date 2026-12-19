@@ -38,8 +38,9 @@
 #   vs         ./tree (--serial, --multicore), scikit-learn, rpart (not MNIST8M), YaDT (1 and 48
 #              threads), Weka J48 on epyc2 (cluster-cpu-vs-others):
 #              one run.py per dataset with every tool, so their runs interleave
-#   gpulibs    ./tree --gpu and --hybrid, cuML and XGBoost on hopper (cluster-gpu-vs-others/
-#              one-tree/): one CART tree each, cold, interleaved in one run.py per dataset;
+#   gpulibs    ./tree --gpu and --hybrid, cuML and XGBoost on hopper (cluster-final-2026-12/,
+#              charts in cluster-gpu-vs-others): one tree each (CART; ./tree also C4.5),
+#              cold, interleaved in one run.py per dataset;
 #              the libraries in ~/gpu-dt-bench/venv, uploading through ./tree's own upload
 #              (bench/tools/.tools/libuploader.so); in the hopper plan
 #   profiling  ./tree --profile, then the same without (plain/), epyc1, dell4, hopper (cluster-profiling)
@@ -115,7 +116,7 @@ P=cart_depth10,c45_depth10_unpruned
 GPU_DATA="susy higgs mnist8m ecbdl_15m sorel_4m chess_1m chess_10m chess_100m chess_1b"
 CPU_DATA="susy higgs mnist8m ecbdl_15m ecbdl sorel_4m sorel chess_1m chess_10m chess_100m chess_1b"
 SCALING_DATA="higgs mnist8m"
-GPULIBS_DATA="higgs mnist8m"
+GPULIBS_DATA="susy higgs mnist8m ecbdl_15m sorel_4m"
 VS_DATA="higgs mnist8m"
 PROFILE_DATA="higgs ecbdl_15m chess_10m chess_50m chess_100m chess_500m chess_1b chess_2b"
 HYBRID_DATA="higgs mnist8m sorel_4m"
@@ -227,13 +228,13 @@ done
 # every tool. CART only: no library grows C4.5.
 if want gpulibs; then
   for d in $GPULIBS_DATA; do
-    line hopper "${OUT:-cluster-gpu-vs-others}/one-tree" "vs-hopper-$d" "$d" \
-      tree_gpu_only,tree_cuda,cuml,xgboost "$(runs gpulibs "$d")" cart_depth10 all 14400 "$EXTRA"
+    line hopper "${OUT:-cluster-final-2026-12}" "vs-hopper-$d" "$d" \
+      tree_gpu_only,tree_cuda,cuml,xgboost "$(runs gpulibs "$d")" cart_depth10,c45_depth10_unpruned all 14400 "$EXTRA"
   done
   # and a deep tree, where --hybrid's CPU subtrees pay off: HIGGS, depth <= 30,
   # --hybrid at the depth-30 sweep's value (handoff_rows.json, 512 on hopper; job 789 ran
   # it as HANDOFF=default, which was 512 then too)
-  line hopper "${OUT:-cluster-gpu-vs-others}/one-tree" vs-hopper-higgs-depth30 higgs \
+  line hopper "${OUT:-cluster-final-2026-12}" vs-hopper-higgs-depth30 higgs \
     tree_gpu_only,tree_cuda,cuml,xgboost "$(runs gpulibs higgs)" cart_depth30 all 14400 "$EXTRA"
 fi
 if want profiling; then profile hopper-2 cuda hopper; profile hopper-2 gpuonly hopper; fi

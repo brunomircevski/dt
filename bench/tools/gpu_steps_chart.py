@@ -5,8 +5,9 @@ timeline with the same bars for every tool (set-up, upload, prepare, build;
 moment it started to the moment it ended, so bars that ran at the same time
 (./tree's presort during its upload) overlap. ./tree --gpu-only and --hybrid, cuML,
 XGBoost; every run a fresh process with no warm-up, all uploading through
-./tree's staged upload. Reads cluster-gpu-vs-others/one-tree/vs-<node>-<panel>/results.jsonl
-(bench/tools/run.py; each row's "timeline"), writes chart.png and summary.csv there. A
+./tree's staged upload. Reads cluster-final-2026-12/vs-<node>-<panel>/results.jsonl (the papers'
+runs; bench/tools/run.py, each row's "timeline"), writes chart.png and summary.csv into
+cluster-gpu-vs-others. A
 panel is a dataset at depth <= 10, or <dataset>-depth<D> at depth <= D.
 
   bench/tools/.venv/bin/python bench/tools/gpu_steps_chart.py [--node hopper] [--panels higgs,mnist8m,higgs-depth30]
@@ -29,7 +30,10 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.ticker import MaxNLocator
 
+import benchlib as B
+
 RESULTS = Path(__file__).resolve().parents[1] / "cluster-gpu-vs-others"
+RUNS = Path(__file__).resolve().parents[1] / "cluster-final-2026-12"
 TOOLS = [("tree_gpu_only", "./tree --gpu-only"), ("tree_cuda", "./tree --hybrid"),
          ("cuml", "cuML"), ("xgboost", "XGBoost")]
 SPLITS = {"tree_gpu_only": "exact", "tree_cuda": "exact", "cuml": "128 bins", "xgboost": "256 bins"}
@@ -75,7 +79,7 @@ def panel_of(panel):
 def load(node, panel, merged=True):
     """Each tool's runs: its bars (merged) or its recorded sections, mean start and end."""
     dataset, depth = panel_of(panel)
-    path = RESULTS / "one-tree" / f"vs-{node}-{panel}" / "results.jsonl"
+    path = RUNS / f"vs-{node}-{panel}" / "results.jsonl"
     rows = [json.loads(line) for line in open(path)] if path.exists() else []
     rows = [r for r in rows if r.get("status") == "ok" and r.get("kind", "run") == "run"
             and r.get("protocol", "cart_depth10") == f"cart_depth{depth}" and r.get("timeline")]
@@ -110,7 +114,7 @@ def load(node, panel, merged=True):
                              "tasks": st.mean(sum(p[3] for p in pieces) for pieces in raw)})
         sections.sort(key=lambda s: (s["start"], s["end"]))
         times = [r["train_seconds"] for r in mine]
-        vram = [r["gpu_peak_bytes"] for r in mine if r.get("gpu_peak_bytes")]
+        vram = [B.gpu_peak(r) for r in mine if B.gpu_peak(r)]
         last = mine[-1]
         tools.append({"impl": impl, "label": label + ("" if impl.startswith("tree") else f" {last.get('version', '')}")
                       + f" · {SPLITS[impl]}",

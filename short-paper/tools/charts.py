@@ -151,7 +151,7 @@ def perf():
               and (threads is None or r.get("threads") == threads)]
         assert rs, (impl, proto, threads)
         USED.append(B.rows_out_of_date(rs))
-        vram = [r["gpu_peak_bytes"] for r in rs if r.get("gpu_peak_bytes")]
+        vram = [B.gpu_peak(r) for r in rs if B.gpu_peak(r)]
         return (statistics.mean(r["train_seconds"] for r in rs),
                 statistics.mean(r["peak_rss_train_bytes"] for r in rs) / 2**30,
                 statistics.mean(vram) / 2**30 if vram else None)

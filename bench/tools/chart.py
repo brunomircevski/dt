@@ -83,8 +83,8 @@ def collect(run):
         if r["kind"] == "run":
             times[key].append(r["train_seconds"])
             memory[key].append(r["peak_rss_train_bytes"])
-            if r.get("gpu_peak_bytes") is not None:
-                vram[key].append(r["gpu_peak_bytes"])
+            if B.gpu_peak(r) is not None:
+                vram[key].append(B.gpu_peak(r))
             tree.setdefault(key, r)
     return times, memory, tree, status, vram
 

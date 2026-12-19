@@ -47,6 +47,11 @@ rows (no bootstrap, no feature sampling), no pruning, its default number of
 histogram bins (cuML 128, XGBoost 256).
 
 Environment: EVAL (1), CUML_STREAMS (4: cuML's streams when TREES > 1),
+XGB_HIST_CACHE (XGBoost's max_cached_hist_node for multi-output trees; unset:
+its default), and two switches of the 2026-12-19 settings probe (both slower or
+no faster, so off: cluster-gpu-vs-others/BENCHMARK.md "The libraries' settings"):
+GPU_MR=async (RMM's CudaAsyncMemoryResource for all device memory), XGB_LAYOUT=C
+(a row-major device copy before XGBoost's binning),
 GPU_MEMORY (1: sample nvidia-smi every 20 ms; run.py passes 0 and samples from
 outside), UPLOADER (bench/tools/.tools/libuploader.so), TREE_GIT_DESCRIBE (the
 commit, recorded in every row).
@@ -221,17 +226,25 @@ def xgb_labels(y, classes):
 def xgb_fit(dev, depth, classes, timer, base_score, trees):
     # reg:squarederror, lambda 0, eta 1, one round: on 0/1 labels the split gain
     # is n/2 x the drop in Gini impurity, the CART split on 256 bins. More than 2
-    # classes: one multi-output tree; at most 128 nodes' histograms cached (the
-    # default does not fit in 80 GB on MNIST8M; the same tree).
+    # classes: one multi-output tree, with XGBoost's default histogram cache
+    # (65,536 nodes). Until 2026-12-19 the cache was limited to 128 nodes, in the
+    # belief that the default did not fit in 80 GB on MNIST8M: at depth <= 10 it
+    # fits (73.4 GiB) and builds the same tree 17% faster (3.6-3.8 s instead of
+    # 4.5 s; 256 to 1,024 nodes are as fast). XGB_HIST_CACHE=N limits it again.
     import cupy as cp
     import xgboost as xgb
+    if os.environ.get("XGB_LAYOUT", "F") == "C":  # probe: a row-major device copy first
+        dev["X"] = cp.ascontiguousarray(dev["X"])
+        cp.get_default_memory_pool().free_all_blocks()
+        timer("prepare", "row-major copy")
     dtrain = xgb.QuantileDMatrix(dev["X"], label=dev["y"], max_bin=BINS["xgboost"])
     timer("prepare", "quantile binning")
     dev.clear()  # the only references to the raw device copy
     cp.get_default_memory_pool().free_all_blocks()  # the raw copy: XGBoost keeps its bins
     timer("prepare", "free raw copy")
-    cache = int(os.environ.get("XGB_HIST_CACHE", "128"))
-    multi = ({"multi_strategy": "multi_output_tree", "max_cached_hist_node": cache} if classes > 2 else {})
+    cache = int(os.environ.get("XGB_HIST_CACHE", "0"))  # 0: XGBoost's default
+    multi = ({"multi_strategy": "multi_output_tree", **({"max_cached_hist_node": cache} if cache else {})}
+             if classes > 2 else {})
     params = {"device": "cuda", "tree_method": "hist", "objective": "reg:squarederror", **multi,
               "eta": 1.0, "lambda": 0.0, "alpha": 0.0, "gamma": 0.0, "min_child_weight": 1.0,
               **({"base_score": base_score} if classes == 2 else {}), "max_bin": BINS["xgboost"],
@@ -360,7 +373,7 @@ def main():
            "startup_seconds": imported + context, "uploader_cpus": uploader.cpus,
            "n_train_loaded": int(X.shape[0]), "n_features_loaded": int(X.shape[1]),
            "version": __import__(impl).__version__, "memory_resource": MEMORY_RESOURCE,
-           **({"hist_cache": int(os.environ.get("XGB_HIST_CACHE", "128"))} if impl == "xgboost" and classes > 2 else {}), "commit": os.environ.get("TREE_GIT_DESCRIBE"),
+           **({"hist_cache": int(os.environ.get("XGB_HIST_CACHE", "0")) or "default"} if impl == "xgboost" and classes > 2 else {}), "commit": os.environ.get("TREE_GIT_DESCRIBE"),
            "host": socket.gethostname(), "cpus": cpu_list(), "gpu": gpu_name,
            "gpu_index": os.environ.get("CUDA_VISIBLE_DEVICES"),
            "cuda_module_loading": os.environ.get("CUDA_MODULE_LOADING"),

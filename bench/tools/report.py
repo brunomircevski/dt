@@ -82,7 +82,7 @@ def summarise(run_dir):
             base_rss = baseline.get(impl)
             case.update(peak_rss=median(rss), peak_rss_min=min(rss), peak_rss_max=max(rss),
                         peak_rss_above_baseline=median(rss) - base_rss if base_rss else None)
-            gpu = [r["gpu_peak_bytes"] for r in ok if r.get("gpu_peak_bytes") is not None]
+            gpu = [B.gpu_peak(r) for r in ok if B.gpu_peak(r) is not None]
             if gpu:
                 case["gpu_peak"] = median(gpu)
     for case in cases.values():

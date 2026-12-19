@@ -156,7 +156,7 @@ def bars(run, reference):
                         else f"{short_cpu(info).split('× ', 1)[-1]}, one socket, {threads} threads"
                         if backend == "socket"
                         else f"{short_cpu(info)}, {threads} thread{'s' if threads > 1 else ''}")
-            gpu = [r["gpu_peak_bytes"] for r in ok if r.get("gpu_peak_bytes") is not None]
+            gpu = [B.gpu_peak(r) for r in ok if B.gpu_peak(r) is not None]
             prune = [r["prune_seconds"] for r in ok if r.get("prune_seconds") is not None]
             setup = [r["gpu_setup_seconds"] for r in ok if r.get("gpu_setup_seconds") is not None]
             out.append({"protocol": protocol, "backend": backend, "hardware": hardware,

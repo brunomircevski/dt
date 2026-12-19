@@ -891,6 +891,14 @@ def hardware(machine):
     return {"cpu": cpu, "ram": ram, "gpu": gpu}
 
 
+def gpu_peak(row):
+    """A run's peak GPU memory in bytes above idle: inside its training window
+    (gpu_peak_train_bytes, run.py since the continuous timer) if recorded, else
+    over the whole process (gpu_peak_bytes: evaluation and exit included)."""
+    train = row.get("gpu_peak_train_bytes")
+    return train if train is not None else row.get("gpu_peak_bytes")
+
+
 def failure(row):
     """A failed run's reason, short enough for a chart label."""
     error = row.get("error") or ""
