@@ -1,7 +1,7 @@
 \section{Our Approach}
 \label{sec:impl}
 
-All our implementations follow classical top-down tree induction on numeric attributes without missing values, so every split is binary. CART chooses the split with the largest decrease in Gini impurity. C4.5 chooses each attribute's threshold by information gain. It then selects the attribute with the highest gain ratio among those with at least average gain. Table~\ref{tab:impl} summarizes our five implementations. All five score thresholds in double precision and break near-ties by a fixed rule. Every split therefore depends only on the node's samples, so all implementations build identical trees. When pruning is enabled, they run the same pruning step for the chosen algorithm.
+All our implementations follow classical top-down tree induction on numeric attributes without missing values, so every split is binary. CART chooses the split with the largest decrease in Gini impurity. C4.5 chooses each attribute's threshold by information gain. It penalizes each gain for the number of candidate thresholds and discards attributes with nonpositive corrected gain. Among the remaining attributes whose corrected gain reaches the average within a tolerance, it chooses the highest gain ratio. Table~\ref{tab:impl} summarizes our five implementations. All five score thresholds in double precision and break near-ties by a fixed rule. Every split therefore depends only on the node's samples, so all implementations build identical trees. When pruning is enabled, they run the same pruning step for the chosen algorithm.
 
 \begin{table}
 \caption{Comparison of our implementations. \emph{Presorted}: sorted once before tree building. \emph{Selective}: provably suboptimal thresholds are skipped.}
