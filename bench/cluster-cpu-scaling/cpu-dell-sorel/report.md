@@ -58,31 +58,31 @@ Runtime footprint (peak RSS on the 200-row _baseline dataset): ./tree 6 MiB
 
 | Implementation | Train time (median) | min–max | × ./tree | Peak RSS | RSS − footprint | Nodes | Leaves | Depth | Train acc. | Test acc. |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| ./tree | 54.5 s | 53.9 s–57.2 s | 1.00× | 342.82 GiB | 342.81 GiB | 1,767 | 884 | 10 | 91.98% |  |
+| ./tree | 53.4 s | 52.6 s–53.9 s | 1.00× | 342.76 GiB | 342.75 GiB | 1,767 | 884 | 10 | 91.98% |  |
 
 **CART, grown to depth 10, no pruning** (`cart_depth10`), 32 threads
 
 | Implementation | Train time (median) | min–max | × ./tree | Peak RSS | RSS − footprint | Nodes | Leaves | Depth | Train acc. | Test acc. |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| ./tree | 48.4 s | 47.9 s–51.2 s | 1.00× | 343.27 GiB | 343.26 GiB | 1,767 | 884 | 10 | 91.98% |  |
+| ./tree | 45.8 s | 45.2 s–46.7 s | 1.00× | 343.49 GiB | 343.48 GiB | 1,767 | 884 | 10 | 91.98% |  |
 
 **CART, grown to depth 10, no pruning** (`cart_depth10`), 36 threads
 
 | Implementation | Train time (median) | min–max | × ./tree | Peak RSS | RSS − footprint | Nodes | Leaves | Depth | Train acc. | Test acc. |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| ./tree | 46 s | 45.3 s–48 s | 1.00× | 343.87 GiB | 343.86 GiB | 1,767 | 884 | 10 | 91.98% |  |
+| ./tree | 37.9 s | 37.6 s–38.3 s | 1.00× | 344.00 GiB | 344.00 GiB | 1,767 | 884 | 10 | 91.98% |  |
 
 **CART, grown to depth 10, no pruning** (`cart_depth10`), 40 threads
 
 | Implementation | Train time (median) | min–max | × ./tree | Peak RSS | RSS − footprint | Nodes | Leaves | Depth | Train acc. | Test acc. |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| ./tree | 39.8 s | 39.3 s–40.2 s | 1.00× | 344.43 GiB | 344.42 GiB | 1,767 | 884 | 10 | 91.98% |  |
+| ./tree | 37.9 s | 37.6 s–38.4 s | 1.00× | 344.47 GiB | 344.46 GiB | 1,767 | 884 | 10 | 91.98% |  |
 
 **CART, grown to depth 10, no pruning** (`cart_depth10`), 44 threads
 
 | Implementation | Train time (median) | min–max | × ./tree | Peak RSS | RSS − footprint | Nodes | Leaves | Depth | Train acc. | Test acc. |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| ./tree | 35.5 s | 34.9 s–36.4 s | 1.00× | 344.83 GiB | 344.83 GiB | 1,767 | 884 | 10 | 91.98% |  |
+| ./tree | 34.2 s | 33.7 s–34.3 s | 1.00× | 344.95 GiB | 344.94 GiB | 1,767 | 884 | 10 | 91.98% |  |
 
 **CART, grown to depth 10, no pruning** (`cart_depth10`), 48 threads
 
@@ -142,31 +142,31 @@ Runtime footprint (peak RSS on the 200-row _baseline dataset): ./tree 6 MiB
 
 | Implementation | Train time (median) | min–max | × ./tree | Peak RSS | RSS − footprint | Nodes | Leaves | Depth | Train acc. | Test acc. |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| ./tree | 60.5 s | 59.4 s–62.4 s | 1.00× | 352.28 GiB | 352.27 GiB | 379 | 190 | 10 | 81.73% |  |
+| ./tree | 59.8 s | 59.2 s–61.6 s | 1.00× | 352.38 GiB | 352.38 GiB | 379 | 190 | 10 | 81.73% |  |
 
 **C4.5, grown to depth 10, unpruned (only C4.5's collapse of useless splits)** (`c45_depth10_unpruned`), 32 threads
 
 | Implementation | Train time (median) | min–max | × ./tree | Peak RSS | RSS − footprint | Nodes | Leaves | Depth | Train acc. | Test acc. |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| ./tree | 54.6 s | 54.2 s–55.1 s | 1.00× | 352.76 GiB | 352.76 GiB | 379 | 190 | 10 | 81.73% |  |
+| ./tree | 52.2 s | 51.3 s–52.6 s | 1.00× | 352.93 GiB | 352.92 GiB | 379 | 190 | 10 | 81.73% |  |
 
 **C4.5, grown to depth 10, unpruned (only C4.5's collapse of useless splits)** (`c45_depth10_unpruned`), 36 threads
 
 | Implementation | Train time (median) | min–max | × ./tree | Peak RSS | RSS − footprint | Nodes | Leaves | Depth | Train acc. | Test acc. |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| ./tree | 52.5 s | 51.8 s–52.8 s | 1.00× | 353.49 GiB | 353.48 GiB | 379 | 190 | 10 | 81.73% |  |
+| ./tree | 43.5 s | 43.2 s–44.2 s | 1.00× | 353.49 GiB | 353.49 GiB | 379 | 190 | 10 | 81.73% |  |
 
 **C4.5, grown to depth 10, unpruned (only C4.5's collapse of useless splits)** (`c45_depth10_unpruned`), 40 threads
 
 | Implementation | Train time (median) | min–max | × ./tree | Peak RSS | RSS − footprint | Nodes | Leaves | Depth | Train acc. | Test acc. |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| ./tree | 45.9 s | 45.5 s–46.3 s | 1.00× | 353.98 GiB | 353.97 GiB | 379 | 190 | 10 | 81.73% |  |
+| ./tree | 44.2 s | 43.5 s–44.9 s | 1.00× | 353.91 GiB | 353.90 GiB | 379 | 190 | 10 | 81.73% |  |
 
 **C4.5, grown to depth 10, unpruned (only C4.5's collapse of useless splits)** (`c45_depth10_unpruned`), 44 threads
 
 | Implementation | Train time (median) | min–max | × ./tree | Peak RSS | RSS − footprint | Nodes | Leaves | Depth | Train acc. | Test acc. |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| ./tree | 40.7 s | 40.4 s–41.1 s | 1.00× | 354.38 GiB | 354.37 GiB | 379 | 190 | 10 | 81.73% |  |
+| ./tree | 39.6 s | 39.2 s–40 s | 1.00× | 354.59 GiB | 354.58 GiB | 379 | 190 | 10 | 81.73% |  |
 
 **C4.5, grown to depth 10, unpruned (only C4.5's collapse of useless splits)** (`c45_depth10_unpruned`), 48 threads
 

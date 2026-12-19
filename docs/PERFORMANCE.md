@@ -2,6 +2,31 @@
 
 What changed `./tree`'s speed and why, newest first: the numbers are from the commit each section names, so they are not current results. Those are in [bench/](../bench/README.md).
 
+## December 2026: column slots by thread share
+
+Measured against c4ed8dcb (the same tree code as the scaling runs) on 2026-12-18: epyc1 and dell2, whole nodes, `--parallel --threads N` pinned to the first N CPUs socket by socket (as `cluster-cpu-scaling`), the data in `/dev/shm`, three variants interleaved in 3 rounds × `--repeat 3`: the old code, the old code with `DT_NUMA=0`, and 34416acd. Every tree's hash is the same in every run.
+
+**The problem.** `ThreadPool::slotDomain` gave slot s to socket `s % 2` whatever the threads per socket, so with 28 threads (24 on socket 0, 4 on socket 1) the 4 threads' socket owned half of MNIST8M's columns: its threads moved half the columns in the out-of-place partitions, and the other 24 read half the data from the other socket. MNIST8M's build was no faster at 28 threads than at 24 (4.43 → 4.45 s on epyc, CART), and `cluster-cpu-scaling` showed a dip at 28 threads (20.0× → 20.5×). Proposal 14 (0f89744d) had been measured at 48 threads only, where the sockets have 24 each.
+
+**The fix (34416acd).** The slots go round the sockets in proportion to their threads (a smooth weighted round-robin: 24 + 4 threads give the order 0001000). With equal threads per socket it is `s % sockets` as before, so 1–24 and 48 threads run the same code.
+
+Medians in ms (old / `DT_NUMA=0` / new):
+
+| case | 28 threads | 32 | 36 | 40 | 44 | 48 |
+|---|--:|--:|--:|--:|--:|--:|
+| epyc MNIST8M CART | 5424 / 4830 / **4878** | 4637 / 4622 / **4256** | 4032 / 3921 / **3791** | 3525 / 3547 / **3446** | 3178 / 3290 / **3180** | 2973 / 3113 / **2966** |
+| epyc MNIST8M C4.5 | 5745 / 5032 / **5063** | 4916 / 4794 / **4400** | 4234 / 4155 / **4002** | 3694 / 3718 / **3613** | 3310 / 3461 / **3298** | 3106 / 3279 / **3098** |
+| epyc HIGGS CART | 423 / 432 / **413** | 378 / 391 / **375** | 342 / 353 / **341** | 321 / 344 / **322** | 310 / 326 / **308** | 297 / 311 / **297** |
+| epyc HIGGS C4.5 | 444 / 427 / **414** | 408 / 403 / **384** | 366 / 378 / **357** | 346 / 358 / **349** | 339 / 355 / **339** | 333 / 346 / **332** |
+| dell MNIST8M CART | 11686 / 10875 / **10379** | 10468 / 9873 / **9359** | 9794 / 9952 / **8905** | 8176 / 8734 / **7819** | 7105 / 7920 / **7023** | 6654 / 7366 / **6674** |
+| dell MNIST8M C4.5 | 13008 / 12010 / **11465** | 11864 / 11247 / **10482** | 11234 / 11284 / **10114** | 9214 / 9906 / **8882** | 8070 / 9053 / **7977** | 7590 / 8493 / **7466** |
+| dell HIGGS CART | 779 / 776 / **719** | 732 / 734 / **695** | 708 / 713 / **656** | 611 / 649 / **618** | 574 / 631 / **557** | 549 / 595 / **546** |
+| dell HIGGS C4.5 | 896 / 852 / **810** | 853 / 827 / **783** | 805 / 818 / **769** | 732 / 785 / **708** | 684 / 738 / **682** | 666 / 729 / **663** |
+
+* **28–36 threads up to 12% faster** (MNIST8M 5.5–12%, HIGGS 0–10%), 40–44 up to 4.4%, 48 the same (±1.6%). No case is slower beyond the run spread (the worst, dell HIGGS CART at 40 threads, +1.3%).
+* **`DT_NUMA=0` is no answer:** at 28 threads on epyc it matches the fix, but from 32 threads on it is 2–12% slower than the fix, and at 48 threads 4–12% slower than the old code.
+* **The rerun** of `cluster-cpu-scaling` at 28–44 threads (all three datasets, both nodes) confirms it: MNIST8M CART at 28 threads 22.6× on epyc (was 20.5×) and 20.0× on dell (17.7×); SOREL-20M on dell 26.6× at 36 threads (21.9×); every other point the same or faster.
+
 ## November 2026: `--hybrid`'s default `--handoff-rows` from every sweep
 
 The default was `max(512, min(10 × features, 2^D, 16384))` (D: the depth limit). Against the fastest value of every hand-off sweep in `bench/tools/handoff/` (40 cases: all five GPU datasets at depth 10; HIGGS, MNIST8M and SOREL 4M at depths 15-30 and without a limit; H100 and A100; 5 runs of CART and C4.5 a value) it was 3.6% slower on average, more than 3% in 21 cases and up to 20.8% (HIGGS, depth 20, A100: 512 against 2048). Two parts were off:

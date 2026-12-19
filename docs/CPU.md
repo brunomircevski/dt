@@ -212,8 +212,10 @@ that are already running on another thread, so it can be nested inside pool
 tasks without deadlocks.
 
 **Sockets.** On a machine with two or more sockets, `--parallel` pins its
-threads by socket (in proportion to each socket's CPUs) and slot s belongs
-to socket `s % sockets`. The presort writes each column on the socket of
+threads by socket (in proportion to each socket's CPUs) and the slots go
+round the sockets in proportion to their threads (`ThreadPool::slotDomain`:
+with as many threads on each, slot s belongs to socket `s % sockets`; with
+24 + 4 threads, 6 of every 7 slots to the first). The presort writes each column on the socket of
 its slot. A big node's out-of-place partition moves a column into a free slot
 of the same socket, and that socket's threads move it, unless only another
 socket has a slot that is free now. The wide sweeps run on the socket of
