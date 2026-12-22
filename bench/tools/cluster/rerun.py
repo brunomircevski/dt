@@ -4,6 +4,7 @@
   rerun.py            # plan only: what runs where and for how long (plans/rerun-*.txt)
   rerun.py --submit   # and submit: per node at most one running and one waiting job; call it
                       # again as jobs finish, until it says that nothing is left
+  rerun.py --submit --nodes epyc2,dell2   # only these nodes' jobs (leave the others to other users)
 
 Run it on the login node from ~/dt, clean, with ./tree built by build.sh from this src/.
 
@@ -157,7 +158,7 @@ def jobs():
     return out
 
 
-def submit(todo):
+def submit(todo, nodes):
     git = lambda *a: subprocess.run(["git", "-C", str(ROOT), *a], capture_output=True, text=True)  # noqa: E731
     if git("diff", "--quiet", "HEAD", "--", "src", "Makefile", "bench/tools").returncode:
         sys.exit("uncommitted changes in src, Makefile or bench/tools: measure a commit")
@@ -175,7 +176,7 @@ def submit(todo):
         if state.get(name) in queue:
             waiting[node].append(state[name])
     for name, node, hours, what in todo:
-        if name in state or len(waiting[node]) >= 2:
+        if name in state or len(waiting[node]) >= 2 or (nodes and node not in nodes):
             continue
         after = waiting[node][-1] if waiting[node] else None
         if what[0].startswith("- "):
@@ -202,7 +203,12 @@ def submit(todo):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--submit", action="store_true")
+    parser.add_argument("--nodes", help="with --submit: only these nodes, comma-separated (default all)")
     args = parser.parse_args()
+    nodes = args.nodes.split(",") if args.nodes else []
+    unknown = set(nodes) - {n for group in NODES.values() for n in group}
+    if unknown:
+        sys.exit(f"unknown node {', '.join(sorted(unknown))}")
     todo = jobs()
     PLANS.mkdir(exist_ok=True)
     if not (PLANS / "rerun-jobs.json").exists():
@@ -222,7 +228,7 @@ def main():
               ", ".join("/".join(w.split()[1:3]).removeprefix(RERUN + "/") for w in what)))
     print("\n" + ", ".join(f"{n} {h:.1f} h" for n, h in total.items()) + f"; {sum(total.values()):.0f} h in all")
     if args.submit:
-        submit(todo)
+        submit(todo, nodes)
 
 
 if __name__ == "__main__":
