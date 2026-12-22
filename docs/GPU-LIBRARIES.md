@@ -120,7 +120,7 @@ cost or MinSplit), so the libraries run CART only.
 ## Caveats to state
 
 * **One exact sweep, no mixed precision:** the grower scores every cut the
-  boundary-point rule and the two-class tile bound leave in double precision
+  boundary-point rule and the tile bound leave in double precision
   (the H100 runs FP64 at half the FP32 rate). Consumer GPUs (FP64 about 64×
   slower) are not a target.
 * **./tree --hybrid is a CPU + GPU hybrid:** nodes below `--handoff-rows`

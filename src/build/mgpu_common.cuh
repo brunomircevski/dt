@@ -1035,30 +1035,26 @@ inline void launchScansStream(cudaStream_t stream, const Entry *src, const Segme
   }
   const unsigned segmentBlocks =
       segmentWarps ? (segmentCount + kWarps - 1) / kWarps : segmentCount;
-  const double *tileUpper = nullptr;
-  const double *segmentLower = nullptr;
-  if (params.classCount == 2) {
-    tileBoundKernel<<<(tiles + 255) / 256, 256, 0, stream>>>(
-        src, segments, tiles, tileSegment, constant, nodes, params, tileHist, nodeCounts,
-        tileUpperBuf, tileLowerBuf);
+  tileBoundKernel<<<(tiles + 255) / 256, 256, 0, stream>>>(
+      src, segments, tiles, tileSegment, constant, nodes, params, tileHist, nodeCounts,
+      tileTries, tileUpperBuf, tileLowerBuf);
+  CUDA_CHECK(cudaGetLastError());
+  (segmentWarps ? segmentMaxKernel<double, true> : segmentMaxKernel<double, false>)<<<
+      segmentBlocks, kThreads, 0, stream>>>(segments, tileLowerBuf, segmentLowerBuf,
+                                            segmentCount);
+  CUDA_CHECK(cudaGetLastError());
+  if (isCart && nodeLowerBuf) {
+    const unsigned blocks = (segmentCount + 255) / 256;
+    CUDA_CHECK(
+        cudaMemsetAsync(nodeLowerBuf, 0, nodeCount * sizeof(unsigned long long), stream));
+    nodeLowerKernel<<<blocks, 256, 0, stream>>>(segments, segmentLowerBuf, segmentCount,
+                                                nodeLowerBuf);
+    segmentNodeLowerKernel<<<blocks, 256, 0, stream>>>(segments, nodeLowerBuf, segmentCount,
+                                                       segmentLowerBuf);
     CUDA_CHECK(cudaGetLastError());
-    (segmentWarps ? segmentMaxKernel<double, true> : segmentMaxKernel<double, false>)<<<
-        segmentBlocks, kThreads, 0, stream>>>(segments, tileLowerBuf, segmentLowerBuf,
-                                              segmentCount);
-    CUDA_CHECK(cudaGetLastError());
-    if (isCart && nodeLowerBuf) {
-      const unsigned blocks = (segmentCount + 255) / 256;
-      CUDA_CHECK(
-          cudaMemsetAsync(nodeLowerBuf, 0, nodeCount * sizeof(unsigned long long), stream));
-      nodeLowerKernel<<<blocks, 256, 0, stream>>>(segments, segmentLowerBuf, segmentCount,
-                                                  nodeLowerBuf);
-      segmentNodeLowerKernel<<<blocks, 256, 0, stream>>>(segments, nodeLowerBuf, segmentCount,
-                                                         segmentLowerBuf);
-      CUDA_CHECK(cudaGetLastError());
-    }
-    tileUpper = tileUpperBuf;
-    segmentLower = segmentLowerBuf;
   }
+  const double *tileUpper = tileUpperBuf;
+  const double *segmentLower = segmentLowerBuf;
   const std::uint32_t large = tiles - smallCount;
   if (smallCount > 0) {
     tileExactSmallKernel<MAXK><<<(smallCount + kWarps - 1) / kWarps, kThreads, 0, stream>>>(

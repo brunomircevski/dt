@@ -21,9 +21,11 @@ fewer bits, `radixPlan`), so every way below gives the same columns.
 
 * **Columns of 1M+ rows, with a pool** (`presortBig`): one read of each row
   chunk's raw values gives the range, "all integers" and the AND and OR of the
-  keys, so the bits in which the keys differ. A column whose keys differ in at
+  keys, so the bits in which the keys differ (a loop written so that the
+  compiler vectorizes it). A column whose keys differ in at
   most 12 bits is sorted by one counting pass. Otherwise the top 16 of those
-  bits are counted per chunk, consecutive prefixes are grouped into buckets of
+  bits are counted per chunk (in two sets of counters for alternate rows, so
+  equal values in a row do not wait for each other), consecutive prefixes are grouped into buckets of
   about 32K entries (float keys are skewed: a few exponents hold most rows, so
   equal digit widths would leave a few huge buckets), and the rows are
   scattered once, stably, into their buckets in the column's slot. Each bucket
@@ -43,8 +45,9 @@ fewer bits, `radixPlan`), so every way below gives the same columns.
   bucket sort was 3-8% slower there.
 
 C4.5's thresholds then take each feature's distinct values from the sorted
-columns (in parallel, per 1M-entry chunk). For feature `f`
-the builder keeps a column of entries
+columns (in parallel, per 1M-entry chunk). A run of equal values is crossed in
+steps that double, then halve, so of a column with few distinct values only a
+few entries are read. For feature `f` the builder keeps a column of entries
 
 ```
 Entry { float value; uint32 packed = row << classBits | class }

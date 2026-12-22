@@ -1,0 +1,17 @@
+case,label,round,run,train_ms,sha
+higgs2-cart-1t,ref,1,1,4396.3,fd320981fb61
+higgs2-cart-1t,ref,1,2,4378.2,fd320981fb61
+higgs2-cart-1t,d1,1,1,4390.6,fd320981fb61
+higgs2-cart-1t,d1,1,2,4376.3,fd320981fb61
+higgs2-cart-1t,n3c,1,1,4874.0,fd320981fb61
+higgs2-cart-1t,n3c,1,2,4851.9,fd320981fb61
+higgs2-cart-1t,n3all,1,1,4566.9,fd320981fb61
+higgs2-cart-1t,n3all,1,2,4551.4,fd320981fb61
+higgs2-cart-1t,d1,2,1,4366.9,fd320981fb61
+higgs2-cart-1t,d1,2,2,4391.2,fd320981fb61
+higgs2-cart-1t,n3c,2,1,4849.2,fd320981fb61
+higgs2-cart-1t,n3c,2,2,4865.0,fd320981fb61
+higgs2-cart-1t,n3all,2,1,4556.7,fd320981fb61
+higgs2-cart-1t,n3all,2,2,4556.8,fd320981fb61
+higgs2-cart-1t,ref,2,1,4383.9,fd320981fb61
+higgs2-cart-1t,ref,2,2,4358.6,fd320981fb61

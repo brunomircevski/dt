@@ -1,0 +1,13 @@
+case,label,round,run,train_ms,sha
+mnist1-cart-1t,ref,1,1,12679.5,08180423fd89
+mnist1-cart-1t,ref,1,2,12773.9,08180423fd89
+mnist1-cart-1t,n3g,1,1,12463.8,08180423fd89
+mnist1-cart-1t,n3g,1,2,12402.1,08180423fd89
+mnist1-cart-1t,n3h,1,1,12198.9,08180423fd89
+mnist1-cart-1t,n3h,1,2,11908.7,08180423fd89
+mnist1-cart-1t,n3g,2,1,12495.5,08180423fd89
+mnist1-cart-1t,n3g,2,2,12617.8,08180423fd89
+mnist1-cart-1t,n3h,2,1,11986.1,08180423fd89
+mnist1-cart-1t,n3h,2,2,11949.1,08180423fd89
+mnist1-cart-1t,ref,2,1,12585.0,08180423fd89
+mnist1-cart-1t,ref,2,2,12667.3,08180423fd89

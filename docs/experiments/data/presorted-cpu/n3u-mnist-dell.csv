@@ -1,0 +1,7 @@
+case,label,round,run,train_ms,sha
+mnist-cart-u,ref,1,1,29550.8,d758bda6420b
+mnist-cart-u,n3,1,1,26289.4,d758bda6420b
+mnist-cart-u,n3big,1,1,26583.2,d758bda6420b
+mnist-cart-u,n3,2,1,26312.3,d758bda6420b
+mnist-cart-u,n3big,2,1,26662.5,d758bda6420b
+mnist-cart-u,ref,2,1,29399.5,d758bda6420b

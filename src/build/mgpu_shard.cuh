@@ -191,7 +191,7 @@ struct GpuShard {
   DeviceArray<double> tileLower;
   DeviceArray<double> segmentLower;
   DeviceArray<unsigned long long> nodeLower;
-  DeviceArray<TileState> tileStates;
+  DeviceArray<TileState<true>> tileStates;
   DeviceArray<PartitionTarget> partitionTargets;
   DeviceArray<PartitionMove> partitionMoves;
   DeviceArray<CutCandidate> segmentBest;
@@ -216,7 +216,7 @@ struct GpuShard {
   DeviceArray<double> sTileLower;
   DeviceArray<double> sSegmentLower;
   DeviceArray<unsigned long long> sNodeLower;
-  DeviceArray<TileState> sTileStates;
+  DeviceArray<TileState<true>> sTileStates;
   DeviceArray<PartitionTarget> sPartitionTargets;
   DeviceArray<PartitionMove> sPartitionMoves;
   DeviceArray<CutCandidate> sSegmentBest;
@@ -227,6 +227,8 @@ struct GpuShard {
   PinnedBuffer<std::uint32_t> hTileSegment;
   PinnedBuffer<NodeDesc> hNodes;
   PinnedBuffer<NodeDesc> hPartNodes;
+  PinnedBuffer<std::uint32_t> hMarkTiles; // markGoesLeftKernel's tiles
+  DeviceArray<std::uint32_t> markTilesDev;
   PinnedBuffer<std::uint32_t> hNodeCounts;
   PinnedBuffer<PartitionUnit> hUnits;
   PinnedBuffer<PartitionTarget> hTargets;
@@ -765,13 +767,11 @@ struct GpuShard {
     tileHist.reserve(static_cast<std::size_t>(tiles) * classes, stream);
     tileBest.reserve(tiles, stream);
     tileTries.reserve(tiles, stream);
-    if (classCount == 2) {
-      tileUpper.reserve(tiles, stream);
-      tileLower.reserve(tiles, stream);
-      segmentLower.reserve(segTotal, stream);
-      if (isCart) {
-        nodeLower.reserve(nodeCount, stream);
-      }
+    tileUpper.reserve(tiles, stream);
+    tileLower.reserve(tiles, stream);
+    segmentLower.reserve(segTotal, stream);
+    if (isCart) {
+      nodeLower.reserve(nodeCount, stream);
     }
     tileStates.reserve(static_cast<std::size_t>(tiles) + 2, stream);
     segmentBest.reserve(segTotal, stream);
@@ -796,10 +796,10 @@ struct GpuShard {
 
     dispatchScansStream(classCount, stream, columns.get(), segments.get(), tileSegment.get(),
                         constant.get(), nodes.get(), params, tileHist.get(), nodeCounts.get(),
-                        classCount == 2 ? tileUpper.get() : nullptr,
-                        classCount == 2 ? tileLower.get() : nullptr,
-                        classCount == 2 ? segmentLower.get() : nullptr,
-                        (classCount == 2 && isCart) ? nodeLower.get() : nullptr, tileBest.get(),
+                        tileUpper.get(),
+                        tileLower.get(),
+                        segmentLower.get(),
+                        isCart ? nodeLower.get() : nullptr, tileBest.get(),
                         tileTries.get(), segmentBest.get(), segmentLeft.get(), tiles, hSmallCount,
                         segCount32, nodeCount, segWarps, isCart);
 
@@ -918,13 +918,11 @@ struct GpuShard {
       sTileBest.reserve(tiles, stream);
       sSegmentBest.reserve(bCount, stream);
       sSegmentLeft.reserve(bCount * classes, stream);
-      if (classCount == 2) {
-        sTileUpper.reserve(tiles, stream);
-        sTileLower.reserve(tiles, stream);
-        sSegmentLower.reserve(bCount, stream);
-        if (isCart) {
-          sNodeLower.reserve(1, stream);
-        }
+      sTileUpper.reserve(tiles, stream);
+      sTileLower.reserve(tiles, stream);
+      sSegmentLower.reserve(bCount, stream);
+      if (isCart) {
+        sNodeLower.reserve(1, stream);
       }
       CUDA_CHECK(cudaMemcpyAsync(sSegments.get(), bSegs.data(), bCount * sizeof(Segment),
                                  cudaMemcpyHostToDevice, stream));
@@ -941,10 +939,10 @@ struct GpuShard {
           0, stream>>>(sTileHist.get(), classCount, sSegments.get(), sConstant.get(), bCount32);
       dispatchScansStream(classCount, stream, columns.get(), sSegments.get(), sTileSegment.get(),
                           sConstant.get(), sNodes.get(), params, sTileHist.get(), sNodeCounts.get(),
-                          classCount == 2 ? sTileUpper.get() : nullptr,
-                          classCount == 2 ? sTileLower.get() : nullptr,
-                          classCount == 2 ? sSegmentLower.get() : nullptr,
-                          (classCount == 2 && isCart) ? sNodeLower.get() : nullptr,
+                          sTileUpper.get(),
+                          sTileLower.get(),
+                          sSegmentLower.get(),
+                          isCart ? sNodeLower.get() : nullptr,
                           sTileBest.get(), sTileTries.get(), sSegmentBest.get(), sSegmentLeft.get(),
                           tiles, smallCount, bCount32, 1, segWarps, isCart);
       bBest.resize(bCount);
@@ -1309,7 +1307,7 @@ struct GpuShard {
                                    pSegTotal * sizeof(PartitionMove), cudaMemcpyHostToDevice,
                                    stream));
         CUDA_CHECK(cudaMemsetAsync(sTileStates.get(), 0,
-                                   (static_cast<std::size_t>(pTiles) + 2) * sizeof(TileState),
+                                   (static_cast<std::size_t>(pTiles) + 2) * sizeof(TileState<true>),
                                    stream));
 
         std::uint32_t *histOut = nullptr;
@@ -1328,7 +1326,7 @@ struct GpuShard {
 
         const std::uint32_t *bm = replayGoesLeft[static_cast<std::size_t>(t)]->get();
         if (pTiles > pSmall) {
-          partitionKernel<false><<<pTiles - pSmall, kThreads, 0, stream>>>(
+          partitionKernel<false, true><<<pTiles - pSmall, kThreads, 0, stream>>>(
               columns.get(), columns.get(), sSegments.get(), sTileSegment.get(), sConstant.get(),
               sNodes.get(), params, bm, sPartitionTargets.get(), sPartitionMoves.get(),
               sTileStates.get(), reinterpret_cast<unsigned int *>(sTileStates.get() + pTiles),
@@ -1336,7 +1334,7 @@ struct GpuShard {
           CUDA_CHECK(cudaGetLastError());
         }
         if (!pUnits.empty()) {
-          partitionKernel<true><<<static_cast<unsigned>(pUnits.size()), kThreads, 0, stream>>>(
+          partitionKernel<true, true><<<static_cast<unsigned>(pUnits.size()), kThreads, 0, stream>>>(
               columns.get(), columns.get(), sSegments.get(), sTileSegment.get(), sConstant.get(),
               sNodes.get(), params, bm, sPartitionTargets.get(), sPartitionMoves.get(),
               sTileStates.get(), reinterpret_cast<unsigned int *>(sTileStates.get() + pTiles + 1),
@@ -1374,13 +1372,11 @@ struct GpuShard {
       sTileBest.reserve(cTiles, stream);
       sSegmentBest.reserve(cSegTotal, stream);
       sSegmentLeft.reserve(cSegTotal * classes, stream);
-      if (classCount == 2) {
-        sTileUpper.reserve(cTiles, stream);
-        sTileLower.reserve(cTiles, stream);
-        sSegmentLower.reserve(cSegTotal, stream);
-        if (isCart) {
-          sNodeLower.reserve(curNodeCount, stream);
-        }
+      sTileUpper.reserve(cTiles, stream);
+      sTileLower.reserve(cTiles, stream);
+      sSegmentLower.reserve(cSegTotal, stream);
+      if (isCart) {
+        sNodeLower.reserve(curNodeCount, stream);
       }
       CUDA_CHECK(cudaMemcpyAsync(sSegments.get(), cSegs.data(), cSegTotal * sizeof(Segment),
                                  cudaMemcpyHostToDevice, stream));
@@ -1401,10 +1397,10 @@ struct GpuShard {
                                  cSegCount32);
       dispatchScansStream(classCount, stream, columns.get(), sSegments.get(), sTileSegment.get(),
                           sConstant.get(), sNodes.get(), params, sNextTileHist.get(),
-                          sNodeCounts.get(), classCount == 2 ? sTileUpper.get() : nullptr,
-                          classCount == 2 ? sTileLower.get() : nullptr,
-                          classCount == 2 ? sSegmentLower.get() : nullptr,
-                          (classCount == 2 && isCart) ? sNodeLower.get() : nullptr,
+                          sNodeCounts.get(), sTileUpper.get(),
+                          sTileLower.get(),
+                          sSegmentLower.get(),
+                          isCart ? sNodeLower.get() : nullptr,
                           sTileBest.get(), sNextTileTries.get(), sSegmentBest.get(),
                           sSegmentLeft.get(), cTiles, cSmall, cSegCount32, curNodeCount, segWarps,
                           isCart);
@@ -1486,8 +1482,33 @@ struct GpuShard {
     if (ownedWinnerThisLevel && hTiles > 0) {
       CUDA_CHECK(cudaMemsetAsync(goesLeft.get(), 0, (rows / 32 + 1) * sizeof(std::uint32_t),
                                  stream));
-      markGoesLeftKernel<<<hTiles, kThreads, 0, stream>>>(
-          columns.get(), segments.get(), tileSegment.get(), nodes.get(), codec, goesLeft.get());
+      // The tiles of the winning resident columns that hold the rows to mark
+      // (as GpuGrower::partitionLevel()).
+      std::size_t markCount = 0;
+      hMarkTiles.resize(rows / kTile + 2 * globalNodes.size());
+      for (std::size_t n = 0; n < globalNodes.size(); ++n) {
+        const NodeDesc &nd = globalNodes[n];
+        if (!nd.partition || nd.splitFeature < 0 || !isResidentMask[nd.splitFeature]) {
+          continue;
+        }
+        for (std::size_t s = hFirstSeg[n]; s < hFirstSeg[n + 1]; ++s) {
+          if (static_cast<std::int32_t>(hSegments[s].feature) != nd.splitFeature) {
+            continue;
+          }
+          const std::uint32_t from = marksRight(nd) ? nd.leftCount : 0u;
+          const std::uint32_t to = marksRight(nd) ? nd.count : nd.leftCount;
+          for (std::uint32_t tile = from / kTile; tile * kTile < to; ++tile) {
+            hMarkTiles[markCount++] = hSegments[s].firstTile + tile;
+          }
+        }
+      }
+      hMarkTiles.resize(markCount);
+      if (markCount > 0) {
+        uploadPinned(stream, markTilesDev, hMarkTiles);
+        markGoesLeftKernel<<<static_cast<unsigned>(markCount), kThreads, 0, stream>>>(
+            columns.get(), segments.get(), tileSegment.get(), nodes.get(), codec,
+            markTilesDev.get(), goesLeft.get());
+      }
       CUDA_CHECK(cudaGetLastError());
       if (needDownloadGoesLeft) {
         downloadPinned(stream, hostGoesLeft, goesLeft, rows / 32 + 1, true);
@@ -1632,9 +1653,9 @@ struct GpuShard {
 
     tileStates.reserve(static_cast<std::size_t>(hTiles) + 2, stream);
     CUDA_CHECK(cudaMemsetAsync(tileStates.get(), 0,
-                               (static_cast<std::size_t>(hTiles) + 2) * sizeof(TileState), stream));
+                               (static_cast<std::size_t>(hTiles) + 2) * sizeof(TileState<true>), stream));
     if (hTiles > hSmallCount) {
-      partitionKernel<false><<<hTiles - hSmallCount, kThreads, 0, stream>>>(
+      partitionKernel<false, true><<<hTiles - hSmallCount, kThreads, 0, stream>>>(
           columns.get(), columns.get(), segments.get(), tileSegment.get(), constant.get(),
           nodes.get(), params, goesLeft.get(), partitionTargets.get(), partitionMoves.get(),
           tileStates.get(), reinterpret_cast<unsigned int *>(tileStates.get() + hTiles),
@@ -1642,7 +1663,7 @@ struct GpuShard {
       CUDA_CHECK(cudaGetLastError());
     }
     if (!hUnits.empty()) {
-      partitionKernel<true><<<static_cast<unsigned>(hUnits.size()), kThreads, 0, stream>>>(
+      partitionKernel<true, true><<<static_cast<unsigned>(hUnits.size()), kThreads, 0, stream>>>(
           columns.get(), columns.get(), segments.get(), tileSegment.get(), constant.get(),
           nodes.get(), params, goesLeft.get(), partitionTargets.get(), partitionMoves.get(),
           tileStates.get(), reinterpret_cast<unsigned int *>(tileStates.get() + hTiles + 1),

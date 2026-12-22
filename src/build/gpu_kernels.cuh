@@ -202,9 +202,10 @@ __global__ void segmentConstantKernel(const Entry *src, const Segment *segments,
 // ---------------------------------------------------------------------------
 // 1. Class histogram of every tile
 // ---------------------------------------------------------------------------
-// Also counts the tile's cuts (C4.5's "tries"; distinct values within the
-// node's allowed cut positions), so that the sweep can skip whole tiles. A
-// segment of one tile needs neither (tileExact counts its cuts).
+// C4.5: also counts the tile's cuts ("tries": distinct values within the
+// node's allowed cut positions). `tileTries` is null for CART, everywhere: it
+// only needs to know whether a tile has a cut (tileBoundKernel). A segment of
+// one tile needs neither (tileExact counts its cuts).
 template <int MAXK>
 __global__ void __launch_bounds__(kThreads)
     tileHistogramKernel(const Entry *src, const Segment *segments,
@@ -216,7 +217,7 @@ __global__ void __launch_bounds__(kThreads)
   const std::uint32_t tile = blockIdx.x;
   const std::uint32_t segmentIndex = tileSegment[tile];
   if (constant[segmentIndex]) {
-    if (threadIdx.x == 0) {
+    if (tileTries && threadIdx.x == 0) {
       tileTries[tile] = 0;
     }
     return;
@@ -268,14 +269,16 @@ __global__ void __launch_bounds__(kThreads)
         counts[k] += __popc(__ballot_sync(full, cls == static_cast<std::uint32_t>(k)));
       }
     }
-    float previous = __shfl_up_sync(full, entry.value, 1);
-    if (lane == 0 && index < length && position >= 1) {
-      previous = column[position - 1].value;
+    if (tileTries) {
+      float previous = __shfl_up_sync(full, entry.value, 1);
+      if (lane == 0 && index < length && position >= 1) {
+        previous = column[position - 1].value;
+      }
+      const bool isCutHere = index < length && position >= node.minChild &&
+                             position + node.minChild <= segment.count &&
+                             isCut(previous, entry.value, params.minGap);
+      cuts += __popc(__ballot_sync(full, isCutHere));
     }
-    const bool isCutHere = index < length && position >= node.minChild &&
-                           position + node.minChild <= segment.count &&
-                           isCut(previous, entry.value, params.minGap);
-    cuts += __popc(__ballot_sync(full, isCutHere));
   }
   if (lane == 0) {
 #pragma unroll
@@ -292,21 +295,22 @@ __global__ void __launch_bounds__(kThreads)
   if (threadIdx.x < classCount) {
     tileHist[static_cast<std::size_t>(tile) * classCount + threadIdx.x] = histogram[threadIdx.x];
   }
-  if (threadIdx.x == 0) {
+  if (tileTries && threadIdx.x == 0) {
     tileTries[tile] = tries;
   }
 }
 
 // ---------------------------------------------------------------------------
-// 2b. Two classes: an upper bound of every tile's gains, and the exact gain of
-//     one cut of the tile (a lower bound of the segment's best).
+// 2b. An upper bound of every tile's gains, and a lower bound of the gain of
+//     one cut of the tile (so of the segment's best).
 // ---------------------------------------------------------------------------
-// The gain is convex in the left class counts (the impurities are concave in
-// a child's counts), and the tile's cuts have left counts in the box between
-// the counts before the tile and those after it, so the gains of all its cuts
-// are at most the largest of the box's four corners. A tile whose bound is
-// kTileBoundGap below the exact gain of another cut of the segment holds no
-// cut that can be the segment's best, nor one that can tie with it (the
+// The tile's cuts have left counts in the box between the counts before the
+// tile and those after it. Any number of classes: boxGain() bounds their gains
+// from both sides. Two classes: the gain is convex in the left class counts
+// (the impurities are concave in a child's counts), so the largest of the
+// box's four corners is a tighter upper bound. A tile whose upper bound is
+// kTileBoundGap below what another cut of the segment is known to gain holds
+// no cut that can be the segment's best, nor one that can tie with it (the
 // reduction's near-ties are kTieEps = 1e-12 wide, so its choice among the
 // other cuts cannot drift that far), so the sweep skips it.
 constexpr double kTileBoundGap = 1e-8;
@@ -315,8 +319,8 @@ __global__ void tileBoundKernel(const Entry *src, const Segment *segments, std::
                                 const std::uint32_t *tileSegment, const std::uint8_t *constant,
                                 const NodeDesc *nodes, ScanParams params,
                                 const std::uint32_t *tilePrefix,
-                                const std::uint32_t *nodeCounts, double *tileUpper,
-                                double *tileLower) {
+                                const std::uint32_t *nodeCounts, const std::uint32_t *tileTries,
+                                double *tileUpper, double *tileLower) {
   const std::uint32_t tile = blockIdx.x * blockDim.x + threadIdx.x;
   if (tile >= tileCount) {
     return;
@@ -336,16 +340,20 @@ __global__ void tileBoundKernel(const Entry *src, const Segment *segments, std::
   std::uint32_t start;
   std::uint32_t length;
   tileRange(segment, tile, start, length);
-  const std::uint32_t total[2] = {nodeCounts[2 * std::size_t{segment.node}],
-                                  nodeCounts[2 * std::size_t{segment.node} + 1]};
-  const std::uint32_t before[2] = {tilePrefix[2 * std::size_t{tile}],
-                                   tilePrefix[2 * std::size_t{tile} + 1]};
+  const int classCount = params.classCount;
+  const std::uint32_t *total = nodeCounts + std::size_t{segment.node} * classCount;
+  const std::uint32_t *before = tilePrefix + std::size_t{tile} * classCount;
   const bool last = tile + 1 == segment.firstTile + segment.tileCount;
-  const std::uint32_t after[2] = {last ? total[0] : tilePrefix[2 * std::size_t{tile} + 2],
-                                  last ? total[1] : tilePrefix[2 * std::size_t{tile} + 3]};
-  const std::uint32_t first = max(start, node.minChild);
-  if (count < 2 * node.minChild || first > min(start + length - 1, count - node.minChild)) {
-    tileUpper[tile] = -INFINITY; // no allowed cut in this tile
+  const std::uint32_t *after = last ? total : before + classCount;
+  // No allowed cut in this tile? The values are sorted: with no minimum gap
+  // between them (CART) there is one if the first and the last differ.
+  const Entry *column = src + segment.base;
+  const std::uint32_t first = max(max(start, node.minChild), 1u);
+  const std::uint32_t lastCut = min(start + length, count - min(count, node.minChild) + 1) - 1;
+  if (first > lastCut ||
+      (tileTries ? tileTries[tile] == 0
+                 : !isCut(column[first - 1].value, column[lastCut].value, params.minGap))) {
+    tileUpper[tile] = -INFINITY;
     return;
   }
   // The gain at a corner (0 if a side is empty: the extension that keeps it
@@ -359,13 +367,20 @@ __global__ void tileBoundKernel(const Entry *src, const Segment *segments, std::
     return cutGain(total, left, 2, count, leftCount, node.parentWeighted, params.criterion,
                    params.logs);
   };
-  tileUpper[tile] = fmax(fmax(gainAt(before[0], before[1]), gainAt(after[0], after[1])),
-                         fmax(gainAt(after[0], before[1]), gainAt(before[0], after[1])));
-  // The tile's first cut, if the sweeps score it (as sweepTile decides).
+  if (classCount == 2) {
+    tileUpper[tile] = fmax(fmax(gainAt(before[0], before[1]), gainAt(after[0], after[1])),
+                           fmax(gainAt(after[0], before[1]), gainAt(before[0], after[1])));
+  } else {
+    tileUpper[tile] = boxGain(total, before, after, classCount, count, start, start + length,
+                              node.parentWeighted, params.criterion, params.logs);
+  }
+  tileLower[tile] = boxGain(total, after, before, classCount, count, start + length, start,
+                            node.parentWeighted, params.criterion, params.logs);
+  // Better, the exact gain of the tile's first cut, if the sweeps score it (as
+  // sweepTile decides).
   if (first != start || start < 1) {
     return;
   }
-  const Entry *column = src + segment.base;
   const Entry previous = column[start - 1];
   const Entry current = column[start];
   if (!isCut(previous.value, current.value, params.minGap)) {
@@ -381,14 +396,14 @@ __global__ void tileBoundKernel(const Entry *src, const Segment *segments, std::
       return;
     }
   }
-  tileLower[tile] = cutGain(total, before, 2, count, start, node.parentWeighted,
+  tileLower[tile] = cutGain(total, before, classCount, count, start, node.parentWeighted,
                             params.criterion, params.logs);
 }
 
-// CART: the best exact gain known for any feature of the node, as the lower
+// CART: the best gain known for any feature of the node, as the lower
 // bound of each of its segments. chooseCart takes a feature whose gain beats
 // the others by kTieEps, so a feature whose every remaining cut is
-// kTileBoundGap below another feature's exact gain cannot be chosen, whatever
+// kTileBoundGap below another feature's known gain cannot be chosen, whatever
 // it reports instead; the features that can be chosen keep their best cut (the
 // tiles dropped in addition lie kTileBoundGap below it, as above). The max
 // goes through the order-preserving integer form of the doubles (nodeLower
@@ -419,10 +434,11 @@ __global__ void segmentNodeLowerKernel(const Segment *segments,
   }
 }
 
-// Whether tileBoundKernel ruled out every cut of the tile.
+// Whether the tile has no cut, or tileBoundKernel ruled out all of them.
 __device__ __forceinline__ bool tileRuledOut(const double *tileUpper, const double *segmentLower,
                                              std::uint32_t tile, std::uint32_t segment) {
-  return tileUpper && tileUpper[tile] < segmentLower[segment] - kTileBoundGap;
+  return tileUpper[tile] == -INFINITY ||
+         tileUpper[tile] < segmentLower[segment] - kTileBoundGap;
 }
 
 // ---------------------------------------------------------------------------
@@ -516,7 +532,7 @@ __global__ void __launch_bounds__(kThreads)
 // and its neighbours' values through warp shuffles.
 //
 // tileExact scores, in double precision (the exact CPU function), every cut
-// the boundary-point rule and (two classes) the tile bound leave, and counts
+// the boundary-point rule and the tile bound leave, and counts
 // C4.5's tries.
 
 template <int MAXK> struct TileSweep {
@@ -726,13 +742,10 @@ __global__ void __launch_bounds__(kThreads)
   const Segment segment = segments[segmentIndex];
   const bool single = segment.tileCount == 1;
   const NodeDesc node = nodes[segment.node];
-  // A tile of a multi-tile segment without a cut (tileTries, counted by the
-  // histogram or the previous level's partition) has none to score.
-  if (constant[segmentIndex] || (!single && tileTries[tile] == 0) ||
-      tileRuledOut(tileUpper, segmentLower, tile, segmentIndex)) {
+  if (constant[segmentIndex] || tileRuledOut(tileUpper, segmentLower, tile, segmentIndex)) {
     if (threadIdx.x == 0) {
       tileBest[tile] = kNoCut;
-      if (single) {
+      if (tileTries && single) {
         tileTries[tile] = 0;
       }
     }
@@ -755,7 +768,7 @@ __global__ void __launch_bounds__(kThreads)
   if (threadIdx.x == 0) {
     tileBest[tile] = tileWinner;
   }
-  if (single) {
+  if (tileTries && single) {
     __syncthreads();
     const std::uint32_t tileTotalTries = SumReduce(storage.sum).Sum(tries);
     if (threadIdx.x == 0) {
@@ -796,7 +809,9 @@ __global__ void __launch_bounds__(kThreads)
   if (constant[segmentIndex] || tileRuledOut(tileUpper, segmentLower, tile, segmentIndex)) {
     if (lane == 0) {
       tileBest[tile] = kNoCut;
-      tileTries[tile] = 0;
+      if (tileTries) {
+        tileTries[tile] = 0;
+      }
     }
     return;
   }
@@ -840,7 +855,9 @@ __global__ void __launch_bounds__(kThreads)
   const std::uint32_t tileTotalTries = SumReduce(sumStorage[warp]).Sum(tries);
   if (lane == 0) {
     tileBest[tile] = winner;
-    tileTries[tile] = tileTotalTries;
+    if (tileTries) {
+      tileTries[tile] = tileTotalTries;
+    }
   }
 }
 
@@ -870,7 +887,7 @@ __device__ __forceinline__ void segmentBestBlock(const Entry *src, const Segment
   std::uint32_t tries = 0;
   for (std::uint32_t tile = threadIdx.x; tile < segment.tileCount; tile += kThreads) {
     best = BetterCut()(best, tileBest[segment.firstTile + tile]);
-    tries += tileTries[segment.firstTile + tile];
+    tries += tileTries ? tileTries[segment.firstTile + tile] : 0;
   }
   const BestCut blockBest = CutReduce(storage.cut).Reduce(best, BetterCut());
   __syncthreads();
@@ -936,7 +953,7 @@ __device__ __forceinline__ void segmentBestWarp(const Entry *src, const Segment 
   std::uint32_t tries = 0;
   for (std::uint32_t tile = lane; tile < segment.tileCount; tile += 32) {
     best = BetterCut()(best, tileBest[segment.firstTile + tile]);
-    tries += tileTries[segment.firstTile + tile];
+    tries += tileTries ? tileTries[segment.firstTile + tile] : 0;
   }
   BestCut winner = CutReduce(cutStorage[warp]).Reduce(best, BetterCut());
   const std::uint32_t totalTries = SumReduce(sumStorage[warp]).Sum(tries);
@@ -992,16 +1009,14 @@ __global__ void __launch_bounds__(kThreads)
 // ---------------------------------------------------------------------------
 // 5. Stable partition of every (non-constant) column of every split node
 // ---------------------------------------------------------------------------
+// Block i takes tile tiles[i], one of a split feature's segment.
 __global__ void __launch_bounds__(kThreads)
     markGoesLeftKernel(const Entry *src, const Segment *segments,
                        const std::uint32_t *tileSegment, const NodeDesc *nodes,
-                       EntryCodec codec, std::uint32_t *goesLeft) {
-  const std::uint32_t tile = blockIdx.x;
+                       EntryCodec codec, const std::uint32_t *tiles, std::uint32_t *goesLeft) {
+  const std::uint32_t tile = tiles[blockIdx.x];
   const Segment segment = segments[tileSegment[tile]];
   const NodeDesc node = nodes[segment.node];
-  if (!node.partition || node.splitFeature != static_cast<std::int32_t>(segment.feature)) {
-    return;
-  }
   std::uint32_t start;
   std::uint32_t length;
   tileRange(segment, tile, start, length);
@@ -1030,10 +1045,11 @@ __global__ void __launch_bounds__(kThreads)
 //
 // The partition also does step 1 of the next level for the children that
 // stay on the GPU: it knows where every entry lands in the child's column, so
-// it adds up the class histogram and the cuts ("tries") of every next-level
-// tile, instead of a tileHistogram pass over them. A cut at the start of a
-// run lies between two runs; the tiles also publish the last value of each
-// side, so the walk back finds the entry before the run too.
+// it adds up the class histogram and (TRIES: C4.5) the cuts of every
+// next-level tile, instead of a tileHistogram pass over them. A cut at the
+// start of a run lies between two runs: for C4.5 the tiles also publish the
+// last value of each side, so the walk back finds the entry before
+// the run too.
 //
 // Tile states start at zero. Every word carries its own flag, so a tile can
 // wait for any of them, in any order, with no memory fences.
@@ -1041,8 +1057,11 @@ constexpr unsigned long long kTileLefts = 1ull << 32; // left rows of the tile
 constexpr unsigned long long kTileTotal = 2ull << 32; // ... of the segment up to the tile
 constexpr unsigned long long kValue = 1ull << 32;     // a value (float bits)
 constexpr unsigned long long kNoValue = 2ull << 32;   // no row of that side
-struct TileState {
-  unsigned long long lefts;       // kTileLefts or kTileTotal | count
+template <bool TRIES> struct TileState {
+  unsigned long long lefts; // kTileLefts or kTileTotal | count
+};
+template <> struct TileState<true> { // C4.5
+  unsigned long long lefts;
   unsigned long long last[2];     // last value of each side in the tile (if any)
   unsigned long long lastUpTo[2]; // ... in the segment up to the tile
 };
@@ -1127,11 +1146,12 @@ struct PartitionUnit {
 // partitionKernel's work for the only tile of a segment of at most
 // kSmallTile entries, by one warp (`staged`: its kSmallTile entries of
 // shared memory). The same result as the block's.
+template <bool TRIES>
 __device__ __forceinline__ void partitionSmallTile(
     std::uint32_t tile, Entry *staged, const Entry *src, Entry *dst, const Segment *segments,
     const std::uint32_t *tileSegment, const std::uint8_t *constant, const NodeDesc *nodes,
     const ScanParams &params, const std::uint32_t *goesLeft, const PartitionTarget *targets,
-    const PartitionMove *moves, TileState *tileStates, std::uint32_t *nextHist,
+    const PartitionMove *moves, TileState<TRIES> *tileStates, std::uint32_t *nextHist,
     std::uint32_t *nextTries) {
   const unsigned full = 0xFFFFFFFFu;
   const int lane = threadIdx.x & 31;
@@ -1162,7 +1182,7 @@ __device__ __forceinline__ void partitionSmallTile(
     }
     tileLefts += __popc(__ballot_sync(full, left[step]));
   }
-  TileState *state = tileStates + tile;
+  TileState<TRIES> *state = tileStates + tile;
   const PartitionMove move = moves[segmentIndex];
   if (lane == 0) {
     // Loaded: the tiles that wait for this segment's range may go on.
@@ -1206,16 +1226,18 @@ __device__ __forceinline__ void partitionSmallTile(
       atomicAdd(nextHist + static_cast<std::size_t>(target.firstTile[side]) * classCount + cls,
                 static_cast<std::uint32_t>(__popc(peers)));
     }
-    bool cut = false;
-    if (counted && position >= 1 && position >= target.minChild[side] &&
-        position + target.minChild[side] <= target.count[side]) {
-      cut = isCut(staged[index - 1].value, entry.value, params.minGap);
-    }
+    if constexpr (TRIES) {
+      bool cut = false;
+      if (counted && position >= 1 && position >= target.minChild[side] &&
+          position + target.minChild[side] <= target.count[side]) {
+        cut = isCut(staged[index - 1].value, entry.value, params.minGap);
+      }
 #pragma unroll
-    for (int which = 0; which < 2; ++which) {
-      const unsigned cuts = __ballot_sync(full, cut && side == which);
-      if (lane == 0 && cuts != 0) {
-        atomicAdd(nextTries + target.firstTile[which], static_cast<std::uint32_t>(__popc(cuts)));
+      for (int which = 0; which < 2; ++which) {
+        const unsigned cuts = __ballot_sync(full, cut && side == which);
+        if (lane == 0 && cuts != 0) {
+          atomicAdd(nextTries + target.firstTile[which], static_cast<std::uint32_t>(__popc(cuts)));
+        }
       }
     }
   }
@@ -1224,15 +1246,20 @@ __device__ __forceinline__ void partitionSmallTile(
 // UNITS: the blocks take `units` (PartitionUnit, the small nodes' tiles)
 // instead of one tile each. (A kernel of its own: the warp path in the
 // one-tile kernel made it 17% slower on the hybrid's levels, where no node is
-// that small.)
-template <bool UNITS>
-__global__ void __launch_bounds__(kThreads)
+// that small.) TRIES: C4.5, which counts the cuts of the next level's tiles
+// (`nextTries`).
+// The launch bound keeps the block kernels at 40 registers, 6 blocks per SM:
+// without it C4.5's took 48 on the H100 and was 10% slower, and small changes
+// to the source took both to 56. (Turing's code takes 56 in any case.)
+template <bool UNITS, bool TRIES>
+__global__ void __launch_bounds__(kThreads, UNITS ? 1 : 6)
     partitionKernel(const Entry *src, Entry *dst, const Segment *segments,
                     const std::uint32_t *tileSegment, const std::uint8_t *constant,
                     const NodeDesc *nodes, ScanParams params, const std::uint32_t *goesLeft,
                     const PartitionTarget *targets, const PartitionMove *moves,
-                    TileState *tileStates, unsigned int *tileCounter, std::uint32_t *nextHist,
-                    std::uint32_t *nextTries, const PartitionUnit *units) {
+                    TileState<TRIES> *tileStates, unsigned int *tileCounter,
+                    std::uint32_t *nextHist, std::uint32_t *nextTries,
+                    const PartitionUnit *units) {
   using Load = cub::BlockLoad<uint2, kThreads, kItems, cub::BLOCK_LOAD_WARP_TRANSPOSE>;
   using Scan = cub::BlockScan<std::uint32_t, kThreads>;
   __shared__ union {
@@ -1255,7 +1282,7 @@ __global__ void __launch_bounds__(kThreads)
     const PartitionUnit unit = units[tile];
     const unsigned warp = threadIdx.x >> 5; // a tile each (no block-wide barrier)
     if (warp < unit.count) {
-      partitionSmallTile(unit.tile + warp, storage.staged + warp * kSmallTile, src, dst, segments,
+      partitionSmallTile<TRIES>(unit.tile + warp, storage.staged + warp * kSmallTile, src, dst, segments,
                          tileSegment, constant, nodes, params, goesLeft, targets, moves,
                          tileStates, nextHist, nextTries);
     }
@@ -1287,7 +1314,7 @@ __global__ void __launch_bounds__(kThreads)
   for (std::uint32_t index = threadIdx.x; index < 4 * kMaxGpuClasses; index += kThreads) {
     (&histogram[0][0][0])[index] = 0;
   }
-  if (threadIdx.x < 4) {
+  if (TRIES && threadIdx.x < 4) {
     (&tries[0][0])[threadIdx.x] = 0;
   }
 
@@ -1319,38 +1346,42 @@ __global__ void __launch_bounds__(kThreads)
   Scan(storage.scan).ExclusiveSum(lefts, leftsBefore, tileLefts);
   const std::uint32_t tileRights = length - tileLefts;
   const bool firstTile = tile == segment.firstTile;
-  TileState *state = tileStates + tile;
+  TileState<TRIES> *state = tileStates + tile;
 
   // Publish: the count (thread 0), then the last value of each side (the
   // thread that holds it).
   if (threadIdx.x == 0) {
     atomicExch(&state->lefts, (firstTile ? kTileTotal : kTileLefts) | tileLefts);
-    if (firstTile && tileLefts == 0) {
-      atomicExch(&state->lastUpTo[0], kNoValue);
-    }
-    if (firstTile && tileRights == 0) {
-      atomicExch(&state->lastUpTo[1], kNoValue);
-    }
-  }
-  const std::uint32_t valid = first < length ? min(kItems, length - first) : 0;
-  const std::uint32_t rights = valid - lefts;
-  const bool lastLeft = lefts > 0 && leftsBefore + lefts == tileLefts;
-  const bool lastRight = rights > 0 && (first - leftsBefore) + rights == tileRights;
-  if (lastLeft || lastRight) {
-    float values[2] = {0.0f, 0.0f};
-#pragma unroll
-    for (int j = 0; j < kItems; ++j) {
-      if (static_cast<std::uint32_t>(j) < valid) {
-        values[left[j] ? 0 : 1] = items[j].value;
+    if constexpr (TRIES) {
+      if (firstTile && tileLefts == 0) {
+        atomicExch(&state->lastUpTo[0], kNoValue);
+      }
+      if (firstTile && tileRights == 0) {
+        atomicExch(&state->lastUpTo[1], kNoValue);
       }
     }
+  }
+  if constexpr (TRIES) {
+    const std::uint32_t valid = first < length ? min(kItems, length - first) : 0;
+    const std::uint32_t rights = valid - lefts;
+    const bool lastLeft = lefts > 0 && leftsBefore + lefts == tileLefts;
+    const bool lastRight = rights > 0 && (first - leftsBefore) + rights == tileRights;
+    if (lastLeft || lastRight) {
+      float values[2] = {0.0f, 0.0f};
 #pragma unroll
-    for (int side = 0; side < 2; ++side) {
-      if (side == 0 ? lastLeft : lastRight) {
-        const unsigned long long word = kValue | __float_as_uint(values[side]);
-        atomicExch(&state->last[side], word);
-        if (firstTile) {
-          atomicExch(&state->lastUpTo[side], word);
+      for (int j = 0; j < kItems; ++j) {
+        if (static_cast<std::uint32_t>(j) < valid) {
+          values[left[j] ? 0 : 1] = items[j].value;
+        }
+      }
+#pragma unroll
+      for (int side = 0; side < 2; ++side) {
+        if (side == 0 ? lastLeft : lastRight) {
+          const unsigned long long word = kValue | __float_as_uint(values[side]);
+          atomicExch(&state->last[side], word);
+          if (firstTile) {
+            atomicExch(&state->lastUpTo[side], word);
+          }
         }
       }
     }
@@ -1364,36 +1395,40 @@ __global__ void __launch_bounds__(kThreads)
       bool found[2] = {false, false};
       // Earlier tiles of the segment are full.
       for (std::uint32_t previous = tile - 1;; --previous) {
-        const TileState *other = tileStates + previous;
+        const TileState<TRIES> *other = tileStates + previous;
         const unsigned long long status = waitFor(&other->lefts);
         const std::uint32_t otherLefts = static_cast<std::uint32_t>(status);
         before += otherLefts;
         const bool total = status >= kTileTotal;
+        if constexpr (TRIES) {
 #pragma unroll
-        for (int side = 0; side < 2; ++side) {
-          if (found[side]) {
-            continue;
-          }
-          if (total) {
-            const unsigned long long word = waitFor(&other->lastUpTo[side]);
-            have[side] = word < kNoValue;
-            last[side] = valueOf(word);
-          } else if (side == 0 ? otherLefts > 0 : otherLefts < kTile) {
-            last[side] = valueOf(waitFor(&other->last[side]));
-            have[side] = found[side] = true;
+          for (int side = 0; side < 2; ++side) {
+            if (found[side]) {
+              continue;
+            }
+            if (total) {
+              const unsigned long long word = waitFor(&other->lastUpTo[side]);
+              have[side] = word < kNoValue;
+              last[side] = valueOf(word);
+            } else if (side == 0 ? otherLefts > 0 : otherLefts < kTile) {
+              last[side] = valueOf(waitFor(&other->last[side]));
+              have[side] = found[side] = true;
+            }
           }
         }
         if (total) {
           break;
         }
       }
+      if constexpr (TRIES) {
 #pragma unroll
-      for (int side = 0; side < 2; ++side) {
-        const unsigned long long word = (side == 0 ? tileLefts : tileRights) > 0
-                                            ? waitFor(&state->last[side])
-                                        : have[side] ? kValue | __float_as_uint(last[side])
-                                                     : kNoValue;
-        atomicExch(&state->lastUpTo[side], word);
+        for (int side = 0; side < 2; ++side) {
+          const unsigned long long word = (side == 0 ? tileLefts : tileRights) > 0
+                                              ? waitFor(&state->last[side])
+                                          : have[side] ? kValue | __float_as_uint(last[side])
+                                                       : kNoValue;
+          atomicExch(&state->lastUpTo[side], word);
+        }
       }
       atomicExch(&state->lefts, kTileTotal | (before + tileLefts));
     }
@@ -1403,8 +1438,10 @@ __global__ void __launch_bounds__(kThreads)
     }
     shared = before;
     shift = move.shift;
-    previousLast[0] = last[0];
-    previousLast[1] = last[1];
+    if constexpr (TRIES) {
+      previousLast[0] = last[0];
+      previousLast[1] = last[1];
+    }
   }
   __syncthreads(); // `shared`; the staging reuses the scan's shared memory
 #pragma unroll
@@ -1447,17 +1484,19 @@ __global__ void __launch_bounds__(kThreads)
     if (key != 0xFFFFFFFFu && lane == __ffs(peers) - 1) {
       atomicAdd(&histogram[0][0][0] + key, static_cast<std::uint32_t>(__popc(peers)));
     }
-    bool cut = false;
-    if (counted && position >= 1 && position >= target.minChild[side] &&
-        position + target.minChild[side] <= target.count[side]) {
-      const float previous = run > 0 ? storage.staged[index - 1].value : previousLast[side];
-      cut = isCut(previous, entry.value, params.minGap);
-    }
+    if constexpr (TRIES) {
+      bool cut = false;
+      if (counted && position >= 1 && position >= target.minChild[side] &&
+          position + target.minChild[side] <= target.count[side]) {
+        const float previous = run > 0 ? storage.staged[index - 1].value : previousLast[side];
+        cut = isCut(previous, entry.value, params.minGap);
+      }
 #pragma unroll
-    for (int slot = 0; slot < 4; ++slot) {
-      const unsigned cuts = __ballot_sync(full, cut && side * 2 + nextTile == slot);
-      if (lane == 0 && cuts != 0) {
-        atomicAdd(&tries[0][0] + slot, static_cast<std::uint32_t>(__popc(cuts)));
+      for (int slot = 0; slot < 4; ++slot) {
+        const unsigned cuts = __ballot_sync(full, cut && side * 2 + nextTile == slot);
+        if (lane == 0 && cuts != 0) {
+          atomicAdd(&tries[0][0] + slot, static_cast<std::uint32_t>(__popc(cuts)));
+        }
       }
     }
   }
@@ -1472,7 +1511,7 @@ __global__ void __launch_bounds__(kThreads)
       atomicAdd(nextHist + at * classCount + k, count);
     }
   }
-  if (threadIdx.x < 4) {
+  if (TRIES && threadIdx.x < 4) {
     const int side = threadIdx.x / 2;
     const int nextTile = threadIdx.x % 2;
     const std::uint32_t count = tries[side][nextTile];

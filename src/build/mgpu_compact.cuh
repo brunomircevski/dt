@@ -949,13 +949,11 @@ struct CompactShard {
       tileBest.reserve(tiles, stream);
       segmentBest.reserve(activeSegCount, stream);
       segmentLeft.reserve(activeSegCount * classes, stream);
-      if (classCount == 2) {
-        tileUpper.reserve(tiles, stream);
-        tileLower.reserve(tiles, stream);
-        segmentLower.reserve(activeSegCount, stream);
-        if (isCart) {
-          nodeLower.reserve(nodeCount, stream);
-        }
+      tileUpper.reserve(tiles, stream);
+      tileLower.reserve(tiles, stream);
+      segmentLower.reserve(activeSegCount, stream);
+      if (isCart) {
+        nodeLower.reserve(nodeCount, stream);
       }
       CUDA_CHECK(cudaMemcpyAsync(segments.get(), hSegs.data(), activeSegCount * sizeof(Segment),
                                  cudaMemcpyHostToDevice, stream));
@@ -973,10 +971,10 @@ struct CompactShard {
                                  activeSegCount32);
       dispatchScansStream(classCount, stream, sortedEntries, segments.get(), tileSegment.get(),
                           constant.get(), nodes.get(), params, tileHist.get(), nodeCounts.get(),
-                          classCount == 2 ? tileUpper.get() : nullptr,
-                          classCount == 2 ? tileLower.get() : nullptr,
-                          classCount == 2 ? segmentLower.get() : nullptr,
-                          (classCount == 2 && isCart) ? nodeLower.get() : nullptr, tileBest.get(),
+                          tileUpper.get(),
+                          tileLower.get(),
+                          segmentLower.get(),
+                          isCart ? nodeLower.get() : nullptr, tileBest.get(),
                           tileTries.get(), segmentBest.get(), segmentLeft.get(), tiles, smallCount,
                           activeSegCount32, nodeCount, segWarps, isCart);
 

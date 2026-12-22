@@ -125,11 +125,26 @@ private:
       const Entry *column = work_.get() + slotOf_[part / chunks] * count;
       const std::size_t begin = part % chunks * kChunk;
       const std::size_t end = std::min(count, begin + kChunk);
+      const auto bitsAt = [column](std::size_t at) {
+        return std::bit_cast<std::uint32_t>(column[at].value);
+      };
       for (std::size_t index = begin; index < end; ++index) {
-        const float value = column[index].value;
-        if (index + 1 == count ||
-            std::bit_cast<std::uint32_t>(value) != std::bit_cast<std::uint32_t>(column[index + 1].value)) {
-          take(value);
+        // To the end of the run of this value (within the chunk) in steps that
+        // double while they stay in it, then halve: the values are sorted, so
+        // few entries of a column with few distinct values are read.
+        const std::uint32_t bits = bitsAt(index);
+        std::size_t step = 1;
+        while (step < end - index && bitsAt(index + step) == bits) {
+          index += step;
+          step *= 2;
+        }
+        while (step /= 2) {
+          if (step < end - index && bitsAt(index + step) == bits) {
+            index += step;
+          }
+        }
+        if (index + 1 == count || bitsAt(index + 1) != bits) {
+          take(column[index].value);
         }
       }
     };

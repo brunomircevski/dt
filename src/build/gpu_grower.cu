@@ -28,9 +28,8 @@
 //      2. segmentPrefix    per segment: exclusive scan over its tiles, giving
 //                          each tile the class counts left of it
 //      3. tileExact        each tile scores its cuts exactly (the CPU's
-//                          double-precision function); with two classes,
-//                          tileBound first rules out tiles that cannot hold
-//                          the best cut
+//                          double-precision function); tileBound first
+//                          rules out tiles that cannot hold the best cut
 //      4. segmentBest      best cut per segment and the class counts left of
 //                          it -> host picks the split (SplitRules) and the
 //                          children
@@ -200,6 +199,7 @@ public:
     grown_ = true;
     params_.minGap = rules.minValueGap();
     params_.criterion = rules.criterion();
+    countsTries_ = options_.algorithm == Algorithm::C45;
     {
       // setup() presorted the columns during the upload (gpu setup).
       ScopedTimer timer(timings.prepareSeconds);
@@ -1003,38 +1003,35 @@ private:
     const bool warps = plan_.segmentWarps;
     const unsigned segmentBlocks = warps ? (segmentCount32 + kWarps - 1) / kWarps : segmentCount32;
     const Entry *src = columns_.get();
-    // Two classes: bound every tile, so the sweeps skip the hopeless ones.
-    const double *tileUpper = nullptr;
-    const double *segmentLower = nullptr;
-    if (classCount_ == 2) {
-      profile_.run("tileBound", stream_, [&]() {
-        tileBoundKernel<<<(tiles + 255) / 256, 256, 0, stream_>>>(
-            src, segments_.get(), tiles, tileSegment_.get(), constant_.get(), nodes_.get(),
-            params_, tileHist_.get(), nodeCounts_.get(), tileUpper_.get(), tileLower_.get());
+    // Bound every tile, so the sweeps skip the hopeless ones.
+    profile_.run("tileBound", stream_, [&]() {
+      tileBoundKernel<<<(tiles + 255) / 256, 256, 0, stream_>>>(
+          src, segments_.get(), tiles, tileSegment_.get(), constant_.get(), nodes_.get(),
+          params_, tileHist_.get(), nodeCounts_.get(), tileTries_.get(), tileUpper_.get(),
+          tileLower_.get());
+    });
+    CUDA_CHECK(cudaGetLastError());
+    profile_.run("segmentLower", stream_, [&]() {
+      (warps ? segmentMaxKernel<double, true> : segmentMaxKernel<double, false>)<<<
+          segmentBlocks, kThreads, 0, stream_>>>(segments_.get(), tileLower_.get(),
+                                                 segmentLower_.get(), segmentCount32);
+    });
+    CUDA_CHECK(cudaGetLastError());
+    if (options_.algorithm == Algorithm::Cart) {
+      const std::size_t nodeCount = plan_.nodes.size();
+      const unsigned blocks = (segmentCount32 + 255) / 256;
+      profile_.run("nodeLower", stream_, [&]() {
+        CUDA_CHECK(cudaMemsetAsync(nodeLower_.get(), 0, nodeCount * sizeof(unsigned long long),
+                                   stream_));
+        nodeLowerKernel<<<blocks, 256, 0, stream_>>>(segments_.get(), segmentLower_.get(),
+                                                     segmentCount32, nodeLower_.get());
+        segmentNodeLowerKernel<<<blocks, 256, 0, stream_>>>(
+            segments_.get(), nodeLower_.get(), segmentCount32, segmentLower_.get());
       });
       CUDA_CHECK(cudaGetLastError());
-      profile_.run("segmentLower", stream_, [&]() {
-        (warps ? segmentMaxKernel<double, true> : segmentMaxKernel<double, false>)<<<
-            segmentBlocks, kThreads, 0, stream_>>>(segments_.get(), tileLower_.get(),
-                                                   segmentLower_.get(), segmentCount32);
-      });
-      CUDA_CHECK(cudaGetLastError());
-      if (options_.algorithm == Algorithm::Cart) {
-        const std::size_t nodeCount = plan_.nodes.size();
-        const unsigned blocks = (segmentCount32 + 255) / 256;
-        profile_.run("nodeLower", stream_, [&]() {
-          CUDA_CHECK(cudaMemsetAsync(nodeLower_.get(), 0, nodeCount * sizeof(unsigned long long),
-                                     stream_));
-          nodeLowerKernel<<<blocks, 256, 0, stream_>>>(segments_.get(), segmentLower_.get(),
-                                                       segmentCount32, nodeLower_.get());
-          segmentNodeLowerKernel<<<blocks, 256, 0, stream_>>>(
-              segments_.get(), nodeLower_.get(), segmentCount32, segmentLower_.get());
-        });
-        CUDA_CHECK(cudaGetLastError());
-      }
-      tileUpper = tileUpper_.get();
-      segmentLower = segmentLower_.get();
     }
+    const double *tileUpper = tileUpper_.get();
+    const double *segmentLower = segmentLower_.get();
     // Tiles of small nodes one per warp, the others one per block.
     const std::uint32_t small = plan_.smallCount;
     const std::uint32_t large = tiles - small;
@@ -1175,6 +1172,7 @@ private:
   struct LevelPlan {
     LevelVector<Segment> segments;
     std::vector<std::size_t> firstSegment; // per node, and the end
+    std::vector<std::size_t> splitSegment; // per node: its split feature's (splitNodes())
     LevelVector<NodeDesc> nodes;
     LevelVector<std::uint32_t> tileSegment;
     LevelVector<std::uint32_t> nodeCounts;
@@ -1209,6 +1207,7 @@ private:
   LevelVector<NodeDesc> partitionNodes_; // partitionLevel()'s copy of plan_.nodes
   LevelVector<PartitionTarget> targets_;
   LevelVector<PartitionMove> moves_;
+  LevelVector<std::uint32_t> markTiles_; // markGoesLeftKernel's tiles
 
   // Split the nodes of one level. Every node in `level` has its class counts
   // set and is not terminal. Returns the children that stay on the GPU.
@@ -1336,16 +1335,18 @@ private:
     constant_.reserve(segmentCount, stream_);
     tileHist_.reserve(static_cast<std::size_t>(tiles) * classes, stream_);
     tileBest_.reserve(tiles, stream_);
-    tileTries_.reserve(tiles, stream_);
-    if (classCount_ == 2) {
-      tileUpper_.reserve(tiles, stream_);
-      tileLower_.reserve(tiles, stream_);
-      segmentLower_.reserve(segmentCount, stream_);
-      if (options_.algorithm == Algorithm::Cart) {
-        nodeLower_.reserve(nodeCount, stream_);
-      }
+    if (countsTries_) {
+      tileTries_.reserve(tiles, stream_);
     }
-    tileStates_.reserve(static_cast<std::size_t>(tiles) + 2, stream_);
+    tileUpper_.reserve(tiles, stream_);
+    tileLower_.reserve(tiles, stream_);
+    segmentLower_.reserve(segmentCount, stream_);
+    if (options_.algorithm == Algorithm::Cart) {
+      nodeLower_.reserve(nodeCount, stream_);
+    }
+    tileStates_.reserve(tiles * (countsTries_ ? sizeof(TileState<true>) : sizeof(TileState<false>)) +
+                            2 * sizeof(unsigned int),
+                        stream_);
     segmentBest_.reserve(segmentCount, stream_);
     segmentLeft_.reserve(segmentCount * classes, stream_);
     return plan;
@@ -1404,6 +1405,7 @@ private:
     const LevelVector<CutCandidate> &best = found.best;
     const LevelVector<std::uint32_t> &lefts = found.lefts;
     const LevelVector<std::uint8_t> &constant = found.constant;
+    plan.splitSegment.resize(nodeCount);
     std::vector<SplitPart> parts(4 * (std::size_t{pool_.workerCount()} + 1));
     const std::size_t used = inParts(nodeCount, kHostGrain, [&](std::size_t begin, std::size_t end,
                                                                 std::size_t part) {
@@ -1432,6 +1434,7 @@ private:
             winnerSegment = static_cast<int>(s);
           }
         }
+        plan.splitSegment[n] = static_cast<std::size_t>(winnerSegment);
         nodes[n].splitFeature = decision.feature;
         nodes[n].leftCount = decision.leftCount;
         nodes[n].marksRight = 2 * std::size_t{decision.leftCount} > parent.count;
@@ -1510,7 +1513,6 @@ private:
     const std::size_t nodeCount = nodes.size();
     const std::size_t segmentCount = segments.size();
     const std::size_t classes = static_cast<std::size_t>(classCount_);
-    const std::uint32_t tiles = plan.tiles;
     // The next planLevel() writes plan.nodes before the stream reads this.
     partitionNodes_.resize(nodes.size());
     std::copy(nodes.begin(), nodes.end(), partitionNodes_.begin());
@@ -1549,10 +1551,12 @@ private:
     if (nextTiles > 0) {
       // This level is done with them (the kernels are ordered on the stream).
       tileHist_.reserve(nextTiles * classes, stream_);
-      tileTries_.reserve(nextTiles, stream_);
+      if (countsTries_) {
+        tileTries_.reserve(nextTiles, stream_);
+        CUDA_CHECK(cudaMemsetAsync(tileTries_.get(), 0, nextTiles * sizeof(std::uint32_t), stream_));
+      }
       CUDA_CHECK(cudaMemsetAsync(tileHist_.get(), 0, nextTiles * classes * sizeof(std::uint32_t),
                                  stream_));
-      CUDA_CHECK(cudaMemsetAsync(tileTries_.get(), 0, nextTiles * sizeof(std::uint32_t), stream_));
       histogramReady_ = true;
     }
     // The columns that move (those with a segment to partition), in feature
@@ -1638,31 +1642,62 @@ private:
       }
     });
     upload(partitionMoves_, moves_);
+    // The tiles that hold the rows to mark: those of each split feature's
+    // segment with rows of the smaller side (a side of m rows: at most
+    // m / kTile + 2 tiles).
+    std::size_t markCount = 0;
+    markTiles_.resize(rows_ / kTile + 2 * nodeCount);
+    for (std::size_t n = 0; n < nodeCount; ++n) {
+      const NodeDesc &node = nodes[n];
+      if (!node.partition) {
+        continue;
+      }
+      const std::uint32_t from = marksRight(node) ? node.leftCount : 0u;
+      const std::uint32_t to = marksRight(node) ? node.count : node.leftCount;
+      for (std::uint32_t tile = from / kTile; tile * kTile < to; ++tile) {
+        markTiles_[markCount++] = segments[plan.splitSegment[n]].firstTile + tile;
+      }
+    }
+    markTiles_.resize(markCount);
+    upload(markTilesDevice_, markTiles_);
     profile_.run("markGoesLeft", stream_, [&]() {
       CUDA_CHECK(cudaMemsetAsync(goesLeft_.get(), 0, (rows_ / 32 + 1) * sizeof(std::uint32_t),
                                  stream_));
-      markGoesLeftKernel<<<tiles, kThreads, 0, stream_>>>(columns_.get(), segments_.get(),
-                                                          tileSegment_.get(), nodes_.get(), codec_,
-                                                          goesLeft_.get());
+      markGoesLeftKernel<<<static_cast<unsigned>(markCount), kThreads, 0, stream_>>>(
+          columns_.get(), segments_.get(), tileSegment_.get(), nodes_.get(), codec_,
+          markTilesDevice_.get(), goesLeft_.get());
     });
     CUDA_CHECK(cudaGetLastError());
+    if (countsTries_) {
+      launchPartition<true>(plan);
+    } else {
+      launchPartition<false>(plan);
+    }
+  }
+
+  template <bool TRIES> void launchPartition(const LevelPlan &plan) {
+    const std::uint32_t tiles = plan.tiles;
     profile_.run("partition", stream_, [&]() {
       // Tile states and the two kernels' tile counters start at zero.
-      CUDA_CHECK(cudaMemsetAsync(tileStates_.get(), 0, (tiles + 2) * sizeof(TileState), stream_));
-      auto launch = [&](auto kernel, std::size_t blocks, int counter, const PartitionUnit *units) {
+      const std::size_t bytes = tiles * sizeof(TileState<TRIES>);
+      CUDA_CHECK(cudaMemsetAsync(tileStates_.get(), 0, bytes + 2 * sizeof(unsigned int), stream_));
+      auto *states = reinterpret_cast<TileState<TRIES> *>(tileStates_.get());
+      auto *counters = reinterpret_cast<unsigned int *>(tileStates_.get() + bytes);
+      auto launch = [&](auto kernel, std::size_t blocks, unsigned int *counter,
+                        const PartitionUnit *units) {
         kernel<<<static_cast<unsigned>(blocks), kThreads, 0, stream_>>>(
             columns_.get(), columns_.get(), segments_.get(), tileSegment_.get(), constant_.get(),
             nodes_.get(), params_, goesLeft_.get(), partitionTargets_.get(), partitionMoves_.get(),
-            tileStates_.get(), reinterpret_cast<unsigned int *>(tileStates_.get() + tiles + counter),
-            tileHist_.get(), tileTries_.get(), units);
+            states, counter, tileHist_.get(), tileTries_.get(), units);
       };
       // The large nodes' tiles, then the small ones' (a segment only waits
       // for segments of its own node: tileOrder() keeps a node's tiles together).
       if (tiles > plan.smallCount) {
-        launch(partitionKernel<false>, tiles - plan.smallCount, 0, nullptr);
+        launch(partitionKernel<false, TRIES>, tiles - plan.smallCount, counters, nullptr);
       }
       if (!plan.units.empty()) { // uploaded by planLevel()
-        launch(partitionKernel<true>, plan.units.size(), 1, partitionUnits_.get());
+        launch(partitionKernel<true, TRIES>, plan.units.size(), counters + 1,
+               partitionUnits_.get());
       }
     });
     CUDA_CHECK(cudaGetLastError());
@@ -1970,6 +2005,7 @@ private:
   int classCount_;
   EntryCodec codec_;
   ScanParams params_{};
+  bool countsTries_ = false; // C4.5: the number of cuts of every tile (tileTries_)
 
   // Per grow.
   std::size_t stride_ = 0; // training rows (the column stride)
@@ -2038,14 +2074,15 @@ private:
   DeviceArray<NodeDesc> nodes_;
   DeviceArray<BestCut> tileBest_;
   DeviceArray<PartitionUnit> partitionUnits_; // LevelPlan::units
-  DeviceArray<double> tileUpper_;    // two classes: tileBoundKernel
+  DeviceArray<double> tileUpper_;    // tileBoundKernel
   DeviceArray<double> tileLower_;
   DeviceArray<double> segmentLower_;
   DeviceArray<unsigned long long> nodeLower_; // CART: nodeLowerKernel
-  DeviceArray<std::uint32_t> tileTries_;
-  DeviceArray<TileState> tileStates_; // partition: per tile, then the two tile counters
+  DeviceArray<std::uint32_t> tileTries_; // C4.5 (null for CART)
+  DeviceArray<unsigned char> tileStates_; // partition: a TileState per tile, then the two tile counters
   DeviceArray<PartitionTarget> partitionTargets_;
   DeviceArray<PartitionMove> partitionMoves_;
+  DeviceArray<std::uint32_t> markTilesDevice_;
   bool histogramReady_ = false; // tileHist_ / tileTries_ hold the level's step 1
   DeviceArray<CutCandidate> segmentBest_;
   DeviceArray<std::uint32_t> segmentLeft_;
