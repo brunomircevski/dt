@@ -43,8 +43,9 @@ fewer bits, `radixPlan`), so every way below gives the same columns.
   bucket sort was 3-8% slower there.
 
 C4.5's thresholds then take each feature's distinct values from the sorted
-columns (in parallel, per 1M-entry chunk). For feature `f`
-the builder keeps a column of entries
+columns (in parallel, per 1M-entry chunk). A run of equal values is crossed in
+steps that double, then halve, so of a column with few distinct values only a
+few entries are read. For feature `f` the builder keeps a column of entries
 
 ```
 Entry { float value; uint32 packed = row << classBits | class }
