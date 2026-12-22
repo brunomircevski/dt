@@ -298,15 +298,16 @@ __global__ void __launch_bounds__(kThreads)
 }
 
 // ---------------------------------------------------------------------------
-// 2b. Two classes: an upper bound of every tile's gains, and the exact gain of
-//     one cut of the tile (a lower bound of the segment's best).
+// 2b. An upper bound of every tile's gains, and a lower bound of the gain of
+//     one cut of the tile (so of the segment's best).
 // ---------------------------------------------------------------------------
-// The gain is convex in the left class counts (the impurities are concave in
-// a child's counts), and the tile's cuts have left counts in the box between
-// the counts before the tile and those after it, so the gains of all its cuts
-// are at most the largest of the box's four corners. A tile whose bound is
-// kTileBoundGap below the exact gain of another cut of the segment holds no
-// cut that can be the segment's best, nor one that can tie with it (the
+// The tile's cuts have left counts in the box between the counts before the
+// tile and those after it. Any number of classes: boxGain() bounds their gains
+// from both sides. Two classes: the gain is convex in the left class counts
+// (the impurities are concave in a child's counts), so the largest of the
+// box's four corners is a tighter upper bound. A tile whose upper bound is
+// kTileBoundGap below what another cut of the segment is known to gain holds
+// no cut that can be the segment's best, nor one that can tie with it (the
 // reduction's near-ties are kTieEps = 1e-12 wide, so its choice among the
 // other cuts cannot drift that far), so the sweep skips it.
 constexpr double kTileBoundGap = 1e-8;
@@ -315,8 +316,8 @@ __global__ void tileBoundKernel(const Entry *src, const Segment *segments, std::
                                 const std::uint32_t *tileSegment, const std::uint8_t *constant,
                                 const NodeDesc *nodes, ScanParams params,
                                 const std::uint32_t *tilePrefix,
-                                const std::uint32_t *nodeCounts, double *tileUpper,
-                                double *tileLower) {
+                                const std::uint32_t *nodeCounts, const std::uint32_t *tileTries,
+                                double *tileUpper, double *tileLower) {
   const std::uint32_t tile = blockIdx.x * blockDim.x + threadIdx.x;
   if (tile >= tileCount) {
     return;
@@ -336,13 +337,11 @@ __global__ void tileBoundKernel(const Entry *src, const Segment *segments, std::
   std::uint32_t start;
   std::uint32_t length;
   tileRange(segment, tile, start, length);
-  const std::uint32_t total[2] = {nodeCounts[2 * std::size_t{segment.node}],
-                                  nodeCounts[2 * std::size_t{segment.node} + 1]};
-  const std::uint32_t before[2] = {tilePrefix[2 * std::size_t{tile}],
-                                   tilePrefix[2 * std::size_t{tile} + 1]};
+  const int classCount = params.classCount;
+  const std::uint32_t *total = nodeCounts + std::size_t{segment.node} * classCount;
+  const std::uint32_t *before = tilePrefix + std::size_t{tile} * classCount;
   const bool last = tile + 1 == segment.firstTile + segment.tileCount;
-  const std::uint32_t after[2] = {last ? total[0] : tilePrefix[2 * std::size_t{tile} + 2],
-                                  last ? total[1] : tilePrefix[2 * std::size_t{tile} + 3]};
+  const std::uint32_t *after = last ? total : before + classCount;
   const std::uint32_t first = max(start, node.minChild);
   if (count < 2 * node.minChild || first > min(start + length - 1, count - node.minChild)) {
     tileUpper[tile] = -INFINITY; // no allowed cut in this tile
@@ -359,9 +358,19 @@ __global__ void tileBoundKernel(const Entry *src, const Segment *segments, std::
     return cutGain(total, left, 2, count, leftCount, node.parentWeighted, params.criterion,
                    params.logs);
   };
-  tileUpper[tile] = fmax(fmax(gainAt(before[0], before[1]), gainAt(after[0], after[1])),
-                         fmax(gainAt(after[0], before[1]), gainAt(before[0], after[1])));
-  // The tile's first cut, if the sweeps score it (as sweepTile decides).
+  if (classCount == 2) {
+    tileUpper[tile] = fmax(fmax(gainAt(before[0], before[1]), gainAt(after[0], after[1])),
+                           fmax(gainAt(after[0], before[1]), gainAt(before[0], after[1])));
+  } else {
+    tileUpper[tile] = boxGain(total, before, after, classCount, count, start, start + length,
+                              node.parentWeighted, params.criterion, params.logs);
+  }
+  if (tileTries[tile] > 0) {
+    tileLower[tile] = boxGain(total, after, before, classCount, count, start + length, start,
+                              node.parentWeighted, params.criterion, params.logs);
+  }
+  // Better, the exact gain of the tile's first cut, if the sweeps score it (as
+  // sweepTile decides).
   if (first != start || start < 1) {
     return;
   }
@@ -381,14 +390,14 @@ __global__ void tileBoundKernel(const Entry *src, const Segment *segments, std::
       return;
     }
   }
-  tileLower[tile] = cutGain(total, before, 2, count, start, node.parentWeighted,
+  tileLower[tile] = cutGain(total, before, classCount, count, start, node.parentWeighted,
                             params.criterion, params.logs);
 }
 
-// CART: the best exact gain known for any feature of the node, as the lower
+// CART: the best gain known for any feature of the node, as the lower
 // bound of each of its segments. chooseCart takes a feature whose gain beats
 // the others by kTieEps, so a feature whose every remaining cut is
-// kTileBoundGap below another feature's exact gain cannot be chosen, whatever
+// kTileBoundGap below another feature's known gain cannot be chosen, whatever
 // it reports instead; the features that can be chosen keep their best cut (the
 // tiles dropped in addition lie kTileBoundGap below it, as above). The max
 // goes through the order-preserving integer form of the doubles (nodeLower
@@ -422,7 +431,7 @@ __global__ void segmentNodeLowerKernel(const Segment *segments,
 // Whether tileBoundKernel ruled out every cut of the tile.
 __device__ __forceinline__ bool tileRuledOut(const double *tileUpper, const double *segmentLower,
                                              std::uint32_t tile, std::uint32_t segment) {
-  return tileUpper && tileUpper[tile] < segmentLower[segment] - kTileBoundGap;
+  return tileUpper[tile] < segmentLower[segment] - kTileBoundGap;
 }
 
 // ---------------------------------------------------------------------------
@@ -516,7 +525,7 @@ __global__ void __launch_bounds__(kThreads)
 // and its neighbours' values through warp shuffles.
 //
 // tileExact scores, in double precision (the exact CPU function), every cut
-// the boundary-point rule and (two classes) the tile bound leave, and counts
+// the boundary-point rule and the tile bound leave, and counts
 // C4.5's tries.
 
 template <int MAXK> struct TileSweep {

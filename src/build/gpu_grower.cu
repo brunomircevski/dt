@@ -28,9 +28,8 @@
 //      2. segmentPrefix    per segment: exclusive scan over its tiles, giving
 //                          each tile the class counts left of it
 //      3. tileExact        each tile scores its cuts exactly (the CPU's
-//                          double-precision function); with two classes,
-//                          tileBound first rules out tiles that cannot hold
-//                          the best cut
+//                          double-precision function); tileBound first
+//                          rules out tiles that cannot hold the best cut
 //      4. segmentBest      best cut per segment and the class counts left of
 //                          it -> host picks the split (SplitRules) and the
 //                          children
@@ -1003,38 +1002,35 @@ private:
     const bool warps = plan_.segmentWarps;
     const unsigned segmentBlocks = warps ? (segmentCount32 + kWarps - 1) / kWarps : segmentCount32;
     const Entry *src = columns_.get();
-    // Two classes: bound every tile, so the sweeps skip the hopeless ones.
-    const double *tileUpper = nullptr;
-    const double *segmentLower = nullptr;
-    if (classCount_ == 2) {
-      profile_.run("tileBound", stream_, [&]() {
-        tileBoundKernel<<<(tiles + 255) / 256, 256, 0, stream_>>>(
-            src, segments_.get(), tiles, tileSegment_.get(), constant_.get(), nodes_.get(),
-            params_, tileHist_.get(), nodeCounts_.get(), tileUpper_.get(), tileLower_.get());
+    // Bound every tile, so the sweeps skip the hopeless ones.
+    profile_.run("tileBound", stream_, [&]() {
+      tileBoundKernel<<<(tiles + 255) / 256, 256, 0, stream_>>>(
+          src, segments_.get(), tiles, tileSegment_.get(), constant_.get(), nodes_.get(),
+          params_, tileHist_.get(), nodeCounts_.get(), tileTries_.get(), tileUpper_.get(),
+          tileLower_.get());
+    });
+    CUDA_CHECK(cudaGetLastError());
+    profile_.run("segmentLower", stream_, [&]() {
+      (warps ? segmentMaxKernel<double, true> : segmentMaxKernel<double, false>)<<<
+          segmentBlocks, kThreads, 0, stream_>>>(segments_.get(), tileLower_.get(),
+                                                 segmentLower_.get(), segmentCount32);
+    });
+    CUDA_CHECK(cudaGetLastError());
+    if (options_.algorithm == Algorithm::Cart) {
+      const std::size_t nodeCount = plan_.nodes.size();
+      const unsigned blocks = (segmentCount32 + 255) / 256;
+      profile_.run("nodeLower", stream_, [&]() {
+        CUDA_CHECK(cudaMemsetAsync(nodeLower_.get(), 0, nodeCount * sizeof(unsigned long long),
+                                   stream_));
+        nodeLowerKernel<<<blocks, 256, 0, stream_>>>(segments_.get(), segmentLower_.get(),
+                                                     segmentCount32, nodeLower_.get());
+        segmentNodeLowerKernel<<<blocks, 256, 0, stream_>>>(
+            segments_.get(), nodeLower_.get(), segmentCount32, segmentLower_.get());
       });
       CUDA_CHECK(cudaGetLastError());
-      profile_.run("segmentLower", stream_, [&]() {
-        (warps ? segmentMaxKernel<double, true> : segmentMaxKernel<double, false>)<<<
-            segmentBlocks, kThreads, 0, stream_>>>(segments_.get(), tileLower_.get(),
-                                                   segmentLower_.get(), segmentCount32);
-      });
-      CUDA_CHECK(cudaGetLastError());
-      if (options_.algorithm == Algorithm::Cart) {
-        const std::size_t nodeCount = plan_.nodes.size();
-        const unsigned blocks = (segmentCount32 + 255) / 256;
-        profile_.run("nodeLower", stream_, [&]() {
-          CUDA_CHECK(cudaMemsetAsync(nodeLower_.get(), 0, nodeCount * sizeof(unsigned long long),
-                                     stream_));
-          nodeLowerKernel<<<blocks, 256, 0, stream_>>>(segments_.get(), segmentLower_.get(),
-                                                       segmentCount32, nodeLower_.get());
-          segmentNodeLowerKernel<<<blocks, 256, 0, stream_>>>(
-              segments_.get(), nodeLower_.get(), segmentCount32, segmentLower_.get());
-        });
-        CUDA_CHECK(cudaGetLastError());
-      }
-      tileUpper = tileUpper_.get();
-      segmentLower = segmentLower_.get();
     }
+    const double *tileUpper = tileUpper_.get();
+    const double *segmentLower = segmentLower_.get();
     // Tiles of small nodes one per warp, the others one per block.
     const std::uint32_t small = plan_.smallCount;
     const std::uint32_t large = tiles - small;
@@ -1337,13 +1333,11 @@ private:
     tileHist_.reserve(static_cast<std::size_t>(tiles) * classes, stream_);
     tileBest_.reserve(tiles, stream_);
     tileTries_.reserve(tiles, stream_);
-    if (classCount_ == 2) {
-      tileUpper_.reserve(tiles, stream_);
-      tileLower_.reserve(tiles, stream_);
-      segmentLower_.reserve(segmentCount, stream_);
-      if (options_.algorithm == Algorithm::Cart) {
-        nodeLower_.reserve(nodeCount, stream_);
-      }
+    tileUpper_.reserve(tiles, stream_);
+    tileLower_.reserve(tiles, stream_);
+    segmentLower_.reserve(segmentCount, stream_);
+    if (options_.algorithm == Algorithm::Cart) {
+      nodeLower_.reserve(nodeCount, stream_);
     }
     tileStates_.reserve(static_cast<std::size_t>(tiles) + 2, stream_);
     segmentBest_.reserve(segmentCount, stream_);
@@ -2038,7 +2032,7 @@ private:
   DeviceArray<NodeDesc> nodes_;
   DeviceArray<BestCut> tileBest_;
   DeviceArray<PartitionUnit> partitionUnits_; // LevelPlan::units
-  DeviceArray<double> tileUpper_;    // two classes: tileBoundKernel
+  DeviceArray<double> tileUpper_;    // tileBoundKernel
   DeviceArray<double> tileLower_;
   DeviceArray<double> segmentLower_;
   DeviceArray<unsigned long long> nodeLower_; // CART: nodeLowerKernel

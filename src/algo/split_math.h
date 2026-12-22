@@ -123,6 +123,33 @@ DT_HD double cutGain(const std::uint32_t *total, const std::uint32_t *left,
   return (parentWeighted - leftWeighted - rightWeighted) / static_cast<double>(n);
 }
 
+// (P - W(left) - W(total - upTo)) / n, W the weighted impurity: the gain of a
+// cut if left == upTo. W never falls when a class count grows (Gini: d/dc_k =
+// (1 - p_k)^2 + the sum of the other p_j^2; entropy: log2(n / c_k); both >= 0).
+// So the gains of all cuts whose left counts lie, class by class, between a
+// and z are at most boxGain(a, z) and at least boxGain(z, a).
+DT_HD double boxGain(const std::uint32_t *total, const std::uint32_t *left,
+                     const std::uint32_t *upTo, int classCount, std::uint32_t n,
+                     std::uint32_t nLeft, std::uint32_t nUpTo, double parentWeighted,
+                     Criterion criterion, LogTable logs) {
+  const std::uint32_t nRight = n - nUpTo;
+  double rightWeighted = 0.0;
+  if (nRight > 0) {
+    double sum = 0.0;
+    for (int k = 0; k < classCount; ++k) {
+      const std::uint32_t r = total[k] - upTo[k];
+      sum += criterion == Criterion::Gini ? static_cast<double>(r) * static_cast<double>(r)
+                                          : logs.xlog2x(r);
+    }
+    rightWeighted = criterion == Criterion::Gini
+                        ? static_cast<double>(nRight) - sum / static_cast<double>(nRight)
+                        : logs.xlog2x(nRight) - sum;
+  }
+  return (parentWeighted - weightedImpurity(left, classCount, nLeft, criterion, logs) -
+          rightWeighted) /
+         static_cast<double>(n);
+}
+
 // ---------------------------------------------------------------------------
 // Best cut of one feature
 // ---------------------------------------------------------------------------
