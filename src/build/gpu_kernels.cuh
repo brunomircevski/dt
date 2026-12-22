@@ -350,8 +350,9 @@ __global__ void tileBoundKernel(const Entry *src, const Segment *segments, std::
   const Entry *column = src + segment.base;
   const std::uint32_t first = max(max(start, node.minChild), 1u);
   const std::uint32_t lastCut = min(start + length, count - min(count, node.minChild) + 1) - 1;
-  if (first > lastCut || (tileTries ? tileTries[tile] == 0
-                                  : !isCut(column[first - 1].value, column[lastCut].value, params.minGap))) {
+  if (first > lastCut ||
+      (tileTries ? tileTries[tile] == 0
+                 : !isCut(column[first - 1].value, column[lastCut].value, params.minGap))) {
     tileUpper[tile] = -INFINITY;
     return;
   }
