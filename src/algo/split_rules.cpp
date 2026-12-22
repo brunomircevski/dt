@@ -158,6 +158,7 @@ SplitRules::Decision SplitRules::chooseC45(const CutCandidate *cuts,
   // FormTree + Worth(): among attributes whose gain is at least the average,
   // take the highest gain ratio = gain / split information. First wins ties.
   double bestRatio = -kC45Epsilon;
+  double bestSplitInfo = 1.0;
   int best = -1;
   for (std::size_t feature = 0; feature < featureCount; ++feature) {
     if (gain[feature] <= 0.0) {
@@ -172,8 +173,12 @@ SplitRules::Decision SplitRules::chooseC45(const CutCandidate *cuts,
     const double ratio = gain[feature] / splitInfo;
     // Equal ratios (up to rounding, which differs between CPU and GPU log2)
     // go to the first feature, as c4.5 intends with its strict ">".
-    if (best < 0 ? ratio > bestRatio : ratio > bestRatio + kTieEps) {
+    // The gains agree within kTieEps; dividing by the split information scales
+    // that difference, in either ratio.
+    if (best < 0 ? ratio > bestRatio
+                 : ratio > bestRatio + kTieEps / std::min(splitInfo, bestSplitInfo)) {
       bestRatio = ratio;
+      bestSplitInfo = splitInfo;
       best = static_cast<int>(feature);
     }
   }

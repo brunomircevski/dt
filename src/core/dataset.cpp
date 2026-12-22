@@ -285,7 +285,7 @@ void parseLines(const char *begin, const char *end, Chunk &chunk, std::size_t &r
       if (column > 0 || !skipFirstColumn) {
         float value = 0.0f;
         const auto result = std::from_chars(field, fieldEnd, value);
-        if (result.ec != std::errc{} || result.ptr != fieldEnd || std::isnan(value)) {
+        if (result.ec != std::errc{} || result.ptr != fieldEnd || !std::isfinite(value)) {
           throw std::runtime_error("Could not parse numeric value '" +
                                    std::string(field, fieldEnd) + "' on CSV row " +
                                    std::to_string(row + 2));
@@ -604,16 +604,19 @@ Dataset loadBinary(const std::string &path, ThreadPool *pool, std::size_t maxRow
       readExactly(valueFile, path, row * rowBytes, buffer.data(), count * rowBytes);
       readExactly(labelFile, labelPath, row * sizeof(std::int32_t),
                   reinterpret_cast<char *>(labels), count * sizeof(std::int32_t));
-      // The CSV loader rejects NaN (no split could place it); so does this one.
-      bool anyNan = false;
+      // The CSV loader rejects NaN (no split could place it) and infinities (the
+      // midpoint next to one is no threshold: x <= inf holds for every row); so
+      // does this one.
+      bool anyBad = false;
       for (std::size_t index = 0; index < count * featureCount; ++index) {
-        anyNan |= std::isnan(rows[index]);
+        anyBad |= !std::isfinite(rows[index]);
       }
-      if (anyNan) {
-        const float *nan = std::find_if(rows, rows + count * featureCount,
-                                        [](float value) { return std::isnan(value); });
-        const std::size_t index = static_cast<std::size_t>(nan - rows);
-        throw std::runtime_error(path + ": NaN in row " +
+      if (anyBad) {
+        const float *bad = std::find_if(rows, rows + count * featureCount,
+                                        [](float value) { return !std::isfinite(value); });
+        const std::size_t index = static_cast<std::size_t>(bad - rows);
+        throw std::runtime_error(path + (std::isnan(*bad) ? ": NaN" : ": infinite value") +
+                                 " in row " +
                                  std::to_string(row + index / featureCount) + ", feature " +
                                  std::to_string(index % featureCount));
       }
