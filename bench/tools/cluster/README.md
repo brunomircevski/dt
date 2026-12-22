@@ -129,7 +129,7 @@ rerun marks them). `rerun.py` plans exactly those runs, each as it was run:
 
 ```bash
 bench/tools/cluster/rerun.py            # the plan: every job, its node and hours (plans/rerun-*.txt)
-bench/tools/cluster/rerun.py --submit   # submit; again whenever jobs finish (one running and one waiting per node)
+bench/tools/cluster/rerun.py --submit   # submit; again whenever jobs finish (one job per node at a time; --nodes a,b: only those)
 ```
 
 About 230 node-hours, at most 38 h on one node. cuML and XGBoost run again too: their

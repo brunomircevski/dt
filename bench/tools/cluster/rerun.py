@@ -2,8 +2,8 @@
 """Rerun every result that a code change made out of date (benchlib.FINAL_SINCE), as it was run.
 
   rerun.py            # plan only: what runs where and for how long (plans/rerun-*.txt)
-  rerun.py --submit   # and submit: per node at most one running and one waiting job; call it
-                      # again as jobs finish, until it says that nothing is left
+  rerun.py --submit   # and submit: one job per node at a time, so whoever waits for a node gets it
+                      # between ours; call it again as jobs finish, until nothing is left
   rerun.py --submit --nodes epyc2,dell2   # only these nodes' jobs (leave the others to other users)
 
 Run it on the login node from ~/dt, clean, with ./tree built by build.sh from this src/.
@@ -34,6 +34,7 @@ PLANS = ROOT / "bench/tools/cluster/plans"
 RERUN = "rerun-2026-12-22"
 JOB_HOURS = 3.6   # lines are packed into jobs of about this long (never over 4 h: shared nodes)
 PART_HOURS = 3.4
+PER_NODE = 1      # our jobs in the queue per node, running or waiting
 # the papers' sources first
 GROUPS = ["cluster-final-2026-12", "cluster-cpu-scaling", "cluster-*", "cluster-cpu-vs-others",
           "hybrid-vs-gpu-only", "cluster-profiling"]
@@ -176,7 +177,7 @@ def submit(todo, nodes):
         if state.get(name) in queue:
             waiting[node].append(state[name])
     for name, node, hours, what in todo:
-        if name in state or len(waiting[node]) >= 2 or (nodes and node not in nodes):
+        if name in state or len(waiting[node]) >= PER_NODE or (nodes and node not in nodes):
             continue
         after = waiting[node][-1] if waiting[node] else None
         if what[0].startswith("- "):
