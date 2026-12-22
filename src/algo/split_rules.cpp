@@ -172,7 +172,8 @@ SplitRules::Decision SplitRules::chooseC45(const CutCandidate *cuts,
     const double ratio = gain[feature] / splitInfo;
     // Equal ratios (up to rounding, which differs between CPU and GPU log2)
     // go to the first feature, as c4.5 intends with its strict ">".
-    if (best < 0 ? ratio > bestRatio : ratio > bestRatio + kTieEps) {
+    // The gains agree within kTieEps; the division scales their difference too.
+    if (best < 0 ? ratio > bestRatio : ratio > bestRatio + kTieEps / splitInfo) {
       bestRatio = ratio;
       best = static_cast<int>(feature);
     }
