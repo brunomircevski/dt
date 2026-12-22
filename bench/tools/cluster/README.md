@@ -119,6 +119,33 @@ seconds of training). Three things were redone:
   already measured. Resubmitting by hand needs `TREE_GIT_DESCRIBE` set (hopper
   has no git); without it `job.sh` stops at once.
 
+### The rerun after b203b2eb (prepared, not run yet)
+
+b203b2eb (2026-12-22) made the split search and the presort faster
+([docs/experiments/2026-12-presorted-joined.md](../../../docs/experiments/2026-12-presorted-joined.md)); the trees
+are the same, so accuracies stand, but every time and energy of ./tree but
+`--baseline`'s is out of date (`benchlib.FINAL_SINCE`: a chart redrawn before the
+rerun marks them). `rerun.py` plans exactly those runs, each as it was run:
+
+```bash
+bench/tools/cluster/rerun.py            # the plan: every job, its node and hours (plans/rerun-*.txt)
+bench/tools/cluster/rerun.py --submit   # submit; again whenever jobs finish (one running and one waiting per node)
+```
+
+About 230 node-hours, at most 38 h on one node. cuML and XGBoost run again too: their
+runs interleave with ./tree's. Not rerun: `--baseline`, the CPU libraries, the
+accuracies, the `--handoff-rows` sweep (its values are used as they are).
+Results go to `bench/rerun-2026-12-22/`, the power jobs into new
+job folders. Then, from there:
+- `merge_parts.py` on every folder with `parts/`;
+- the tree hashes must equal the old rows' (`tree_sha256`), every status `ok`;
+- `cluster-cpu-vs-others/vs-epyc-*` holds ./tree's rows only: `merge_runs.py --replace`;
+  every other folder replaces the old one. `cluster-final-2026-12/serial-epyc-*` also
+  replaces `cluster-{ecbdl,sorel}/serial-epyc-*` (measured once);
+- power: list the replaced implementations in the old job folders'
+  `superseded.txt`, then `analyze.py`;
+- `charts.sh`, the tables of every `BENCHMARK.md`, both papers.
+
 ### The 2026-12-16/17 rerun (76aaaabc, 30 runs a case)
 
 Every ./tree benchmark but `--baseline` and the long one-thread runs, on
