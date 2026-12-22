@@ -134,7 +134,7 @@ We compare our four implementations (Section~\ref{sec:impl}) with four existing 
 % SUSY 79.01/79.01/79.09/79.07, HIGGS 70.52/70.52/70.48/70.53, MNIST8M 84.51/84.51/84.55/84.51, ECBDL'14 15M 98.31/98.24/98.23/98.30,
 % SOREL 4M 92.57/92.73/92.63/92.75. Largest gap: XGBoost on SOREL 4M, +0.17 pp.
 % rpart (same report): SUSY 79.009 vs ours 79.008, HIGGS 70.517 both.
-Our implementations build identical trees. In separate checks, we compare our trees with scikit-learn's node by node. Differences arise from split-score ties and scikit-learn's $10^{-7}$ threshold tolerance. At depth 10, our test accuracy differs by less than 0.18 percentage points from scikit-learn, cuML, and XGBoost across the five datasets, and by less than 0.01 percentage points from rpart on SUSY and HIGGS. We use the GPU subsamples of ECBDL'14 and SOREL-20M for this comparison.
+Our implementations build identical trees. Node-by-node checks against scikit-learn differ only on split-score ties and scikit-learn's $10^{-7}$ threshold tolerance. At depth 10, our test accuracy stays within 0.18 percentage points of scikit-learn, rpart (on SUSY and HIGGS), cuML, and XGBoost across the five datasets. We use the GPU subsamples of ECBDL'14 and SOREL-20M for this comparison.
 
 \subsection{Training Time and Scaling}
 \label{sec:time}
