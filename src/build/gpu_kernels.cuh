@@ -1001,16 +1001,14 @@ __global__ void __launch_bounds__(kThreads)
 // ---------------------------------------------------------------------------
 // 5. Stable partition of every (non-constant) column of every split node
 // ---------------------------------------------------------------------------
+// Block i takes tile tiles[i], one of a split feature's segment.
 __global__ void __launch_bounds__(kThreads)
     markGoesLeftKernel(const Entry *src, const Segment *segments,
                        const std::uint32_t *tileSegment, const NodeDesc *nodes,
-                       EntryCodec codec, std::uint32_t *goesLeft) {
-  const std::uint32_t tile = blockIdx.x;
+                       EntryCodec codec, const std::uint32_t *tiles, std::uint32_t *goesLeft) {
+  const std::uint32_t tile = tiles[blockIdx.x];
   const Segment segment = segments[tileSegment[tile]];
   const NodeDesc node = nodes[segment.node];
-  if (!node.partition || node.splitFeature != static_cast<std::int32_t>(segment.feature)) {
-    return;
-  }
   std::uint32_t start;
   std::uint32_t length;
   tileRange(segment, tile, start, length);

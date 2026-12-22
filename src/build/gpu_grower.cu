@@ -1171,6 +1171,7 @@ private:
   struct LevelPlan {
     LevelVector<Segment> segments;
     std::vector<std::size_t> firstSegment; // per node, and the end
+    std::vector<std::size_t> splitSegment; // per node: its split feature's (splitNodes())
     LevelVector<NodeDesc> nodes;
     LevelVector<std::uint32_t> tileSegment;
     LevelVector<std::uint32_t> nodeCounts;
@@ -1205,6 +1206,7 @@ private:
   LevelVector<NodeDesc> partitionNodes_; // partitionLevel()'s copy of plan_.nodes
   LevelVector<PartitionTarget> targets_;
   LevelVector<PartitionMove> moves_;
+  LevelVector<std::uint32_t> markTiles_; // markGoesLeftKernel's tiles
 
   // Split the nodes of one level. Every node in `level` has its class counts
   // set and is not terminal. Returns the children that stay on the GPU.
@@ -1398,6 +1400,7 @@ private:
     const LevelVector<CutCandidate> &best = found.best;
     const LevelVector<std::uint32_t> &lefts = found.lefts;
     const LevelVector<std::uint8_t> &constant = found.constant;
+    plan.splitSegment.resize(nodeCount);
     std::vector<SplitPart> parts(4 * (std::size_t{pool_.workerCount()} + 1));
     const std::size_t used = inParts(nodeCount, kHostGrain, [&](std::size_t begin, std::size_t end,
                                                                 std::size_t part) {
@@ -1426,6 +1429,7 @@ private:
             winnerSegment = static_cast<int>(s);
           }
         }
+        plan.splitSegment[n] = static_cast<std::size_t>(winnerSegment);
         nodes[n].splitFeature = decision.feature;
         nodes[n].leftCount = decision.leftCount;
         nodes[n].marksRight = 2 * std::size_t{decision.leftCount} > parent.count;
@@ -1632,12 +1636,30 @@ private:
       }
     });
     upload(partitionMoves_, moves_);
+    // The tiles that hold the rows to mark: those of each split feature's
+    // segment with rows of the smaller side (a side of m rows: at most
+    // m / kTile + 2 tiles).
+    std::size_t markCount = 0;
+    markTiles_.resize(rows_ / kTile + 2 * nodeCount);
+    for (std::size_t n = 0; n < nodeCount; ++n) {
+      const NodeDesc &node = nodes[n];
+      if (!node.partition) {
+        continue;
+      }
+      const std::uint32_t from = marksRight(node) ? node.leftCount : 0u;
+      const std::uint32_t to = marksRight(node) ? node.count : node.leftCount;
+      for (std::uint32_t tile = from / kTile; tile * kTile < to; ++tile) {
+        markTiles_[markCount++] = segments[plan.splitSegment[n]].firstTile + tile;
+      }
+    }
+    markTiles_.resize(markCount);
+    upload(markTilesDevice_, markTiles_);
     profile_.run("markGoesLeft", stream_, [&]() {
       CUDA_CHECK(cudaMemsetAsync(goesLeft_.get(), 0, (rows_ / 32 + 1) * sizeof(std::uint32_t),
                                  stream_));
-      markGoesLeftKernel<<<tiles, kThreads, 0, stream_>>>(columns_.get(), segments_.get(),
-                                                          tileSegment_.get(), nodes_.get(), codec_,
-                                                          goesLeft_.get());
+      markGoesLeftKernel<<<static_cast<unsigned>(markCount), kThreads, 0, stream_>>>(
+          columns_.get(), segments_.get(), tileSegment_.get(), nodes_.get(), codec_,
+          markTilesDevice_.get(), goesLeft_.get());
     });
     CUDA_CHECK(cudaGetLastError());
     profile_.run("partition", stream_, [&]() {
@@ -2040,6 +2062,7 @@ private:
   DeviceArray<TileState> tileStates_; // partition: per tile, then the two tile counters
   DeviceArray<PartitionTarget> partitionTargets_;
   DeviceArray<PartitionMove> partitionMoves_;
+  DeviceArray<std::uint32_t> markTilesDevice_;
   bool histogramReady_ = false; // tileHist_ / tileTries_ hold the level's step 1
   DeviceArray<CutCandidate> segmentBest_;
   DeviceArray<std::uint32_t> segmentLeft_;
