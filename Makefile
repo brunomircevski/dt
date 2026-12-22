@@ -30,7 +30,7 @@ OBJECTS := $(SOURCES:src/%.cpp=$(BUILD)/%.o)
 all: tree
 cpu: tree_cpu
 
-tree: $(OBJECTS) $(BUILD)/build/gpu_grower.o
+tree: $(OBJECTS) $(BUILD)/build/gpu_grower.o $(BUILD)/build/mgpu_grower.o
 	$(CXX) $(CXXFLAGS) $^ -L$(CUDA_LIB) -lcudart -o $@
 
 tree_cpu: $(OBJECTS) $(BUILD)/build/gpu_grower_stub.o

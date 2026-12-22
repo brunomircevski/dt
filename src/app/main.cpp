@@ -183,7 +183,7 @@ void writeProfile(const Options &options, const Tree &tree, const LoadedData &da
   };
   trace::write(options.profilePath,
                {{"dataset", text(options.datasetPath)},
-                {"backend", text(backendName(options.backend))},
+                {"backend", text(backendName(options))},
                 {"algorithm", text(algorithmName(options.algorithm))},
                 {"pruning", text(pruningDescription(options))},
                 {"threads", number(threadCount(options))},
@@ -211,7 +211,7 @@ int run(const Options &options, bool &exitWithoutCleanup) {
   if (options.rows > 0) {
     std::cout << " (first " << options.rows << " rows)";
   }
-  std::cout << " (backend " << backendName(options.backend) << ")\n";
+  std::cout << " (backend " << backendName(options) << ")\n";
 
   // The GPU's one-time start-up, the CUDA context, is slow; make it while the
   // data loads. Its time is reported as "gpu startup", apart from the
@@ -221,7 +221,7 @@ int run(const Options &options, bool &exitWithoutCleanup) {
   const bool forks = options.repeat > 1;
   std::future<double> gpuReady;
   if (usesGpu(options.backend) && !forks) {
-    gpuReady = std::async(std::launch::async, gpuPrepare);
+    gpuReady = std::async(std::launch::async, gpuPrepare, options.gpu.gpuCount);
   }
 
   // The calling thread works too, so threads - 1 workers. Loading and

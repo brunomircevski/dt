@@ -71,6 +71,11 @@ std::unique_ptr<Grower> makeGpuGrower(const Dataset &train, const Options &optio
                                       ThreadPool &pool, GpuSetupTimings &setup,
                                       Dataset *releasable = nullptr);
 
+// Multi-GPU backends (--mgpu, --mgpu-stream, --mgpu-compact).
+std::unique_ptr<Grower> makeMgpuGrower(const Dataset &train, const Options &options,
+                                       ThreadPool &pool, GpuSetupTimings &setup);
+double mgpuPrepare(int gpuCount);
+
 // The GPU's one-time start-up: the CUDA context (slow: 0.4-0.7 s). Call it
 // early on another thread, e.g. while the dataset loads, so training does not
 // wait for it. Everything after the context (the kernels, loaded lazily at
@@ -78,6 +83,6 @@ std::unique_ptr<Grower> makeGpuGrower(const Dataset &train, const Options &optio
 // the copy threads) is made in the timed setup (GpuGrower::setup), as cuML
 // and XGBoost make theirs inside their fit (bench/tools/README.md "How time is
 // measured"). Returns its duration in seconds (0 in the CPU-only build).
-double gpuPrepare();
+double gpuPrepare(int gpuCount = 1);
 
 } // namespace dt

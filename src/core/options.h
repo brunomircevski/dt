@@ -56,7 +56,17 @@ struct ParallelOptions {
   static constexpr std::size_t featureParallelRows = 32768;
 };
 
+// Multi-GPU execution strategy when Backend::Gpu is selected.
+enum class GpuMode {
+  Single,  // existing --gpu-only / --hybrid (single GPU, unchanged)
+  Shard,   // --mgpu N: feature-sharded 8-byte presorted columns in pooled VRAM
+  Stream,  // --mgpu-stream N: feature-sharded + VRAM-cached out-of-core streaming
+  Compact  // --mgpu-compact N: feature-sharded 4-byte raw floats + on-the-fly GPU sort
+};
+
 struct GpuOptions {
+  GpuMode mode = GpuMode::Single;
+  int gpuCount = 1; // number of GPUs for --mgpu* modes (1 for single GPU)
   // --hybrid: nodes with fewer rows are handed off (copied back and finished by
   // the CPU pool) while the GPU keeps working on the large nodes of the next
   // level. 0 = auto (handoffRows()): kHandoffRowsPerFeature × the features,
@@ -145,6 +155,7 @@ struct Options {
 };
 
 const char *backendName(Backend backend);
+std::string backendName(const Options &options);
 const char *algorithmName(Algorithm algorithm);
 
 // Threads to use (options.parallel.threads, or every CPU the process may run on).

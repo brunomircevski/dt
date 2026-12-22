@@ -23,7 +23,7 @@ echo "job $SLURM_JOB_ID on $(hostname), $SLURM_CPUS_PER_TASK CPUs, $(date '+%F %
 CUDA_ARCH="-gencode arch=compute_75,code=sm_75 -gencode arch=compute_80,code=sm_80 -gencode arch=compute_90,code=sm_90"
 # make does not see a changed CUDA_ARCH: rebuild the CUDA object when it changes.
 if [ "$(cat build/cuda_arch 2>/dev/null)" != "$CUDA_ARCH" ]; then
-  rm -f build/build/gpu_grower.o tree
+  rm -f build/build/gpu_grower.o build/build/mgpu_grower.o tree
   mkdir -p build && echo "$CUDA_ARCH" > build/cuda_arch
 fi
 make -j "$SLURM_CPUS_PER_TASK" tree tree_cpu NVCC=/usr/local/cuda/bin/nvcc \

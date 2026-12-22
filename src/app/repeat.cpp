@@ -36,7 +36,7 @@ std::unique_ptr<ThreadPool> prepareChild(const Options &options) {
       threadCount(options) - 1, std::function<void()>{},
       /*numa=*/options.backend == Backend::Multicore); // threads pinned by NUMA node
   if (usesGpu(options.backend)) {
-    gpuPrepare();
+    gpuPrepare(options.gpu.gpuCount);
   }
   warmUp(options, *pool);
   return pool;

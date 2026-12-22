@@ -24,6 +24,19 @@ const char *backendName(Backend backend) {
   return "unknown";
 }
 
+std::string backendName(const Options &options) {
+  if (options.backend == Backend::Gpu && options.gpu.mode != GpuMode::Single) {
+    const std::string n = std::to_string(options.gpu.gpuCount);
+    switch (options.gpu.mode) {
+    case GpuMode::Shard: return "mgpu(" + n + ")";
+    case GpuMode::Stream: return "mgpu-stream(" + n + ")";
+    case GpuMode::Compact: return "mgpu-compact(" + n + ")";
+    case GpuMode::Single: break;
+    }
+  }
+  return backendName(options.backend);
+}
+
 const char *algorithmName(Algorithm algorithm) {
   switch (algorithm) {
   case Algorithm::Cart: return "CART";
@@ -78,6 +91,11 @@ void printUsage(const char *program) {
       << "                           feed the GPU and prune)\n"
       << "  --hybrid                 Hybrid: large nodes on the GPU, small subtrees on\n"
       << "                           the CPU threads\n"
+      << "  --mgpu N                 Multi-GPU feature-sharded across N GPUs (pooled VRAM)\n"
+      << "  --mgpu-stream N          Multi-GPU feature-sharded across N GPUs with\n"
+      << "                           VRAM-cached out-of-core streaming (N >= 1)\n"
+      << "  --mgpu-compact N         Multi-GPU 4-byte raw feature-sharded across N GPUs\n"
+      << "                           with on-the-fly segmented GPU sort (2x VRAM)\n"
       << "\n"
       << "Algorithm (default --cart):\n"
       << "  --cart                   CART (Gini index)\n"
@@ -202,7 +220,8 @@ std::vector<std::string> givenOf(const std::set<std::string> &given,
 // once every flag is read, so their order does not matter.
 void checkFlagCombination(const Options &options, const std::set<std::string> &given) {
   for (const auto &group :
-       {givenOf(given, {"--baseline", "--optimized", "--parallel", "--gpu-only", "--hybrid"}),
+       {givenOf(given, {"--baseline", "--optimized", "--parallel", "--gpu-only", "--hybrid",
+                        "--mgpu", "--mgpu-stream", "--mgpu-compact"}),
         givenOf(given, {"--cart", "--c45"})}) {
     if (group.size() > 1) {
       throw std::runtime_error("Options " + group[0] + " and " + group[1] +
@@ -242,8 +261,24 @@ bool applyCommandLine(int argc, char *argv[], Options &options) {
       options.backend = Backend::Multicore;
     } else if (arg == "--gpu-only") {
       options.backend = Backend::Gpu;
+      options.gpu.mode = GpuMode::Single;
+      options.gpu.gpuCount = 1;
     } else if (arg == "--hybrid") {
       options.backend = Backend::Hybrid;
+      options.gpu.mode = GpuMode::Single;
+      options.gpu.gpuCount = 1;
+    } else if (arg == "--mgpu") {
+      options.backend = Backend::Gpu;
+      options.gpu.mode = GpuMode::Shard;
+      options.gpu.gpuCount = static_cast<int>(parseInteger(arg, args.value(arg), 1));
+    } else if (arg == "--mgpu-stream") {
+      options.backend = Backend::Gpu;
+      options.gpu.mode = GpuMode::Stream;
+      options.gpu.gpuCount = static_cast<int>(parseInteger(arg, args.value(arg), 1));
+    } else if (arg == "--mgpu-compact") {
+      options.backend = Backend::Gpu;
+      options.gpu.mode = GpuMode::Compact;
+      options.gpu.gpuCount = static_cast<int>(parseInteger(arg, args.value(arg), 1));
     } else if (arg == "--cart") {
       options.algorithm = Algorithm::Cart;
     } else if (arg == "--c45") {

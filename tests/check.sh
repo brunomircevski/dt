@@ -63,7 +63,11 @@ configs=("--cart --prune 1e-4"
 backends=(--baseline --optimized --parallel "--parallel --threads 3")
 if "$TREE_BIN" --hybrid -d 0 tests/data/iris.csv > /dev/null 2>&1; then
   backends+=("--hybrid --handoff-rows 2" "--hybrid --handoff-rows 5000" "--hybrid"
-             "--gpu-only" "--gpu-only --threads 1")
+             "--gpu-only" "--gpu-only --threads 1"
+             "--mgpu 1" "--mgpu-stream 1" "--mgpu-compact 1")
+  if "$TREE_BIN" --mgpu 2 -d 0 tests/data/iris.csv > /dev/null 2>&1; then
+    backends+=("--mgpu 2" "--mgpu-stream 2" "--mgpu-compact 2")
+  fi
 fi
 
 slug() { echo "$*" | tr -s ' -' '_' | sed 's/^_//'; }

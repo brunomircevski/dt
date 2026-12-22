@@ -2060,7 +2060,10 @@ private:
 
 } // namespace
 
-double gpuPrepare() {
+double gpuPrepare(int gpuCount) {
+  if (gpuCount > 1) {
+    return mgpuPrepare(gpuCount);
+  }
   const auto start = std::chrono::steady_clock::now();
   CUDA_CHECK(cudaFree(nullptr));
   return std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
@@ -2069,6 +2072,9 @@ double gpuPrepare() {
 std::unique_ptr<Grower> makeGpuGrower(const Dataset &train, const Options &options,
                                       ThreadPool &pool, GpuSetupTimings &setup,
                                       Dataset *releasable) {
+  if (options.gpu.mode != GpuMode::Single) {
+    return makeMgpuGrower(train, options, pool, setup);
+  }
   return std::make_unique<GpuGrower>(train, options, pool, setup, releasable);
 }
 
