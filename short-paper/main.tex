@@ -92,8 +92,7 @@ All our implementations build binary CART trees on numeric attributes without mi
 \section{Experiment Design}
 \label{sec:design}
 
-\subsection{Datasets}
-
+\paragraph{Datasets.}
 Table~\ref{tab:datasets} summarizes the five real-world datasets used in our experiments. These datasets come from particle physics (SUSY and HIGGS~\cite{baldi2014higgs}), protein structure (ECBDL'14~\cite{triguero2015ecbdl}), handwritten digits (MNIST8M~\cite{loosli2007mnist8m}), and malware detection (SOREL-20M~\cite{harang2020sorel}). MNIST8M uses $28 \times 28$ raw grayscale pixel intensities, and the 92 nominal attributes of ECBDL'14 are integer-encoded in lexicographical order. Each dataset uses its standard test split (the last 500,000 samples for SUSY and HIGGS). Full ECBDL'14 and SOREL-20M do not fit in GPU memory, so we subsample them to their first 15 million and 4 million samples, respectively.
 
 \begin{table}
@@ -116,16 +115,14 @@ SOREL-20M~\cite{harang2020sorel}    & 2,381 & 2  & 12,699,013 & 4,195,042 & 112.
 \end{tabular}
 \end{table}
 
-\subsection{Hardware}
-
+\paragraph{Hardware.}
 We run the CPU implementations on \texttt{epyc}, a dual-socket server with two 24-core AMD EPYC 9255 CPUs (48 cores total, 3.25/4.3\,GHz base/turbo) and 512\,GiB of DDR5-6400 RAM. We run \ImplGpu{} on \texttt{hopper}, a dual-socket server with two 16-core Intel Xeon Gold 6444Y CPUs (32 cores total, 3.6/4.0\,GHz), 1\,TiB of DDR5-4800 RAM, and an 80\,GiB NVIDIA H100 PCIe 5.0 GPU. Simultaneous multithreading is disabled on both servers, and every job has exclusive use of its server. We compile our code with g++~13.3 (\texttt{-O3}) and CUDA~12.9 on Ubuntu~24.04.
 
-\subsection{Protocol and Measurement}
-\label{sec:protocol}
-
+\paragraph{Protocol and Measurement.}
 Each run executes in a fresh process that loads the dataset, builds one unpruned CART tree (maximum depth 10, minimum leaf size 1), and exits. We record training time, peak host and GPU memory, and test accuracy. Training time spans from the training set in host memory to the finished tree. It includes memory allocation, GPU upload, presorting, and tree building, and excludes file I/O, process startup, prediction, and evaluation. On the GPU, only the CUDA context is initialized beforehand, so training time also covers GPU memory setup and kernel loading. cuML and XGBoost use \ImplGpu{}'s host-memory layout and staged upload, avoiding their slower pageable copies and keeping data transfer identical. We report the mean of 30 runs per configuration, or 10 runs for the slowest CPU configurations.
 
-We compare our four implementations (Section~\ref{sec:impl}) with four existing libraries, using the same maximum depth and minimum leaf size throughout. On a single CPU core, we run scikit-learn~1.9.1~\cite{pedregosa2011sklearn} and rpart~4.1.27~\cite{therneau2026rpart}, disabling rpart's early stopping (complexity parameter $-1$, minimum split size 2). We run rpart only on SUSY and HIGGS, because it fails on MNIST8M and the remaining datasets are larger. On the GPU, cuML~26.10~\cite{raschka2020cuml} and XGBoost~3.4.1~\cite{chen2016xgboost} use their default 128 and 256 histogram bins, respectively. We configure both to build one tree without sampling samples or attributes. To match Gini impurity, XGBoost uses unregularized squared-error loss on class labels (one-hot encoded for MNIST8M).
+\paragraph{Compared Libraries.}
+We compare our four implementations (Section~\ref{sec:impl}) with four existing libraries, using the same maximum depth and minimum leaf size throughout. On one CPU core, we run scikit-learn~1.9.1~\cite{pedregosa2011sklearn} and rpart~4.1.27~\cite{therneau2026rpart}, disabling rpart's early stopping (complexity parameter $-1$, minimum split size 2). We run rpart only on SUSY and HIGGS, because it fails on MNIST8M and the remaining datasets are larger. On the GPU, cuML~26.10~\cite{raschka2020cuml} and XGBoost~3.4.1~\cite{chen2016xgboost} use their default 128 and 256 histogram bins, respectively. We configure both to build one tree without sampling samples or attributes. To match Gini impurity, XGBoost uses unregularized squared-error loss on class labels (one-hot encoded for MNIST8M).
 
 \section{Results and Discussion}
 \label{sec:results}
