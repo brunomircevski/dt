@@ -199,6 +199,7 @@ public:
     grown_ = true;
     params_.minGap = rules.minValueGap();
     params_.criterion = rules.criterion();
+    countsTries_ = options_.algorithm == Algorithm::C45;
     {
       // setup() presorted the columns during the upload (gpu setup).
       ScopedTimer timer(timings.prepareSeconds);
@@ -1334,14 +1335,18 @@ private:
     constant_.reserve(segmentCount, stream_);
     tileHist_.reserve(static_cast<std::size_t>(tiles) * classes, stream_);
     tileBest_.reserve(tiles, stream_);
-    tileTries_.reserve(tiles, stream_);
+    if (countsTries_) {
+      tileTries_.reserve(tiles, stream_);
+    }
     tileUpper_.reserve(tiles, stream_);
     tileLower_.reserve(tiles, stream_);
     segmentLower_.reserve(segmentCount, stream_);
     if (options_.algorithm == Algorithm::Cart) {
       nodeLower_.reserve(nodeCount, stream_);
     }
-    tileStates_.reserve(static_cast<std::size_t>(tiles) + 2, stream_);
+    tileStates_.reserve(tiles * (countsTries_ ? sizeof(TileState<true>) : sizeof(TileState<false>)) +
+                            2 * sizeof(unsigned int),
+                        stream_);
     segmentBest_.reserve(segmentCount, stream_);
     segmentLeft_.reserve(segmentCount * classes, stream_);
     return plan;
@@ -1508,7 +1513,6 @@ private:
     const std::size_t nodeCount = nodes.size();
     const std::size_t segmentCount = segments.size();
     const std::size_t classes = static_cast<std::size_t>(classCount_);
-    const std::uint32_t tiles = plan.tiles;
     // The next planLevel() writes plan.nodes before the stream reads this.
     partitionNodes_.resize(nodes.size());
     std::copy(nodes.begin(), nodes.end(), partitionNodes_.begin());
@@ -1547,10 +1551,12 @@ private:
     if (nextTiles > 0) {
       // This level is done with them (the kernels are ordered on the stream).
       tileHist_.reserve(nextTiles * classes, stream_);
-      tileTries_.reserve(nextTiles, stream_);
+      if (countsTries_) {
+        tileTries_.reserve(nextTiles, stream_);
+        CUDA_CHECK(cudaMemsetAsync(tileTries_.get(), 0, nextTiles * sizeof(std::uint32_t), stream_));
+      }
       CUDA_CHECK(cudaMemsetAsync(tileHist_.get(), 0, nextTiles * classes * sizeof(std::uint32_t),
                                  stream_));
-      CUDA_CHECK(cudaMemsetAsync(tileTries_.get(), 0, nextTiles * sizeof(std::uint32_t), stream_));
       histogramReady_ = true;
     }
     // The columns that move (those with a segment to partition), in feature
@@ -1662,23 +1668,36 @@ private:
           markTilesDevice_.get(), goesLeft_.get());
     });
     CUDA_CHECK(cudaGetLastError());
+    if (countsTries_) {
+      launchPartition<true>(plan);
+    } else {
+      launchPartition<false>(plan);
+    }
+  }
+
+  template <bool TRIES> void launchPartition(const LevelPlan &plan) {
+    const std::uint32_t tiles = plan.tiles;
     profile_.run("partition", stream_, [&]() {
       // Tile states and the two kernels' tile counters start at zero.
-      CUDA_CHECK(cudaMemsetAsync(tileStates_.get(), 0, (tiles + 2) * sizeof(TileState), stream_));
-      auto launch = [&](auto kernel, std::size_t blocks, int counter, const PartitionUnit *units) {
+      const std::size_t bytes = tiles * sizeof(TileState<TRIES>);
+      CUDA_CHECK(cudaMemsetAsync(tileStates_.get(), 0, bytes + 2 * sizeof(unsigned int), stream_));
+      auto *states = reinterpret_cast<TileState<TRIES> *>(tileStates_.get());
+      auto *counters = reinterpret_cast<unsigned int *>(tileStates_.get() + bytes);
+      auto launch = [&](auto kernel, std::size_t blocks, unsigned int *counter,
+                        const PartitionUnit *units) {
         kernel<<<static_cast<unsigned>(blocks), kThreads, 0, stream_>>>(
             columns_.get(), columns_.get(), segments_.get(), tileSegment_.get(), constant_.get(),
             nodes_.get(), params_, goesLeft_.get(), partitionTargets_.get(), partitionMoves_.get(),
-            tileStates_.get(), reinterpret_cast<unsigned int *>(tileStates_.get() + tiles + counter),
-            tileHist_.get(), tileTries_.get(), units);
+            states, counter, tileHist_.get(), tileTries_.get(), units);
       };
       // The large nodes' tiles, then the small ones' (a segment only waits
       // for segments of its own node: tileOrder() keeps a node's tiles together).
       if (tiles > plan.smallCount) {
-        launch(partitionKernel<false>, tiles - plan.smallCount, 0, nullptr);
+        launch(partitionKernel<false, TRIES>, tiles - plan.smallCount, counters, nullptr);
       }
       if (!plan.units.empty()) { // uploaded by planLevel()
-        launch(partitionKernel<true>, plan.units.size(), 1, partitionUnits_.get());
+        launch(partitionKernel<true, TRIES>, plan.units.size(), counters + 1,
+               partitionUnits_.get());
       }
     });
     CUDA_CHECK(cudaGetLastError());
@@ -1986,6 +2005,7 @@ private:
   int classCount_;
   EntryCodec codec_;
   ScanParams params_{};
+  bool countsTries_ = false; // C4.5: the number of cuts of every tile (tileTries_)
 
   // Per grow.
   std::size_t stride_ = 0; // training rows (the column stride)
@@ -2058,8 +2078,8 @@ private:
   DeviceArray<double> tileLower_;
   DeviceArray<double> segmentLower_;
   DeviceArray<unsigned long long> nodeLower_; // CART: nodeLowerKernel
-  DeviceArray<std::uint32_t> tileTries_;
-  DeviceArray<TileState> tileStates_; // partition: per tile, then the two tile counters
+  DeviceArray<std::uint32_t> tileTries_; // C4.5 (null for CART)
+  DeviceArray<unsigned char> tileStates_; // partition: a TileState per tile, then the two tile counters
   DeviceArray<PartitionTarget> partitionTargets_;
   DeviceArray<PartitionMove> partitionMoves_;
   DeviceArray<std::uint32_t> markTilesDevice_;
