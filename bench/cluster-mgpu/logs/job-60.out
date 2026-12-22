@@ -1,0 +1,39 @@
+job 60 on hopper, 32 CPUs, 2026-12-21 02:12:22, tree 17a41cbe-dirty tree-sha256 49883be8470fa50f
+0, NVIDIA H100 PCIe, 81559 MiB, 0 MiB
+1, NVIDIA H100 PCIe, 81559 MiB, 0 MiB
+2, NVIDIA H100 PCIe, 81559 MiB, 0 MiB
+3, NVIDIA H100 PCIe, 81559 MiB, 0 MiB
+staged sorel in /dev/shm/dt-mgpu-60/sorel (52.4 s)
+2026-12-21T02:13:42+01:00 sorel cart_gpu-only_1: oom []  Error (--repeat tree 1): Not enough GPU memory: need about 231053 MiB, 80629 MiB free. Use --parallel instead.
+2026-12-21T02:13:51+01:00 sorel cart_mgpu_1: oom []  Error (--repeat tree 1): Not enough GPU memory on GPU 0: need about 230997 MiB, 80629 MiB free. Use --mgpu-stream, --mgp
+2026-12-21T02:13:59+01:00 sorel cart_mgpu_2: oom []  Error (--repeat tree 1): Not enough GPU memory on GPU 0: need about 115544 MiB, 80629 MiB free. Use --mgpu-stream, --mgp
+2026-12-21T02:14:27+01:00 sorel cart_mgpu_3: ok [3.374 3.463 3.252] 2121eba4ef67 
+2026-12-21T02:14:53+01:00 sorel cart_mgpu_4: ok [2.679 2.699 2.686] 2121eba4ef67 
+2026-12-21T02:17:42+01:00 sorel cart_mgpu-stream_1: ok [50.076 49.864 49.978] 2121eba4ef67 
+2026-12-21T02:19:00+01:00 sorel cart_mgpu-stream_2: ok [18.787 18.871 19.519] 2121eba4ef67 
+2026-12-21T02:19:28+01:00 sorel cart_mgpu-stream_3: ok [3.310 3.438 3.415] 2121eba4ef67 
+2026-12-21T02:19:54+01:00 sorel cart_mgpu-stream_4: ok [2.620 2.553 2.561] 2121eba4ef67 
+2026-12-21T02:20:02+01:00 sorel cart_mgpu-compact_1: oom []  Error (--repeat tree 1): Not enough GPU memory on GPU 0 for --mgpu-compact: need about 115995 MiB, 80631 MiB free. Use -
+2026-12-21T02:21:13+01:00 sorel cart_mgpu-compact_2: ok [17.733 17.721 17.687] 2121eba4ef67 
+2026-12-21T02:22:08+01:00 sorel cart_mgpu-compact_3: ok [12.275 12.318 12.187] 2121eba4ef67 
+2026-12-21T02:22:53+01:00 sorel cart_mgpu-compact_4: ok [9.309 9.271 9.202] 2121eba4ef67 
+2026-12-21T02:23:02+01:00 sorel cart_mgpu-subtree_2: oom []  Error (--repeat tree 1): Not enough GPU memory on GPU 0: need about 230997 MiB, 80629 MiB free. Use --mgpu-stream, --mgp
+2026-12-21T02:23:11+01:00 sorel cart_mgpu-subtree_3: oom []  Error (--repeat tree 1): Not enough GPU memory on GPU 0: need about 230997 MiB, 80629 MiB free. Use --mgpu-stream, --mgp
+2026-12-21T02:23:19+01:00 sorel cart_mgpu-subtree_4: oom []  Error (--repeat tree 1): Not enough GPU memory on GPU 2: need about 230997 MiB, 80629 MiB free. Use --mgpu-stream, --mgp
+2026-12-21T02:23:27+01:00 sorel c45_gpu-only_1: oom []  Error (--repeat tree 1): Not enough GPU memory: need about 231117 MiB, 80629 MiB free. Use --parallel instead.
+2026-12-21T02:23:36+01:00 sorel c45_mgpu_1: oom []  Error (--repeat tree 1): Not enough GPU memory on GPU 0: need about 231013 MiB, 80629 MiB free. Use --mgpu-stream, --mgp
+2026-12-21T02:23:45+01:00 sorel c45_mgpu_2: oom []  Error (--repeat tree 1): Not enough GPU memory on GPU 2: need about 115560 MiB, 80629 MiB free. Use --mgpu-stream, --mgp
+2026-12-21T02:24:13+01:00 sorel c45_mgpu_3: ok [3.501 3.560 3.636] c37f682cd506 
+2026-12-21T02:24:38+01:00 sorel c45_mgpu_4: ok [2.815 2.667 2.725] c37f682cd506 
+2026-12-21T02:27:28+01:00 sorel c45_mgpu-stream_1: ok [50.250 50.393 50.309] c37f682cd506 
+2026-12-21T02:28:46+01:00 sorel c45_mgpu-stream_2: ok [19.063 19.493 18.872] c37f682cd506 
+2026-12-21T02:29:15+01:00 sorel c45_mgpu-stream_3: ok [3.452 3.599 3.628] c37f682cd506 
+2026-12-21T02:29:40+01:00 sorel c45_mgpu-stream_4: ok [2.787 2.724 2.883] c37f682cd506 
+2026-12-21T02:29:49+01:00 sorel c45_mgpu-compact_1: oom []  Error (--repeat tree 1): Not enough GPU memory on GPU 0 for --mgpu-compact: need about 115995 MiB, 80631 MiB free. Use -
+2026-12-21T02:30:50+01:00 sorel c45_mgpu-compact_2: ok [14.401 14.786 14.561] c37f682cd506 
+2026-12-21T02:31:38+01:00 sorel c45_mgpu-compact_3: ok [10.090 10.257 10.174] c37f682cd506 
+2026-12-21T02:32:18+01:00 sorel c45_mgpu-compact_4: ok [7.660 7.684 7.695] c37f682cd506 
+2026-12-21T02:32:27+01:00 sorel c45_mgpu-subtree_2: oom []  Error (--repeat tree 1): Not enough GPU memory on GPU 0: need about 231013 MiB, 80629 MiB free. Use --mgpu-stream, --mgp
+2026-12-21T02:32:36+01:00 sorel c45_mgpu-subtree_3: oom []  Error (--repeat tree 1): Not enough GPU memory on GPU 1: need about 231013 MiB, 80629 MiB free. Use --mgpu-stream, --mgp
+2026-12-21T02:32:44+01:00 sorel c45_mgpu-subtree_4: oom []  Error (--repeat tree 1): Not enough GPU memory on GPU 3: need about 230997 MiB, 80629 MiB free. Use --mgpu-stream, --mgp
+done 2026-12-21 02:32:50

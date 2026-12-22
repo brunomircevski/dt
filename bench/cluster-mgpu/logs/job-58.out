@@ -1,0 +1,39 @@
+job 58 on hopper, 32 CPUs, 2026-12-21 01:44:18, tree 17a41cbe-dirty tree-sha256 49883be8470fa50f
+0, NVIDIA H100 PCIe, 81559 MiB, 0 MiB
+1, NVIDIA H100 PCIe, 81559 MiB, 0 MiB
+2, NVIDIA H100 PCIe, 81559 MiB, 0 MiB
+3, NVIDIA H100 PCIe, 81559 MiB, 0 MiB
+staged mnist8m in /dev/shm/dt-mgpu-58/mnist8m (11.7 s)
+2026-12-21T01:45:08+01:00 mnist8m cart_gpu-only_1: ok [1.838 1.856 1.857] 68704f653e00 
+2026-12-21T01:45:27+01:00 mnist8m cart_mgpu_1: ok [1.877 2.213 2.171] 68704f653e00 
+2026-12-21T01:45:44+01:00 mnist8m cart_mgpu_2: ok [1.057 1.087 1.065] 68704f653e00 
+2026-12-21T01:46:00+01:00 mnist8m cart_mgpu_3: ok [0.889 0.888 0.941] 68704f653e00 
+2026-12-21T01:46:16+01:00 mnist8m cart_mgpu_4: ok [0.854 0.731 0.736] 68704f653e00 
+2026-12-21T01:46:34+01:00 mnist8m cart_mgpu-stream_1: ok [1.841 1.836 1.902] 68704f653e00 
+2026-12-21T01:46:51+01:00 mnist8m cart_mgpu-stream_2: ok [1.080 1.042 1.050] 68704f653e00 
+2026-12-21T01:47:07+01:00 mnist8m cart_mgpu-stream_3: ok [0.916 0.891 0.888] 68704f653e00 
+2026-12-21T01:47:23+01:00 mnist8m cart_mgpu-stream_4: ok [0.806 0.713 0.719] 68704f653e00 
+2026-12-21T01:47:57+01:00 mnist8m cart_mgpu-compact_1: ok [7.040 7.068 7.137] 68704f653e00 
+2026-12-21T01:48:22+01:00 mnist8m cart_mgpu-compact_2: ok [3.748 3.802 3.769] 68704f653e00 
+2026-12-21T01:48:44+01:00 mnist8m cart_mgpu-compact_3: ok [2.733 2.684 2.656] 68704f653e00 
+2026-12-21T01:49:04+01:00 mnist8m cart_mgpu-compact_4: ok [2.184 2.274 2.174] 68704f653e00 
+2026-12-21T01:49:22+01:00 mnist8m cart_mgpu-subtree_2: ok [1.376 1.340 1.327] 68704f653e00 
+2026-12-21T01:49:41+01:00 mnist8m cart_mgpu-subtree_3: ok [1.503 1.772 1.818] 68704f653e00 
+2026-12-21T01:50:00+01:00 mnist8m cart_mgpu-subtree_4: ok [1.426 1.460 1.444] 68704f653e00 
+2026-12-21T01:50:18+01:00 mnist8m c45_gpu-only_1: ok [1.831 1.842 1.825] 5638c03fef59 
+2026-12-21T01:50:36+01:00 mnist8m c45_mgpu_1: ok [1.827 1.830 1.885] 5638c03fef59 
+2026-12-21T01:50:53+01:00 mnist8m c45_mgpu_2: ok [1.066 1.032 1.253] 5638c03fef59 
+2026-12-21T01:51:09+01:00 mnist8m c45_mgpu_3: ok [0.947 0.855 0.903] 5638c03fef59 
+2026-12-21T01:51:25+01:00 mnist8m c45_mgpu_4: ok [0.766 0.768 0.805] 5638c03fef59 
+2026-12-21T01:51:43+01:00 mnist8m c45_mgpu-stream_1: ok [1.833 1.843 1.831] 5638c03fef59 
+2026-12-21T01:52:00+01:00 mnist8m c45_mgpu-stream_2: ok [1.068 1.064 1.208] 5638c03fef59 
+2026-12-21T01:52:17+01:00 mnist8m c45_mgpu-stream_3: ok [0.984 0.905 0.946] 5638c03fef59 
+2026-12-21T01:52:34+01:00 mnist8m c45_mgpu-stream_4: ok [0.759 0.714 0.736] 5638c03fef59 
+2026-12-21T01:53:07+01:00 mnist8m c45_mgpu-compact_1: ok [6.840 6.867 6.868] 5638c03fef59 
+2026-12-21T01:53:32+01:00 mnist8m c45_mgpu-compact_2: ok [3.812 3.849 3.897] 5638c03fef59 
+2026-12-21T01:53:54+01:00 mnist8m c45_mgpu-compact_3: ok [2.930 2.938 2.925] 5638c03fef59 
+2026-12-21T01:54:15+01:00 mnist8m c45_mgpu-compact_4: ok [2.421 2.393 2.416] 5638c03fef59 
+2026-12-21T01:54:33+01:00 mnist8m c45_mgpu-subtree_2: ok [1.319 1.259 1.298] 5638c03fef59 
+2026-12-21T01:54:52+01:00 mnist8m c45_mgpu-subtree_3: ok [1.658 1.925 1.932] 5638c03fef59 
+2026-12-21T01:55:12+01:00 mnist8m c45_mgpu-subtree_4: ok [1.696 1.691 1.734] 5638c03fef59 
+done 2026-12-21 01:55:13

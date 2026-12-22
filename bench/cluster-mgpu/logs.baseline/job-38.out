@@ -1,0 +1,39 @@
+job 38 on hopper, 32 CPUs, 2026-12-20 19:22:32, tree 17a41cbe-dirty tree-sha256 c43cd2205382fdd3
+0, NVIDIA H100 PCIe, 81559 MiB, 0 MiB
+1, NVIDIA H100 PCIe, 81559 MiB, 0 MiB
+2, NVIDIA H100 PCIe, 81559 MiB, 0 MiB
+3, NVIDIA H100 PCIe, 81559 MiB, 0 MiB
+staged ecbdl in /dev/shm/dt-mgpu-38/ecbdl (107.9 s)
+2026-12-20T19:24:47+01:00 ecbdl cart_gpu-only_1: oom []  Error (--repeat tree 1): Not enough GPU memory: need about 154564 MiB, 80629 MiB free. Use --parallel instead.
+2026-12-20T19:24:54+01:00 ecbdl cart_mgpu_1: oom []  Error (--repeat tree 1): Not enough GPU memory on GPU 0: need about 154421 MiB, 80629 MiB free. Use --mgpu-stream, --mgp
+2026-12-20T19:25:18+01:00 ecbdl cart_mgpu_2: ok [2.563 2.927 2.961] a32d4652c7ae 
+2026-12-20T19:25:41+01:00 ecbdl cart_mgpu_3: ok [2.191 2.143 2.168] a32d4652c7ae 
+2026-12-20T19:26:02+01:00 ecbdl cart_mgpu_4: ok [1.856 1.728 1.770] a32d4652c7ae 
+2026-12-20T19:27:58+01:00 ecbdl cart_mgpu-stream_1: ok [33.226 33.579 33.547] a32d4652c7ae 
+2026-12-20T19:28:22+01:00 ecbdl cart_mgpu-stream_2: ok [2.551 2.965 2.979] a32d4652c7ae 
+2026-12-20T19:28:45+01:00 ecbdl cart_mgpu-stream_3: ok [2.221 2.176 2.209] a32d4652c7ae 
+2026-12-20T19:29:06+01:00 ecbdl cart_mgpu-stream_4: ok [1.806 1.708 1.790] a32d4652c7ae 
+2026-12-20T19:30:47+01:00 ecbdl cart_mgpu-compact_1: ok [28.985 28.637 28.577] a32d4652c7ae 
+2026-12-20T19:31:45+01:00 ecbdl cart_mgpu-compact_2: ok [14.224 14.083 14.177] a32d4652c7ae 
+2026-12-20T19:32:30+01:00 ecbdl cart_mgpu-compact_3: ok [9.808 9.836 9.864] a32d4652c7ae 
+2026-12-20T19:33:09+01:00 ecbdl cart_mgpu-compact_4: ok [7.575 7.465 7.513] a32d4652c7ae 
+2026-12-20T19:33:16+01:00 ecbdl cart_mgpu-subtree_2: oom []  Error (--repeat tree 1): Not enough GPU memory on GPU 0: need about 154421 MiB, 80629 MiB free. Use --mgpu-stream, --mgp
+2026-12-20T19:33:23+01:00 ecbdl cart_mgpu-subtree_3: oom []  Error (--repeat tree 1): Not enough GPU memory on GPU 0: need about 154421 MiB, 80629 MiB free. Use --mgpu-stream, --mgp
+2026-12-20T19:33:31+01:00 ecbdl cart_mgpu-subtree_4: oom []  Error (--repeat tree 1): Not enough GPU memory on GPU 0: need about 154421 MiB, 80629 MiB free. Use --mgpu-stream, --mgp
+2026-12-20T19:33:38+01:00 ecbdl c45_gpu-only_1: oom []  Error (--repeat tree 1): Not enough GPU memory: need about 154628 MiB, 80629 MiB free. Use --parallel instead.
+2026-12-20T19:33:45+01:00 ecbdl c45_mgpu_1: oom []  Error (--repeat tree 1): Not enough GPU memory on GPU 0: need about 154485 MiB, 80629 MiB free. Use --mgpu-stream, --mgp
+2026-12-20T19:34:09+01:00 ecbdl c45_mgpu_2: ok [2.600 2.572 2.982] afff578b474e 
+2026-12-20T19:34:31+01:00 ecbdl c45_mgpu_3: ok [2.212 2.166 2.155] afff578b474e 
+2026-12-20T19:34:53+01:00 ecbdl c45_mgpu_4: ok [1.853 1.768 1.771] afff578b474e 
+2026-12-20T19:36:49+01:00 ecbdl c45_mgpu-stream_1: ok [33.194 33.529 33.546] afff578b474e 
+2026-12-20T19:37:13+01:00 ecbdl c45_mgpu-stream_2: ok [2.599 2.957 2.985] afff578b474e 
+2026-12-20T19:37:36+01:00 ecbdl c45_mgpu-stream_3: ok [2.225 2.141 2.177] afff578b474e 
+2026-12-20T19:37:57+01:00 ecbdl c45_mgpu-stream_4: ok [1.818 1.770 1.758] afff578b474e 
+2026-12-20T19:39:20+01:00 ecbdl c45_mgpu-compact_1: ok [22.674 22.781 22.700] afff578b474e 
+2026-12-20T19:40:09+01:00 ecbdl c45_mgpu-compact_2: ok [11.111 11.056 11.031] afff578b474e 
+2026-12-20T19:40:48+01:00 ecbdl c45_mgpu-compact_3: ok [7.758 7.774 7.851] afff578b474e 
+2026-12-20T19:41:21+01:00 ecbdl c45_mgpu-compact_4: ok [6.031 5.932 5.977] afff578b474e 
+2026-12-20T19:41:29+01:00 ecbdl c45_mgpu-subtree_2: oom []  Error (--repeat tree 1): Not enough GPU memory on GPU 0: need about 154485 MiB, 80629 MiB free. Use --mgpu-stream, --mgp
+2026-12-20T19:41:36+01:00 ecbdl c45_mgpu-subtree_3: oom []  Error (--repeat tree 1): Not enough GPU memory on GPU 0: need about 154485 MiB, 80629 MiB free. Use --mgpu-stream, --mgp
+2026-12-20T19:41:44+01:00 ecbdl c45_mgpu-subtree_4: oom []  Error (--repeat tree 1): Not enough GPU memory on GPU 3: need about 154421 MiB, 80629 MiB free. Use --mgpu-stream, --mgp
+done 2026-12-20 19:41:48
