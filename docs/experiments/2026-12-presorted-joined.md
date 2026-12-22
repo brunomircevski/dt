@@ -1,6 +1,6 @@
 # Faster presorted path, joined (December 2026)
 
-Branch `perf/presorted`, from 17a41cbe ("ref"). It joins the parts of the
+Branch `perf/presorted`, from 17a41cbe ("ref"); merged into main as 2585fa81 (2026-12-22). It joins the parts of the
 [GPU](2026-12-presorted-gpu.md) and [CPU](2026-12-presorted-cpu.md) reports that are worth merging:
 
 1. GPU: tile bound for any number of classes (N1)
@@ -46,3 +46,29 @@ and 24 of 24 with `--gpu-only`.
 
 Data: [data/presorted-joined](data/presorted-joined) (`pd10h`/`pd10a`: depth 10 on the H100 / A100,
 `pfullh`: no limit, `pliteh`: with (`pres`) and without (`plite`) N3).
+
+## Checks before and after the merge
+
+An independent review proved each part exact and compared the branch with ref on
+random inputs: 16,772 GPU datasets (up to 185M rows, up to 16 classes and more
+tiles than one per node; A100, H100, RTX 2080 Ti) and 7,788 CPU datasets, no
+difference; the address, undefined-behavior and thread sanitizers and CUDA's memcheck
+found nothing; deliberately broken copies were all caught. On main after the merge,
+`--parallel` built the published trees (`tree_sha256`) on every full set, ECBDL'14 and
+SOREL-20M included, CART and C4.5 at depth 10.
+
+**Theoretical limit:** near-ties are gains within 1e-12, and that relation is not
+transitive. With thousands of attributes whose gains form a ladder of smaller
+steps, the winner can depend on which of them a bound removed. Not seen in any test.
+
+**Found on the way, in ref too, fixed in b203b2eb:**
+- C4.5 on more than 65,536 rows: two columns with the same gain ratio and a small
+  split information (a column and its negation; yes/no columns that each hold one
+  rare class) could be chosen differently by the CPU and the GPU. Their gains
+  differ in the last bits, and the division magnified that past the tolerance, which
+  now follows the split information.
+- Infinite feature values: the threshold next to one is infinite or NaN, so
+  `--baseline` built another tree. Both loaders now refuse them, like NaN. No
+  dataset here has any.
+
+`tests/check.sh` covers both.
