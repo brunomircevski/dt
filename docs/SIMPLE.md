@@ -111,7 +111,7 @@ of levels deep could overflow the 8 MB stack. Not seen on any dataset; the
 frame size was not measured.
 
 **E. Float order.** `operator<` on floats and the radix key agree as long as
-there is no NaN.
+there is no NaN (the loader refuses NaN and infinite values).
 
 **F. Timing attribution.** Item 23 puts the distinct-value sort into
 `--baseline`'s prune time. It does not change a tree; it matters when build and

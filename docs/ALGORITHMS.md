@@ -14,7 +14,8 @@ threshold between two neighbouring values, and keep the best one. They differ in
 | `src/algo/c45_pruning.cpp` | C4.5 post-processing: collapse, training-value thresholds, error-based pruning. |
 | `src/app/trainer.cpp` | Puts it together: grow, then prune. |
 
-Not supported (on purpose): missing values (C4.5's fractional weights) and
+Not supported (on purpose): missing values (C4.5's fractional weights), infinite
+values (refused, like NaN: no midpoint separates them) and
 multi-way / subset splits on categorical features.
 
 ---

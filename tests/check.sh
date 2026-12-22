@@ -192,6 +192,76 @@ for rows in 150 9; do
   done
 done
 
+# Two columns with the same gain ratio: every backend must take the first. With
+# more than 65,536 rows the CPU's and the GPU's gains differ in the last bits,
+# and a small split information magnifies that in the ratio (chooseC45()).
+#   mirror: x and -x. isolate: each column holds one rare class (every ratio 1).
+python3 - "$WORK" <<'PYTHON'
+import array, json, os, random, sys
+def write(name, columns, labels, classes):
+    folder = f"{sys.argv[1]}/{name}"
+    os.makedirs(folder)
+    values = array.array("f", [value for row in zip(*columns) for value in row])
+    values.tofile(open(folder + "/train.f32", "wb"))
+    array.array("i", labels).tofile(open(folder + "/train.y.i32", "wb"))
+    json.dump({"name": name, "features": [f"f{i}" for i in range(len(columns))],
+               "classes": [str(k) for k in range(classes)],
+               "n_train": len(labels), "n_test": 0}, open(folder + "/meta.json", "w"))
+for seed in range(3):
+    rng = random.Random(seed)
+    rows = 312702
+    labels = [rng.randrange(16) for _ in range(rows)]
+    x = [0.0] * rows
+    for i, row in enumerate(rng.sample(range(rows), 25)):
+        x[row] = 1.0
+        if i < 9:
+            labels[row] = seed
+    write(f"tie_mirror_{seed}", [x, [-v for v in x]], labels, 16)
+    rows = 200000
+    labels = [0] * rows
+    picked = iter(rng.sample(range(rows), 2000))
+    for k in range(1, 9):
+        for _ in range(rng.randrange(25, 200)):
+            labels[next(picked)] = k
+    write(f"tie_isolate_{seed}", [[float(c == k) for c in labels] for k in range(1, 9)], labels, 9)
+for name, value in (("bad_inf", float("inf")), ("bad_minus_inf", -float("inf")), ("bad_nan", float("nan"))):
+    write(name, [[0.0, 1.0, value, 2.0]], [0, 1, 0, 1], 2)
+PYTHON
+for folder in "$WORK"/tie_*; do
+  for config in "--c45 -d 1" "--c45 -d 8" "--cart -d 8"; do
+    # shellcheck disable=SC2086
+    "$TREE_BIN" --baseline $config "$folder/train.f32" --dump "$WORK/a.txt" > /dev/null
+    for backend in "${backends[@]}"; do
+      # shellcheck disable=SC2086
+      if "$TREE_BIN" $backend $config "$folder/train.f32" --dump "$WORK/b.txt" > /dev/null 2>&1 &&
+         cmp -s "$WORK/a.txt" "$WORK/b.txt"; then
+        result=ok
+      else
+        result=DIFFERENT
+        failures=$((failures + 1))
+      fi
+      printf '%-9s %-22s %-52s %s\n' "$result" "$(basename "$folder")" "$config = --baseline" \
+        "$backend"
+    done
+  done
+done
+
+# NaN and infinite values must be refused: no threshold can separate them.
+for value in inf -inf nan; do
+  printf 'id,f0,class\n1,0,a\n2,1,b\n3,%s,a\n4,2,b\n' "$value" > "$WORK/bad.csv"
+  folder=bad_${value/-/minus_}
+  for input in "$WORK/bad.csv" "$WORK/$folder/train.f32"; do
+    if "$TREE_BIN" --optimized "$input" > "$WORK/log.txt" 2>&1 ||
+       ! grep -qE "numeric value|NaN in row|infinite value in row" "$WORK/log.txt"; then
+      result=DIFFERENT
+      failures=$((failures + 1))
+    else
+      result=ok
+    fi
+    printf '%-9s %-22s %-52s %s\n' "$result" "$value" "is refused" "${input##*.}"
+  done
+done
+
 # The training time is one continuous interval (src/app/trainer.h): its phases
 # plus "other" make the total, no phase is counted twice ("other" >= 0), and the
 # printed unix window spans the same interval. Each --repeat window must
