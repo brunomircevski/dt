@@ -119,9 +119,9 @@ seconds of training). Three things were redone:
   already measured. Resubmitting by hand needs `TREE_GIT_DESCRIBE` set (hopper
   has no git); without it `job.sh` stops at once.
 
-### The rerun after b203b2eb (prepared, not run yet)
+### The rerun after 38f78b59 (prepared, not run yet)
 
-b203b2eb (2026-12-22) made the split search and the presort faster
+38f78b59 (2026-12-22) made the split search and the presort faster
 ([docs/experiments/2026-12-presorted-joined.md](../../../docs/experiments/2026-12-presorted-joined.md)); the trees
 are the same, so accuracies stand, but every time and energy of ./tree but
 `--baseline`'s is out of date (`benchlib.FINAL_SINCE`: a chart redrawn before the

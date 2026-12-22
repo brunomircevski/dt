@@ -929,13 +929,13 @@ def hardware_line(machine, gpu_used):
 # --hybrid, and ./tree without --gpu-startup (only the CUDA context untimed,
 # 17d8b2f3; cuML and XGBoost since 78835ff2: ./tree's staging in their uploader,
 # 52-58 ms of set-up before, and XGBoost's default histogram cache on MNIST8M). ./tree but
-# --baseline since b203b2eb (faster split search and presort,
+# --baseline since 38f78b59 (faster split search and presort,
 # docs/experiments/2026-12-presorted-joined.md): every timing changed, no tree did. Every
 # other run (the CPU libraries; the CPU backends on the GPU nodes): the final harness
 # (03c4e2d2; on the GPU nodes 17d8b2f3). A run on
 # dell1 is out of date too: the paper's dell is a 512 GB node (dell2-4, 8 of 16
 # memory channels); dell1 has 1 TB and every channel, 1.8x the bandwidth.
-FINAL_SINCE = {"cpu": "b203b2eb", "cpulibs": "03c4e2d2", "gpuhost": "17d8b2f3", "gpu": "b203b2eb", "gpulibs": "78835ff2"}
+FINAL_SINCE = {"cpu": "38f78b59", "cpulibs": "03c4e2d2", "gpuhost": "17d8b2f3", "gpu": "38f78b59", "gpulibs": "78835ff2"}
 # ./tree's GPU backends, as results (run.py) and power jobs (analyze.py) name them
 GPU_TREE_IMPLS = ("tree_cuda", "tree_gpu_only", "cuda", "gpuonly")
 GPU_LIBRARIES = ("cuml", "xgboost")
@@ -943,7 +943,7 @@ CPU_LIBRARIES = ("sklearn", "rpart", "j48", "yadt", "xgb_cpu")
 FIXED_GPU = {"hopper": "2", "ampere": "0"}  # each GPU node's GPU (job.sh); another one is out of date
 GPU_HOSTS = ("hopper", "ampere")
 RETIRED_HOSTS = ("dell1",)
-# --baseline's code (simple_grower.cpp) has not changed since 2026-11-02 (b203b2eb's tie rule
+# --baseline's code (simple_grower.cpp) has not changed since 2026-11-02 (38f78b59's tie rule
 # in split_rules.cpp is one comparison per feature and node):
 # its runs from then on (some recorded without a commit) are current, except on dell1.
 SIMPLE_SINCE = "2026-11-02"

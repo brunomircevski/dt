@@ -1,6 +1,6 @@
 # Faster presorted path, joined (December 2026)
 
-Branch `perf/presorted`, from 17a41cbe ("ref"); merged into main as 2585fa81 (2026-12-22). It joins the parts of the
+Branch `perf/presorted`, from 17a41cbe ("ref"); merged into main as f6bb11c4 (2026-12-22). It joins the parts of the
 [GPU](2026-12-presorted-gpu.md) and [CPU](2026-12-presorted-cpu.md) reports that are worth merging:
 
 1. GPU: tile bound for any number of classes (N1)
@@ -61,7 +61,7 @@ SOREL-20M included, CART and C4.5 at depth 10.
 transitive. With thousands of attributes whose gains form a ladder of smaller
 steps, the winner can depend on which of them a bound removed. Not seen in any test.
 
-**Found on the way, in ref too, fixed in b203b2eb:**
+**Found on the way, in ref too, fixed in 38f78b59:**
 - C4.5 on more than 65,536 rows: two columns with the same gain ratio and a small
   split information (a column and its negation; yes/no columns that each hold one
   rare class) could be chosen differently by the CPU and the GPU. Their gains
