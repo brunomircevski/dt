@@ -182,7 +182,7 @@ def submit(todo, nodes):
         after = waiting[node][-1] if waiting[node] else None
         if what[0].startswith("- "):
             kind = next(k for k, nodes in NODES.items() if node in nodes)
-            evict = "python3 bench/tools/cluster/evict_cache.py; " if kind in ("epyc", "dell") else ""
+            evict = "bench/tools/.venv/bin/python bench/tools/cluster/evict_cache.py; " if kind in ("epyc", "dell") else ""
             command = ["sbatch", "--parsable", "-J", f"dt-{name}", "-p", PARTITION[kind], "-w", node, "--exclusive",
                        "-t", "12:00:00", "-o", str(PLANS / f"rerun-{name}.log"),
                        *([f"--dependency=afterany:{after}"] if after else []),
