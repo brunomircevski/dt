@@ -1,0 +1,7 @@
+case,label,round,run,train_ms,sha
+higgs2-cart-1t,ref,1,1,5638.4,fd320981fb61
+higgs2-cart-1t,ref,1,2,5666.5,fd320981fb61
+higgs2-cart-1t,d1,1,1,5649.0,fd320981fb61
+higgs2-cart-1t,d1,1,2,5655.1,fd320981fb61
+higgs2-cart-1t,n3c,1,1,6058.1,fd320981fb61
+higgs2-cart-1t,n3c,1,2,6063.6,fd320981fb61

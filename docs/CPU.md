@@ -21,9 +21,11 @@ fewer bits, `radixPlan`), so every way below gives the same columns.
 
 * **Columns of 1M+ rows, with a pool** (`presortBig`): one read of each row
   chunk's raw values gives the range, "all integers" and the AND and OR of the
-  keys, so the bits in which the keys differ. A column whose keys differ in at
+  keys, so the bits in which the keys differ (a loop written so that the
+  compiler vectorizes it). A column whose keys differ in at
   most 12 bits is sorted by one counting pass. Otherwise the top 16 of those
-  bits are counted per chunk, consecutive prefixes are grouped into buckets of
+  bits are counted per chunk (in two sets of counters for alternate rows, so
+  equal values in a row do not wait for each other), consecutive prefixes are grouped into buckets of
   about 32K entries (float keys are skewed: a few exponents hold most rows, so
   equal digit widths would leave a few huge buckets), and the rows are
   scattered once, stably, into their buckets in the column's slot. Each bucket
@@ -43,8 +45,9 @@ fewer bits, `radixPlan`), so every way below gives the same columns.
   bucket sort was 3-8% slower there.
 
 C4.5's thresholds then take each feature's distinct values from the sorted
-columns (in parallel, per 1M-entry chunk). For feature `f`
-the builder keeps a column of entries
+columns (in parallel, per 1M-entry chunk). A run of equal values is crossed in
+steps that double, then halve, so of a column with few distinct values only a
+few entries are read. For feature `f` the builder keeps a column of entries
 
 ```
 Entry { float value; uint32 packed = row << classBits | class }
@@ -65,7 +68,10 @@ node splits at "feature w, first L entries go left":
 Both children again own one range in every column, still sorted. Nothing is
 ever sorted twice, and each level of the tree costs `O(F · n)` (the SLIQ /
 SPRINT idea). Small nodes are partitioned in place with a small per-thread
-scratch buffer for the right rows; big nodes are partitioned out of place
+scratch buffer for one side's rows; if such a node still has 2^18+ entries
+(rows × features: its columns together do not fit in the L2 cache, one does),
+its children are swept column by column right after each column's partition.
+Big nodes are partitioned out of place
 instead, with `--optimized` as with `--parallel` (see Parallelism). The children's class counts come from the
 sweep of column `w` (it returns the counts left of its best cut); when both
 children are leaves anyway (pure, too small, at the depth limit — common at the
