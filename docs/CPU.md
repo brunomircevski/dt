@@ -68,10 +68,7 @@ node splits at "feature w, first L entries go left":
 Both children again own one range in every column, still sorted. Nothing is
 ever sorted twice, and each level of the tree costs `O(F · n)` (the SLIQ /
 SPRINT idea). Small nodes are partitioned in place with a small per-thread
-scratch buffer for one side's rows; if such a node still has 2^18+ entries
-(rows × features: its columns together do not fit in the L2 cache, one does),
-its children are swept column by column right after each column's partition.
-Big nodes are partitioned out of place
+scratch buffer for the right rows; big nodes are partitioned out of place
 instead, with `--optimized` as with `--parallel` (see Parallelism). The children's class counts come from the
 sweep of column `w` (it returns the counts left of its best cut); when both
 children are leaves anyway (pure, too small, at the depth limit — common at the

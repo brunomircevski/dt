@@ -172,8 +172,8 @@ private:
                             const std::uint32_t *total, double parentWeighted,
                             std::uint32_t minChild, std::uint32_t *bestLeft) const;
   // Returns the slots of the children's columns. `leftBits` (the rows going
-  // left; null: goesLeft_) is required out of place. `children` (left, right;
-  // null entries for children without) are swept on the way.
+  // left; null: goesLeft_) is required out of place, where `children` (left,
+  // right; null entries for children without) are swept on the way.
   std::shared_ptr<const SlotMap> partition(const Columns &columns, const Subtree &item,
                                            int winner, std::uint32_t leftCount, Keep keep,
                                            const std::uint64_t *leftBits, bool outOfPlace,
@@ -189,8 +189,6 @@ private:
                          std::uint32_t leftCount, Keep keep, const std::uint64_t *leftBits,
                          bool isWinner, std::uint32_t feature,
                          ChildSweep *const *children) const;
-  void sweepChildren(const Entry *entries, std::uint32_t feature, std::uint32_t leftCount,
-                     ChildSweep *const *children) const;
   template <class IsLeft>
   void moveRows(const Entry *source, std::uint32_t count, Entry *target, std::uint32_t left,
                 std::uint32_t right, Keep keep, IsLeft isLeft) const;

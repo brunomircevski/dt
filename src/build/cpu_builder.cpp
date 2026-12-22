@@ -105,33 +105,17 @@ constexpr std::uint32_t kSweepChunk = 1u << 15;
 constexpr std::uint32_t kSweptChildRows = 1u << 12;
 constexpr std::uint32_t kStageEntries = 1024;
 
-// A node partitioned in place with at least this many entries (rows x
-// features, 2 MiB) has its children of kSweptInPlaceRows+ rows swept column
-// by column too, right after each column's partition: its columns together do
-// not fit in the L2 cache, one of them does. (Unlimited MNIST8M trees 5-11%
-// faster on 48 threads; with 2^20 entries they built alike.)
-constexpr std::size_t kSweptInPlaceEntries = std::size_t{1} << 18;
-constexpr std::uint32_t kSweptInPlaceRows = 64;
-
 // The partitions move entries as one 64-bit word: GCC copies an Entry field
 // by field (the float through an SSE register), two loads and two stores.
-// Always inlined: they run per entry, and GCC 13 left calls to putEntry() in the
-// partition loops when partition() grew (one-thread HIGGS 11% slower).
 static_assert(std::endian::native == std::endian::little, "Entry::packed is the high half");
-[[gnu::always_inline]] inline std::uint64_t entryWord(const Entry &entry) {
-  return std::bit_cast<std::uint64_t>(entry);
-}
-[[gnu::always_inline]] inline std::uint32_t packedOf(std::uint64_t word) {
-  return static_cast<std::uint32_t>(word >> 32);
-}
-[[gnu::always_inline]] inline void putEntry(Entry *at, std::uint64_t word) {
-  std::memcpy(at, &word, sizeof word);
-}
+std::uint64_t entryWord(const Entry &entry) { return std::bit_cast<std::uint64_t>(entry); }
+std::uint32_t packedOf(std::uint64_t word) { return static_cast<std::uint32_t>(word >> 32); }
+void putEntry(Entry *at, std::uint64_t word) { std::memcpy(at, &word, sizeof word); }
 
 // A non-temporal store: the columns of a big node do not fit in the caches,
 // so their stores bypass them (no read of the target line first, no eviction
 // of data still needed). An _mm_sfence() makes them visible to other threads.
-[[gnu::always_inline]] inline void streamEntry(Entry *at, std::uint64_t word) {
+void streamEntry(Entry *at, std::uint64_t word) {
 #if defined(__SSE2__)
   _mm_stream_si64(reinterpret_cast<long long *>(at), static_cast<long long>(word));
 #else
@@ -140,8 +124,7 @@ static_assert(std::endian::native == std::endian::little, "Entry::packed is the 
 }
 
 // 1 if the entry's row goes left (its bit in the splitting thread's bitmap).
-[[gnu::always_inline]] inline std::uint32_t leftBit(const std::uint64_t *leftBits,
-                                                  EntryCodec codec, std::uint64_t word) {
+std::uint32_t leftBit(const std::uint64_t *leftBits, EntryCodec codec, std::uint64_t word) {
   const std::uint32_t row = codec.row(packedOf(word));
   return static_cast<std::uint32_t>(leftBits[row >> 6] >> (row & 63)) & 1u;
 }
@@ -449,8 +432,7 @@ void CpuTreeBuilder::split(const Columns &columns, Subtree &item, std::vector<Su
   // two classes only on a pool, where the second read of the columns costs
   // memory bandwidth (MNIST8M 21-23% faster on 48 threads). On one thread it
   // depends on the CPU (MNIST8M 3% slower on an EPYC 9255, 6% faster on a
-  // Xeon 6542Y), so there they keep main's separate sweeps. The children of
-  // wide nodes partitioned in place are swept too (kSweptInPlaceEntries).
+  // Xeon 6542Y), so there they keep main's separate sweeps.
   ChildSweep sweeps[2];
   ChildSweep *swept[2] = {nullptr, nullptr};
   std::shared_ptr<FeatureCuts> childCuts[2];
@@ -463,22 +445,15 @@ void CpuTreeBuilder::split(const Columns &columns, Subtree &item, std::vector<Su
   const bool blocked = outOfPlace && pool_ && count >= kBlockedRows &&
                        (freeSlots < std::min(moved, threads) ||
                         (moved > 0 && moved * kFewColumns <= threads));
-  const bool sweepOnTheWay =
-      outOfPlace ? !blocked && (classCount_ == 2 || pool_)
-                 : std::size_t{count} * features.size() >= kSweptInPlaceEntries;
-  if (sweepOnTheWay) {
+  if (outOfPlace && !blocked && (classCount_ == 2 || pool_)) {
     for (int child = 0; child < 2; ++child) {
       const std::uint32_t *total = store_.counts(child == 0 ? leftId : rightId);
       const std::uint32_t rows = child == 0 ? leftCount : rightCount;
       const std::uint32_t childMin = rules_.minChildRows(rows);
-      if ((child == 0 ? leftTerminal : rightTerminal) ||
-          rows < (outOfPlace ? kSweptChildRows : kSweptInPlaceRows)) {
-        continue;
-      }
       // The stage keeps up to childMin + 2 entries for the sweep (see
       // partitionAndSweep()); TwoClassSweep needs the count tables.
-      if (outOfPlace &&
-          ((classCount_ == 2 && rows >= tables_.size) || childMin + 64 > kStageEntries)) {
+      if ((child == 0 ? leftTerminal : rightTerminal) || rows < kSweptChildRows ||
+          (classCount_ == 2 && rows >= tables_.size) || childMin + 64 > kStageEntries) {
         continue;
       }
       childCuts[child] = std::make_shared<FeatureCuts>(featureCount_, classes);
@@ -669,9 +644,6 @@ std::shared_ptr<const SlotMap> CpuTreeBuilder::partition(const Columns &columns,
   // In place, for nodes below kOutOfPlaceRows (and the GPU's hand-offs, below
   // --handoff-rows): a per-thread buffer (stays in cache), one column per
   // thread for wide nodes.
-  const bool sweep = children[0] || children[1];
-  const EntryCodec codec = codec_; // copies: the loops below keep them in registers
-  const std::uint8_t *const goesLeft = goesLeft_;
   auto partitionOne = [&](std::size_t index) {
     thread_local std::vector<Entry> buffer;
     if (keep == Keep::Both && buffer.size() < count) {
@@ -679,49 +651,18 @@ std::shared_ptr<const SlotMap> CpuTreeBuilder::partition(const Columns &columns,
     }
     Entry *entries = columnOf(columns, item, others[index]) + item.begin;
     if (leftBits) {
-      partitionFeature(entries, count, leftCount, buffer.data(), keep,
-                       [leftBits, codec](std::uint64_t word) {
-                         return leftBit(leftBits, codec, word);
-                       });
+      partitionFeature(entries, count, leftCount, buffer.data(), keep, [&](std::uint64_t word) {
+        return leftBit(leftBits, codec_, word);
+      });
     } else {
-      partitionFeature(entries, count, leftCount, buffer.data(), keep,
-                       [goesLeft, codec](std::uint64_t word) {
-                         return std::uint32_t{goesLeft[codec.row(packedOf(word))]};
-                       });
-    }
-    if (sweep) {
-      sweepChildren(entries, others[index], leftCount, children);
+      partitionFeature(entries, count, leftCount, buffer.data(), keep, [&](std::uint64_t word) {
+        return std::uint32_t{goesLeft_[codec_.row(packedOf(word))]};
+      });
     }
   };
   parallelFor(pool_ && count >= options_.featureParallelRows ? pool_ : nullptr, others.size(),
               partitionOne);
-  if (sweep) { // the winner's column is in order
-    sweepChildren(columnOf(columns, item, static_cast<std::uint32_t>(winner)) + item.begin,
-                  static_cast<std::uint32_t>(winner), leftCount, children);
-  }
   return item.slots;
-}
-
-// Sweeps a column of a node, partitioned in place, for the children in
-// `children` (their entries are still in cache).
-void CpuTreeBuilder::sweepChildren(const Entry *entries, std::uint32_t feature,
-                                   std::uint32_t leftCount, ChildSweep *const *children) const {
-  trace::Doing sweeping(trace::Work::Sweep);
-  const std::size_t classes = static_cast<std::size_t>(classCount_);
-  for (int child = 0; child < 2; ++child) {
-    if (!children[child]) {
-      continue;
-    }
-    const ChildSweep &info = *children[child];
-    const Entry *own = entries + (child == 0 ? 0 : leftCount);
-    FeatureCuts &out = *info.out;
-    out.constant[feature] = !isCut(own[0].value, own[info.count - 1].value, rules_.minValueGap());
-    if (!out.constant[feature]) {
-      out.cuts[feature] =
-          scanFeature(own, info.count, info.total, info.parentWeighted, info.minChild,
-                      out.lefts.data() + feature * classes);
-    }
-  }
 }
 
 // Moves `count` entries of `source` to `target` by isLeft(index, word) (1 if
