@@ -73,26 +73,26 @@ Largest difference over the cases (what a text may quote for the model's agreeme
 
 ### Time check
 
-Time per tree (./tree's train time) against the first tree of each process and the timing runs the paper's training times come from (`analyze.py` TIME_BENCHES). GPU backends: the host-to-device upload (`setup upload`) of the last tree of each process (./tree prints only that tree's phases) against the timing runs' mean. Where the time differs by more than 3%: the energy per tree at the timing runs' mean time, from a straight line fitted to the energy of every measured tree against its time (E per tree; E without the unused GPUs), relative to the measured mean. Flagged (!) above 3%.
+Time per tree (./tree's train time) against the first tree of each process and the timing runs the paper's training times come from (`analyze.py` TIME_BENCHES). GPU backends: the host-to-device upload (`setup upload`) of the last tree of each process (./tree prints only that tree's phases) against the timing runs' mean. Last column: the energy per tree at the timing runs' mean time, from a straight line fitted to the energy of every measured tree against its time (E per tree / E without the unused GPUs; in brackets against the measured mean). The paper gives these times and energies. Flagged (!) above 3%.
 
 | Implementation | Node | Algorithm | t per tree | first tree | timing runs | runs | source | upload: last trees / timing runs | E at the timing runs' time |
 |---|---|---|---|---|---|---|---|---|---|
-| Serial-Simple | epyc | CART | 2,298 s | 2,298 s (+0.0%) | 2,316 s (-0.8%) | 10 | `cluster-ecbdl/simple-epyc-ecbdl_15m` | – | – |
-| Serial-Simple | epyc | C4.5 | 2,599 s | 2,599 s (+0.0%) | 2,628 s (-1.1%) | 10 | `cluster-ecbdl/simple-epyc-ecbdl_15m` | – | – |
-| Serial-Opt | epyc | CART | 147 s | 147 s (+0.0%) | 147 s (-0.6%) | 10 | `cluster-final-2026-12/serial-epyc-ecbdl_15m` | – | – |
-| Serial-Opt | epyc | C4.5 | 150 s | 150 s (+0.0%) | 148 s (+1.4%) | 10 | `cluster-final-2026-12/serial-epyc-ecbdl_15m` | – | – |
-| Multicore | epyc | CART | 4.04 s | 4.03 s (+0.3%) | 4.03 s (+0.4%) | 30 | `cluster-ecbdl/cpu-epyc-ecbdl_15m` | – | – |
-| Multicore | epyc | C4.5 | 4.28 s | 4.24 s (+0.7%) | 4.25 s (+0.5%) | 30 | `cluster-ecbdl/cpu-epyc-ecbdl_15m` | – | – |
+| Serial-Simple | epyc | CART | 2,298 s | 2,298 s (+0.0%) | 2,316 s (-0.8%) | 10 | `cluster-ecbdl/simple-epyc-ecbdl_15m` | – | 610 kJ (+0.7%) / 610 kJ (+0.7%) |
+| Serial-Simple | epyc | C4.5 | 2,599 s | 2,599 s (+0.0%) | 2,628 s (-1.1%) | 10 | `cluster-ecbdl/simple-epyc-ecbdl_15m` | – | 692 kJ (+0.9%) / 692 kJ (+0.9%) |
+| Serial-Opt | epyc | CART | 147 s | 147 s (+0.0%) | 147 s (-0.6%) | 10 | `cluster-final-2026-12/serial-epyc-ecbdl_15m` | – | 39.5 kJ (+0.6%) / 39.5 kJ (+0.6%) |
+| Serial-Opt | epyc | C4.5 | 150 s | 150 s (+0.0%) | 148 s (+1.4%) | 10 | `cluster-final-2026-12/serial-epyc-ecbdl_15m` | – | 39.8 kJ (-1.1%) / 39.8 kJ (-1.1%) |
+| Multicore | epyc | CART | 4.04 s | 4.03 s (+0.3%) | 4.03 s (+0.4%) | 30 | `cluster-ecbdl/cpu-epyc-ecbdl_15m` | – | 2.4 kJ (-0.3%) / 2.4 kJ (-0.3%) |
+| Multicore | epyc | C4.5 | 4.28 s | 4.24 s (+0.7%) | 4.25 s (+0.5%) | 30 | `cluster-ecbdl/cpu-epyc-ecbdl_15m` | – | 2.54 kJ (-0.4%) / 2.54 kJ (-0.4%) |
 | Serial-Simple | hopper | CART | 2,550 s | 2,550 s (+0.0%) | – | – | – | – | – |
 | Serial-Simple | hopper | C4.5 | 2,785 s | 2,785 s (+0.0%) | – | – | – | – | – |
 | Serial-Opt | hopper | CART | 251 s | 251 s (+0.0%) | – | – | – | – | – |
 | Serial-Opt | hopper | C4.5 | 259 s | 259 s (+0.0%) | – | – | – | – | – |
 | Multicore | hopper | CART | 8.53 s | 8.82 s (-3.3%) ! | – | – | – | – | – |
 | Multicore | hopper | C4.5 | 9.11 s | 9.34 s (-2.5%) | – | – | – | – | – |
-| GPU | hopper | CART | 2.56 s | 2.65 s (-3.4%) ! | 2.38 s (+7.5%) ! | 30 | `cluster-final-2026-12/vs-hopper-ecbdl_15m` | 0.90 s / 0.78 s | -4.5% / -3.8% |
-| GPU | hopper | C4.5 | 2.6 s | 2.63 s (-1.1%) | 2.4 s (+8.5%) ! | 30 | `cluster-final-2026-12/vs-hopper-ecbdl_15m` | 0.93 s / 0.78 s | -4.8% / -3.9% |
-| Hybrid | hopper | CART | 2.54 s | 2.6 s (-2.6%) | 2.4 s (+5.6%) ! | 30 | `cluster-final-2026-12/vs-hopper-ecbdl_15m` | 0.89 s / 0.80 s | -3.2% / -2.6% |
-| Hybrid | hopper | C4.5 | 2.58 s | 2.67 s (-3.2%) ! | 2.46 s (+4.9%) ! | 30 | `cluster-final-2026-12/vs-hopper-ecbdl_15m` | 0.93 s / 0.85 s | -3.2% / -2.8% |
+| GPU | hopper | CART | 2.56 s | 2.65 s (-3.4%) ! | 2.38 s (+7.5%) ! | 30 | `cluster-final-2026-12/vs-hopper-ecbdl_15m` | 0.90 s / 0.78 s | 1.78 kJ (-4.5%) / 1.41 kJ (-3.8%) |
+| GPU | hopper | C4.5 | 2.6 s | 2.63 s (-1.1%) | 2.4 s (+8.5%) ! | 30 | `cluster-final-2026-12/vs-hopper-ecbdl_15m` | 0.93 s / 0.78 s | 1.79 kJ (-4.8%) / 1.42 kJ (-3.9%) |
+| Hybrid | hopper | CART | 2.54 s | 2.6 s (-2.6%) | 2.4 s (+5.6%) ! | 30 | `cluster-final-2026-12/vs-hopper-ecbdl_15m` | 0.89 s / 0.80 s | 1.83 kJ (-3.2%) / 1.46 kJ (-2.6%) |
+| Hybrid | hopper | C4.5 | 2.58 s | 2.67 s (-3.2%) ! | 2.46 s (+4.9%) ! | 30 | `cluster-final-2026-12/vs-hopper-ecbdl_15m` | 0.93 s / 0.85 s | 1.84 kJ (-3.2%) / 1.46 kJ (-2.8%) |
 
 ### Warm-up check
 

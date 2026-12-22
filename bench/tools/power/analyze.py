@@ -13,6 +13,7 @@ warmup.csv (the warm-up check), summary.md (tables) and charts chart-*.png.
 Time check: each case's time per tree against the timing runs the paper's
 training times come from (TIME_BENCHES below: Table 1's sources for ECBDL'14
 15M at depth <= 10, Fig. depth's for MNIST8M without a depth limit).
+The paper gives those runs' times and the energy at them (at_timing).
 The dataset and depth limit in titles and tables come from the jobs' machine.txt (the first job's "data" and "protocol" lines).
 
 Per process (one ./tree --repeat K), over its K training windows (each one a
@@ -474,11 +475,14 @@ def analyse(job):
         total_idle = idle["psu"] if job.has_psu else sum(comp_idle.values())
         res = job.residuals_in(spans) if job.has_psu else np.array([])
         steady = windows[1:] if k >= 3 else windows
-        # per tree: (time, PSU energy, the unused GPUs' energy), for the time check's estimate of
-        # the energy at the timing runs' time
-        others = [g for g in job.gpus if not (attrs["impl"] in GPU_IMPLS and g == job.used_gpu)]
-        per_tree = [(w[2], job.energy("psu", w[0], w[1]) if job.has_psu else float("nan"),
-                     sum(job.energy("gpu%d" % g, w[0], w[1]) for g in others)) for w in windows]
+        # per tree: (time, energies in PER_TREE's order), for the energy at the timing runs' time
+        per_tree = []
+        for w in windows:
+            e = {s: job.energy(s, w[0], w[1]) for s in job.sources() if s != "meter"}
+            whole = e["psu"] if job.has_psu else float("nan")
+            per_tree.append((w[2], whole, whole - sum(e["gpu%d" % g] for g in unused),
+                             sum(e[c] for c in job.rapl if c.startswith("cpu")),
+                             e["gpu%d" % job.used_gpu] if job.gpus and attrs["impl"] in GPU_IMPLS else 0.0))
         rows.append({
             "node": job.node, "host": job.host, "job": job.job_id, "impl": attrs["impl"], "algo": attrs["algo"],
             "rep": int(run.split("-")[0][3:]), "repeat": k,
@@ -540,6 +544,26 @@ def model_checks(job, rows):
                       "loco_sq": float((res ** 2).sum())})
 
 
+# _trees' energies after the time, as summary.csv names them at the timing runs' time (at_timing_<name>)
+PER_TREE = ("energy_J", "energy_wo_unused_gpus_J", "E_cpu", "E_gpu")
+
+
+def at_timing(s):
+    """The case at its timing runs' mean time (TIME_BENCHES), so that the paper gives one
+    training time per case: {at_timing_s, at_timing_<PER_TREE>}, {} without timing runs.
+    Each energy is read at that time from a straight line fitted to every measured tree's
+    energy against its time."""
+    bench = time_bench(s["node"], s["impl"], s["algo"])
+    cols = [np.array(c) for c in zip(*s["_trees"])]
+    if not bench or len(cols[0]) < 10 or np.ptp(cols[0]) <= 0 or np.isnan(cols[1]).any():
+        return {}
+    out = {"at_timing_s": bench[0]}
+    for name, y in zip(PER_TREE, cols[1:]):
+        slope, icept = np.polyfit(cols[0], y, 1)
+        out[f"at_timing_{name}"] = slope * bench[0] + icept
+    return out
+
+
 def mean_sd(values):
     values = [v for v in values if v is not None and not math.isnan(v)]
     if not values:
@@ -582,6 +606,7 @@ def summarise(rows):
                 s[f"E_{c}"] = statistics.mean(r[f"E_{c}"] for r in rs)
                 s[f"Eidle_{c}"] = statistics.mean(r[f"Eidle_{c}"] for r in rs)
                 s[f"P_{c}"] = s[f"E_{c}"] / s["span_s"]
+        s.update(at_timing(s))
         summary.append(s)
     key = lambda s: (NODE_ORDER.index(s["node"]) if s["node"] in NODE_ORDER else 9,  # noqa: E731
                      IMPL_ORDER.index(s["impl"]), list(ALGOS).index(s["algo"]))
@@ -839,10 +864,10 @@ def time_check(summary):
              "Time per tree (./tree's train time) against the first tree of each process and the timing "
              "runs the paper's training times come from (`analyze.py` TIME_BENCHES). GPU backends: "
              "the host-to-device upload (`setup upload`) of the last tree of each process (./tree "
-             "prints only that tree's phases) against the timing runs' mean. Where the time differs "
-             f"by more than {TIME_TOLERANCE:.0%}: the energy per tree at the timing runs' mean time, "
-             "from a straight line fitted to the energy of every measured tree against its time "
-             "(E per tree; E without the unused GPUs), relative to the measured mean. "
+             "prints only that tree's phases) against the timing runs' mean. Last column: the energy "
+             "per tree at the timing runs' mean time, from a straight line fitted to the energy of "
+             "every measured tree against its time (E per tree / E without the unused GPUs; in "
+             "brackets against the measured mean). The paper gives these times and energies. "
              f"Flagged (!) above {TIME_TOLERANCE:.0%}.", "",
              "| Implementation | Node | Algorithm | t per tree | first tree | timing runs | runs | source | "
              "upload: last trees / timing runs | E at the timing runs' time |",
@@ -867,24 +892,17 @@ def time_check(summary):
             upload = f"{up:.2f} s" + (f" / {bench[1]:.2f} s" if bench and bench[1] is not None else "")
         lines.append(f"| {IMPLS[s['impl']]} | {s['node']} | {ALGOS[s['algo']].split(' (')[0]} | "
                      f"{fmt_s(t)} | " + " | ".join(cells) + f" | {bench[2] if bench else '–'} | "
-                     f"{'`' + bench[3] + '`' if bench else '–'} | {upload} | {energy_at(s, bench)} |")
+                     f"{'`' + bench[3] + '`' if bench else '–'} | {upload} | {energy_at(s)} |")
     return lines + [""]
 
 
-def energy_at(s, bench):
-    """Markdown cell: the energy per tree at the timing runs' mean time (a straight line through
-    every tree's energy against its time), E and E without the unused GPUs, relative to the
-    measured means; – unless the time differs by more than TIME_TOLERANCE."""
-    if not bench or abs(s["train_s"] / bench[0] - 1) <= TIME_TOLERANCE:
+def energy_at(s):
+    """Markdown cell: the energy per tree at the timing runs' mean time (at_timing), E and E
+    without the unused GPUs, each with its difference from the measured mean."""
+    if "at_timing_s" not in s:
         return "–"
-    t, e, other = (np.array(c) for c in zip(*s["_trees"]))
-    if len(t) < 10 or np.ptp(t) <= 0 or np.isnan(e).any():
-        return "–"
-    out = []
-    for y in (e, e - other):
-        slope, icept = np.polyfit(t, y, 1)
-        out.append(f"{(slope * bench[0] + icept) / y.mean() - 1:+.1%}")
-    return " / ".join(out)
+    return " / ".join(f"{fmt_j(s['at_timing_' + k])} ({pct(s['at_timing_' + k], s[k])})"
+                      for k in ("energy_J", "energy_wo_unused_gpus_J"))
 
 
 def read_warmup(folder):

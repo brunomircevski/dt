@@ -49,7 +49,7 @@ Largest difference over the cases (what a text may quote for the model's agreeme
 
 ### Time check
 
-Time per tree (./tree's train time) against the first tree of each process and the timing runs the paper's training times come from (`analyze.py` TIME_BENCHES). GPU backends: the host-to-device upload (`setup upload`) of the last tree of each process (./tree prints only that tree's phases) against the timing runs' mean. Where the time differs by more than 3%: the energy per tree at the timing runs' mean time, from a straight line fitted to the energy of every measured tree against its time (E per tree; E without the unused GPUs), relative to the measured mean. Flagged (!) above 3%.
+Time per tree (./tree's train time) against the first tree of each process and the timing runs the paper's training times come from (`analyze.py` TIME_BENCHES). GPU backends: the host-to-device upload (`setup upload`) of the last tree of each process (./tree prints only that tree's phases) against the timing runs' mean. Last column: the energy per tree at the timing runs' mean time, from a straight line fitted to the energy of every measured tree against its time (E per tree / E without the unused GPUs; in brackets against the measured mean). The paper gives these times and energies. Flagged (!) above 3%.
 
 | Implementation | Node | Algorithm | t per tree | first tree | timing runs | runs | source | upload: last trees / timing runs | E at the timing runs' time |
 |---|---|---|---|---|---|---|---|---|---|
@@ -57,7 +57,7 @@ Time per tree (./tree's train time) against the first tree of each process and t
 | Multicore | epyc | C4.5 | 16.7 s | 16.7 s (+0.1%) | – | – | – | – | – |
 | Multicore | hopper | CART | 27.8 s | 27.8 s (+0.1%) | – | – | – | – | – |
 | Multicore | hopper | C4.5 | 33.1 s | 33.1 s (+0.1%) | – | – | – | – | – |
-| GPU | hopper | CART | 11.7 s | 11.7 s (+0.1%) | 11.8 s (-1.3%) | 30 | `hybrid-vs-gpu-only/gpuonly-hopper-mnist8m` | 0.50 s / 0.66 s | – |
-| GPU | hopper | C4.5 | 14.6 s | 14.3 s (+1.6%) | 14.9 s (-2.1%) | 30 | `hybrid-vs-gpu-only/gpuonly-hopper-mnist8m` | 0.53 s / 0.69 s | – |
-| Hybrid | hopper | CART | 7.43 s | 7.42 s (+0.1%) | 7.39 s (+0.6%) | 30 | `hybrid-vs-gpu-only/cuda-hopper-mnist8m` | 0.47 s / 0.51 s | – |
-| Hybrid | hopper | C4.5 | 8.86 s | 8.85 s (+0.0%) | 8.77 s (+1.0%) | 30 | `hybrid-vs-gpu-only/cuda-hopper-mnist8m` | 0.59 s / 0.52 s | – |
+| GPU | hopper | CART | 11.7 s | 11.7 s (+0.1%) | 11.8 s (-1.3%) | 30 | `hybrid-vs-gpu-only/gpuonly-hopper-mnist8m` | 0.50 s / 0.66 s | 7.94 kJ (-0.3%) / 6.11 kJ (-0.8%) |
+| GPU | hopper | C4.5 | 14.6 s | 14.3 s (+1.6%) | 14.9 s (-2.1%) | 30 | `hybrid-vs-gpu-only/gpuonly-hopper-mnist8m` | 0.53 s / 0.69 s | 9.66 kJ (-0.8%) / 7.35 kJ (-1.6%) |
+| Hybrid | hopper | CART | 7.43 s | 7.42 s (+0.1%) | 7.39 s (+0.6%) | 30 | `hybrid-vs-gpu-only/cuda-hopper-mnist8m` | 0.47 s / 0.51 s | 7.58 kJ (-0.3%) / 6.43 kJ (-0.3%) |
+| Hybrid | hopper | C4.5 | 8.86 s | 8.85 s (+0.0%) | 8.77 s (+1.0%) | 30 | `hybrid-vs-gpu-only/cuda-hopper-mnist8m` | 0.59 s / 0.52 s | 8.57 kJ (-0.3%) / 7.21 kJ (-0.2%) |

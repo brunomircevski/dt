@@ -329,7 +329,9 @@ def energy(algo="c45", cpu_nodes=("epyc",), gpu_nodes=("hopper",), mn_extra_cpu=
     (b) MNIST8M no depth limit (Parallel CPU on epyc and, for comparison, on the GPU server
     (mn_extra_cpu), GPU-only, Hybrid), sharing four aligned panels:
     time (log), server power (linear with idle tint), CPU+GPU power (linear with CPU hatch
-    on GPU runs), and energy (log), plus one legend."""
+    on GPU runs), and energy (log), plus one legend. Cases with timing runs (Table time, Fig.
+    depth) show those runs' mean time and the energy at that time (analyze.py's at_timing_*
+    columns); power is the energy over the time."""
     from matplotlib.transforms import offset_copy
 
     def on_its_node(rows):  # CPU runs on cpu_nodes, GPU runs on gpu_nodes
@@ -379,6 +381,11 @@ def energy(algo="c45", cpu_nodes=("epyc",), gpu_nodes=("hopper",), mn_extra_cpu=
         c, lc = STYLE[k][1], IDLE_C
         de, dp, didle = unused_gpus(r, k)
         t, p, e = r["train_s"], r["power_W"] - dp, r["psu_J"] - de
+        cpu = r["P_cpu0"] + r["P_cpu1"]
+        gpu = r["P_gpu"] if k in ("gpuonly", "cuda") else 0.0
+        if isinstance(r.get("at_timing_s"), float):  # the timing runs' time, the energy read at it
+            t, e = r["at_timing_s"], r["at_timing_energy_wo_unused_gpus_J"]
+            p, cpu, gpu = e / t, r["at_timing_E_cpu"] / t, r["at_timing_E_gpu"] / t
         ax_t.barh(yi, t - 1, left=1, height=hgt, color=c, lw=0, zorder=2)
         t_txt = f"{t:,.0f}".replace(",", "{,}") if t >= 100 else (f"{t:.1f}" if t >= 10 else f"{t:.2f}")
         ax_t.text(t * 1.25, yi, t_txt + r"\,s", va="center", fontsize=fs)
@@ -388,8 +395,6 @@ def energy(algo="c45", cpu_nodes=("epyc",), gpu_nodes=("hopper",), mn_extra_cpu=
         ax_p.barh(yi, p - idle_w, left=idle_w, height=hgt, color=c, lw=0, zorder=2)
         ax_p.text(p + 20, yi, rf"{p:.0f}\,W", va="center", fontsize=fs)
 
-        cpu = r["P_cpu0"] + r["P_cpu1"]
-        gpu = r["P_gpu"] if k in ("gpuonly", "cuda") else 0.0
         if gpu:
             ax_c.barh(yi, cpu, height=hgt, fc=CPU_C, ec="white", lw=0, hatch=HATCH, zorder=2)
             ax_c.barh(yi, gpu, left=cpu, height=hgt, color=c, lw=0, zorder=2)

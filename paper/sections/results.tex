@@ -154,15 +154,16 @@ Figure~\ref{fig:chess} breaks down training time on CHESS and two real-world dat
 \subsection{Energy Consumption}
 \label{sec:energy}
 
-Faster implementations almost always use less energy per tree because server power varies far less than training time (Fig.~\ref{fig:energy}). On ECBDL'14 15M at depth 10 (Fig.~\ref{fig:energy}a), server power varies by little more than 2$\times$ across implementations. Idle power alone makes up half of the single-core draw. Algorithmic improvements cut energy per tree by 17$\times$, and 48-core parallelization cuts it by another 16$\times$. Moving to \ImplGpu{} on the H100 saves a further 42\,\% over \ImplParallel{}, bringing the total reduction over \ImplSerialBase{} past 460$\times$.
+Faster implementations almost always use less energy per tree because server power varies far less than training time (Fig.~\ref{fig:energy}). On ECBDL'14 15M at depth 10 (Fig.~\ref{fig:energy}a), server power varies by little more than 2$\times$ across implementations. Idle power alone makes up half of the single-core draw. Algorithmic improvements cut energy per tree by 17$\times$, and 48-core parallelization cuts it by another 16$\times$. Moving to \ImplGpu{} on the H100 saves a further 44\,\% over \ImplParallel{}, bringing the total reduction over \ImplSerialBase{} past 480$\times$.
 
-On MNIST8M without a maximum depth (Fig.~\ref{fig:energy}b), \ImplHybrid{} keeps \texttt{hopper}'s CPUs busy. Compared with \ImplGpu{}, this CPU work more than doubles CPU power and raises server power by nearly 60\,\%. Yet \ImplHybrid{}'s 1.65$\times$ speedup more than offsets that increase, reducing energy per tree by 3\,\% relative to \ImplGpu{}. Both GPU-based implementations on \texttt{hopper} still use 27--29\,\% less energy than \ImplParallel{} on \texttt{epyc}. By contrast, running \ImplParallel{} on \texttt{hopper} uses 2.4$\times$ as much energy as on \texttt{epyc}.
+On MNIST8M without a maximum depth (Fig.~\ref{fig:energy}b), \ImplHybrid{} keeps \texttt{hopper}'s CPUs busy. Compared with \ImplGpu{}, this CPU work more than doubles CPU power and raises server power by about two thirds. Yet \ImplHybrid{}'s 1.70$\times$ speedup slightly more than offsets that increase, reducing energy per tree by 2\,\% relative to \ImplGpu{}. Both GPU-based implementations on \texttt{hopper} still use 28--29\,\% less energy than \ImplParallel{} on \texttt{epyc}. By contrast, running \ImplParallel{} on \texttt{hopper} uses 2.4$\times$ as much energy as on \texttt{epyc}.
 
 % paper/tools/charts.py energy; numbers from bench/cluster-power/{ecbdl_15m-depth10,mnist8m-nodepth}/summary.csv
-% (C4.5; hopper without its three unused GPUs, as in the figure: energy_wo_unused_gpus_J, every GPU but GPU 2 removed).
-% ECBDL'14 15M: Serial Base. 685 kJ / Serial Opt. 40.2 kJ = 17.0x; / Parallel 2.56 kJ = 15.7x; GPU-Only 1.48 kJ = -42.2 %;
-% Serial Base./GPU-Only 464x; server power 264-598 W. MNIST8M: Hybrid 1.645x faster, CPU power 2.22x, server power +59 %,
-% energy -3.3 %; GPU-Only 7.47 kJ and Hybrid 7.23 kJ vs Parallel 10.2 kJ: -26.7 / -29.1 %; Parallel on hopper 24.9 kJ = 2.44x.
+% (C4.5; hopper without its three unused GPUs, as in the figure: every GPU but GPU 2 removed). Times are the timing runs' (Table time; Fig. depth's runs), energies are read at them
+% (at_timing_s, at_timing_energy_wo_unused_gpus_J; power = energy / time); Parallel on MNIST8M as measured (no timing runs).
+% ECBDL'14 15M: Serial Base. 692 kJ / Serial Opt. 39.8 kJ = 17.4x; / Parallel 2.54 kJ = 15.6x; GPU-Only 1.42 kJ = -44.2 %;
+% Serial Base./GPU-Only 487x; server power 263-598 W. MNIST8M: Hybrid 1.698x faster, CPU power 2.45x, server power +67 %,
+% energy -1.9 %; GPU-Only 7.35 kJ and Hybrid 7.21 kJ vs Parallel 10.2 kJ: -27.9 / -29.3 %; Parallel on hopper 24.9 kJ = 2.44x.
 \begin{figure}[tbp]
 \centering
 \includegraphics[width=\textwidth]{results-energy.pdf}

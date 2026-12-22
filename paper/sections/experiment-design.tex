@@ -82,8 +82,8 @@ To measure energy on \texttt{epyc} and \texttt{hopper}, we combine their power-s
   \texttt{epyc:}   &\quad 36\,\mathrm{W} + 1.36\,P_{\mathrm{CPU}}, \\
   \texttt{hopper:} &\quad 54\,\mathrm{W} + 1.03\,P_{\mathrm{CPU}} + P_{\mathrm{GPU}}.
 \end{align*}
-We integrate this modeled power over each tree's training time and report the mean energy per tree. Modeled whole-server power agrees with the server meters within 1.1\,\% on average, and modeled energy agrees within 1.3\,\% for trees taking 7\,s or longer.
+We integrate this modeled power over each tree's training time to obtain its energy. Modeled whole-server power agrees with the server meters within 1.1\,\% on average, and modeled energy agrees within 1.3\,\% for trees taking 7\,s or longer. Training times in these energy runs differ from our timing runs by up to 8\,\%. Where both exist, we report the time of the timing runs and adjust the energy to it with a linear fit (by at most 4\,\%).
 % Model agreement and time check: bench/cluster-power/{ecbdl_15m-depth10,mnist8m-nodepth}/summary.md
 % ("Largest difference over the cases"; "Time check" against the paper's timing sources, analyze.py TIME_BENCHES;
-% the energy at the timing runs' time, E without the unused GPUs: -2.6 to -3.9 %;
-% rechecked 2026-12-19 against job 507's timing runs: +4.9 to +8.5 %, 0.12-0.20 s).
+% C4.5, energy runs against timing runs: time +8.5 % (GPU-Only, ECBDL'14 15M) to -2.1 % (GPU-Only, MNIST8M);
+% energy at the timing runs' time, without the unused GPUs, against measured: -3.9 to +0.9 %; summary.csv at_timing_*).

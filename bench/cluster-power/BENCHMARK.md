@@ -21,7 +21,9 @@ The GPU set-up is timed in both, as in the timing runs.
 (a) ECBDL'14 15M at depth ≤ 10 and (b) MNIST8M without a depth limit, the CPU
 backends on epyc1 and GPU and Hybrid on hopper, all on hopper **without its
 three unused GPUs** (see "Without the unused GPUs" below); (b) also shows
-Multicore on hopper, whose CPUs build Hybrid's subtrees.
+Multicore on hopper, whose CPUs build Hybrid's subtrees. Its times are the
+papers' timing runs', its energies adjusted to them
+([The paper's numbers](#the-papers-numbers-at-the-timing-runs-times)).
 `paper/tools/charts.py energy` draws it and writes a copy here:
 [paper-fig-energy.pdf](paper-fig-energy.pdf), [.png](paper-fig-energy.png)
 (shown below).
@@ -46,6 +48,42 @@ energy: hopper as if it held only GPU 2. This applies to every backend alike,
 so a CPU backend on hopper keeps GPU 2, idle. The paper states it once (Section
 4, "we subtract 155 W for three idle GPUs") and reports hopper this way
 throughout; epyc1 has no GPU.
+
+## The paper's numbers: at the timing runs' times
+
+The power runs' mean times differ from the papers' timing runs by up to 8%
+([Time check](#time-check)). So that a case has one training time everywhere,
+the paper gives the timing runs' time and the energy **at that time** (since
+2026-12-22): `analyze.py` fits a straight line to the energy of every measured
+tree against its time and reads it at the timing runs' mean time
+(`summary.csv`, `at_timing_*`; `summary.md`, Time check, last column). Power is
+that energy over that time. All with one GPU on hopper:
+
+| Case | CART: t | E | measured | C4.5: t | E | measured |
+|---|---|---|---|---|---|---|
+| ECBDL'14 15M, Serial-Simple, epyc1 | 2,316 s | 610 kJ | 606 kJ | 2,628 s | 692 kJ | 685 kJ |
+| ECBDL'14 15M, Serial-Opt, epyc1 | 147 s | 39.5 kJ | 39.3 kJ | 148 s | 39.8 kJ | 40.2 kJ |
+| ECBDL'14 15M, Multicore, epyc1 | 4.03 s | 2.40 kJ | 2.41 kJ | 4.25 s | 2.54 kJ | 2.56 kJ |
+| ECBDL'14 15M, GPU, hopper | 2.38 s | 1.41 kJ | 1.47 kJ | 2.40 s | **1.42 kJ** | 1.48 kJ |
+| ECBDL'14 15M, Hybrid, hopper | 2.40 s | 1.46 kJ | 1.50 kJ | 2.46 s | 1.46 kJ | 1.50 kJ |
+| MNIST8M, GPU, hopper | 11.8 s | 6.11 kJ | 6.16 kJ | 14.9 s | 7.35 kJ | 7.47 kJ |
+| MNIST8M, Hybrid, hopper | 7.39 s | 6.43 kJ | 6.45 kJ | 8.77 s | **7.21 kJ** | 7.23 kJ |
+
+- **Not adjusted:** Multicore on MNIST8M has no timing runs; the paper gives
+  its measured time and energy.
+- **Why a line and not constant power:** the extra time does not cost the mean
+  power. On ECBDL'14 it is mostly a slower upload, at about 285–350 W against a
+  mean of 570–590 W. On MNIST8M, GPU's slower trees even use *less* energy:
+  hopper's CPUs draw about 166 W in them (14.9–15.0 s, C4.5) against about
+  208 W in the fast ones (14.2 s), at low and high clocks.
+- **How far the line reaches:** every GPU and Multicore time lies within the
+  measured trees' range. The fast ECBDL'14 trees are few (27 of 537). Three
+  one-thread times lie just outside it (by at most 0.9%).
+- **With these numbers (C4.5):** GPU needs 44% less energy than Multicore on
+  epyc1 on ECBDL'14 (CART 41%). On MNIST8M Hybrid is 1.70× faster than GPU at
+  1.67× the power, so a tree costs 1.9% less (CART: 1.60× faster, 5.3% more).
+
+The rest of this page gives the power runs as measured.
 
 ## ECBDL'14 15M, depth ≤ 10: all five backends
 
@@ -125,10 +163,8 @@ What it shows:
     against 10–21 of the 30 runs a case in the papers' timing runs. The
     timing runs of the same day (2026-12-16, `cluster-ecbdl`) took 2.58 and
     2.62 s with GPU, within 0.7% of the power runs (Hybrid 2.43 and 2.46 s).
-  - At the timing runs' time, a straight line through every tree's energy
-    against its time gives 2.3–3.9% less energy per tree with one GPU
-    (2.7–4.8% with four; `summary.md`, Time check). The paper states this
-    estimate; GPU's advantage over Multicore would grow by it.
+  - At the timing runs' time a tree costs 2.6–3.9% less with one GPU
+    (3.2–4.8% with four): [the paper's numbers](#the-papers-numbers-at-the-timing-runs-times).
   - Not rerun: a rerun cannot choose the upload's mode, and the measured
     trees are a valid sample of the slower one.
 - **epyc1's meter idles differently in every job:** 119 W in job 528, 132 W
@@ -306,8 +342,8 @@ cases"):
 
 Each case's time per tree is checked against the timing runs the paper's
 training times come from; `analyze.py` (TIME_BENCHES) flags any gap above 3%,
-and `summary.md` lists the source, the upload times and, above 3%, the energy
-per tree at the timing runs' time.
+and `summary.md` lists the source, the upload times and the energy per tree at
+the timing runs' time, which the paper gives.
 
 - **ECBDL'14 15M** (the sources of the paper's Table 1):
   - **epyc1: within 1.4%** on every backend: Serial-Simple −0.8% and −1.1%
