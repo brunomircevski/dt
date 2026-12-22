@@ -1,0 +1,30 @@
+$ /home/bmircevski/dt/tree --mgpu-stream 3 --cart -d 10 --repeat 3 --repeat-warmup 2.0 --no-accuracy --dump /tmp/dt-mgpu-59.QhhAev/ecbdl-cart_mgpu-stream_3.dump /dev/shm/dt-mgpu-59/ecbdl/train.f32
+# rc 0, wall 23.2 s
+--- stdout
+CART on /dev/shm/dt-mgpu-59/ecbdl/train.f32 (backend mgpu-stream(3))
+  rows 31992921 train, 631 features, 2 classes
+  pruning off
+  repeat 1/3: train 2237.9 ms, unix 1797814782.893626 1797814785.131499
+  repeat 2/3: train 2175.6 ms, unix 1797814789.535706 1797814791.711351
+  repeat 3/3: train 2147.1 ms, unix 1797814796.044936 1797814798.191996
+Tree:
+  nodes 1917, leaves 959, depth 10
+Timings:
+  load                  2668.9 ms
+  gpu setup              953.4 ms
+  setup buffers           60.7 ms
+  setup allocate          20.4 ms
+  setup upload           872.4 ms
+  setup finish             0.0 ms
+  presort                  0.0 ms
+  build                 1191.1 ms
+  prune                    0.0 ms
+  other                    2.5 ms
+  train total           2147.1 ms
+  evaluate                 0.0 ms
+  train unix 1797814796.044936 1797814798.191996
+Memory:
+  peak after training 80291680 KiB
+
+--- stderr
+

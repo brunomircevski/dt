@@ -1,0 +1,30 @@
+$ /home/bmircevski/dt/tree --mgpu-compact 2 --cart -d 10 --repeat 3 --repeat-warmup 2.0 --no-accuracy --dump /tmp/dt-mgpu-38.D7ECRH/ecbdl-cart_mgpu-compact_2.dump /dev/shm/dt-mgpu-38/ecbdl/train.f32
+# rc 0, wall 58.4 s
+--- stdout
+CART on /dev/shm/dt-mgpu-38/ecbdl/train.f32 (backend mgpu-compact(2))
+  rows 31992921 train, 631 features, 2 classes
+  pruning off
+  repeat 1/3: train 14223.7 ms, unix 1797791454.731712 1797791468.955450
+  repeat 2/3: train 14083.3 ms, unix 1797791472.941749 1797791487.025040
+  repeat 3/3: train 14177.4 ms, unix 1797791491.034651 1797791505.212075
+Tree:
+  nodes 1917, leaves 959, depth 10
+Timings:
+  load                  3256.8 ms
+  gpu setup              841.0 ms
+  setup buffers           26.0 ms
+  setup allocate           7.2 ms
+  setup upload           807.7 ms
+  setup finish             0.0 ms
+  presort                  0.0 ms
+  build                13334.9 ms
+  prune                    0.0 ms
+  other                    1.6 ms
+  train total          14177.4 ms
+  evaluate                 0.0 ms
+  train unix 1797791491.034651 1797791505.212075
+Memory:
+  peak after training 79814548 KiB
+
+--- stderr
+

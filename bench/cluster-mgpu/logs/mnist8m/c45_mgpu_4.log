@@ -1,0 +1,30 @@
+$ /home/bmircevski/dt/tree --mgpu 4 --c45 -d 10 --repeat 3 --repeat-warmup 2.0 --no-accuracy --dump /tmp/dt-mgpu-58.2lESb0/mnist8m-c45_mgpu_4.dump /dev/shm/dt-mgpu-58/mnist8m/train.f32
+# rc 0, wall 16.3 s
+--- stdout
+C4.5 on /dev/shm/dt-mgpu-58/mnist8m/train.f32 (backend mgpu(4))
+  rows 8100000 train, 784 features, 10 classes
+  pruning off
+  repeat 1/3: train 765.6 ms, unix 1797814274.428468 1797814275.194088
+  repeat 2/3: train 768.0 ms, unix 1797814279.398579 1797814280.166573
+  repeat 3/3: train 805.2 ms, unix 1797814284.326802 1797814285.132006
+Tree:
+  nodes 1453, leaves 727, depth 10
+Timings:
+  load                   975.3 ms
+  gpu setup              383.2 ms
+  setup buffers          109.2 ms
+  setup allocate          17.8 ms
+  setup upload           256.2 ms
+  setup finish             0.0 ms
+  presort                  0.0 ms
+  build                  418.3 ms
+  prune                    1.0 ms
+  other                    2.6 ms
+  train total            805.2 ms
+  evaluate                 0.0 ms
+  train unix 1797814284.326802 1797814285.132006
+Memory:
+  peak after training 26262396 KiB
+
+--- stderr
+

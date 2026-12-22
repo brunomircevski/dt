@@ -1,0 +1,30 @@
+$ /home/bmircevski/dt/tree --mgpu 3 --cart -d 10 --repeat 3 --repeat-warmup 2.0 --no-accuracy --dump /tmp/dt-mgpu-37.mU5LkK/mnist8m-cart_mgpu_3.dump /dev/shm/dt-mgpu-37/mnist8m/train.f32
+# rc 0, wall 15.9 s
+--- stdout
+CART on /dev/shm/dt-mgpu-37/mnist8m/train.f32 (backend mgpu(3))
+  rows 8100000 train, 784 features, 10 classes
+  pruning off
+  repeat 1/3: train 936.5 ms, unix 1797790347.252233 1797790348.188750
+  repeat 2/3: train 885.1 ms, unix 1797790352.016152 1797790352.901256
+  repeat 3/3: train 894.9 ms, unix 1797790356.782578 1797790357.677489
+Tree:
+  nodes 2047, leaves 1024, depth 10
+Timings:
+  load                  1091.4 ms
+  gpu setup              316.6 ms
+  setup buffers           33.1 ms
+  setup allocate           9.6 ms
+  setup upload           273.9 ms
+  setup finish             0.0 ms
+  presort                  0.0 ms
+  build                  576.4 ms
+  prune                    0.0 ms
+  other                    2.0 ms
+  train total            894.9 ms
+  evaluate                 0.0 ms
+  train unix 1797790356.782578 1797790357.677489
+Memory:
+  peak after training 26001084 KiB
+
+--- stderr
+

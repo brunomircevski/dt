@@ -1,0 +1,11 @@
+$ /home/bmircevski/dt/tree --mgpu-compact 1 --c45 -d 10 --repeat 3 --repeat-warmup 2.0 --no-accuracy --dump /tmp/dt-mgpu-39.MGZmgB/sorel-c45_mgpu-compact_1.dump /dev/shm/dt-mgpu-39/sorel/train.f32
+# rc 1, wall 8.2 s
+--- stdout
+C4.5 on /dev/shm/dt-mgpu-39/sorel/train.f32 (backend mgpu-compact(1))
+  rows 12699013 train, 2381 features, 2 classes
+  pruning off
+
+--- stderr
+Error (--repeat tree 1): Not enough GPU memory on GPU 0 for --mgpu-compact: need about 115971 MiB, 80631 MiB free. Use --mgpu-stream or more GPUs.
+Error: --repeat: tree 1 failed
+

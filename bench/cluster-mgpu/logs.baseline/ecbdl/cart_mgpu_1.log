@@ -1,0 +1,11 @@
+$ /home/bmircevski/dt/tree --mgpu 1 --cart -d 10 --repeat 3 --repeat-warmup 2.0 --no-accuracy --dump /tmp/dt-mgpu-38.D7ECRH/ecbdl-cart_mgpu_1.dump /dev/shm/dt-mgpu-38/ecbdl/train.f32
+# rc 1, wall 7.5 s
+--- stdout
+CART on /dev/shm/dt-mgpu-38/ecbdl/train.f32 (backend mgpu(1))
+  rows 31992921 train, 631 features, 2 classes
+  pruning off
+
+--- stderr
+Error (--repeat tree 1): Not enough GPU memory on GPU 0: need about 154421 MiB, 80629 MiB free. Use --mgpu-stream, --mgpu-compact, or more GPUs.
+Error: --repeat: tree 1 failed
+

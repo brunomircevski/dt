@@ -1,0 +1,30 @@
+$ /home/bmircevski/dt/tree --mgpu 4 --cart -d 10 --repeat 3 --repeat-warmup 2.0 --no-accuracy --dump /tmp/dt-mgpu-60.hXedZE/sorel-cart_mgpu_4.dump /dev/shm/dt-mgpu-60/sorel/train.f32
+# rc 0, wall 25.7 s
+--- stdout
+CART on /dev/shm/dt-mgpu-60/sorel/train.f32 (backend mgpu(4))
+  rows 12699013 train, 2381 features, 2 classes
+  pruning off
+  repeat 1/3: train 2678.7 ms, unix 1797815675.792412 1797815678.471139
+  repeat 2/3: train 2698.6 ms, unix 1797815682.699441 1797815685.398069
+  repeat 3/3: train 2685.9 ms, unix 1797815689.766874 1797815692.452757
+Tree:
+  nodes 1767, leaves 884, depth 10
+Timings:
+  load                  3842.5 ms
+  gpu setup             1307.3 ms
+  setup buffers          119.4 ms
+  setup allocate          20.6 ms
+  setup upload          1167.3 ms
+  setup finish             0.0 ms
+  presort                  0.0 ms
+  build                 1375.1 ms
+  prune                    0.0 ms
+  other                    3.5 ms
+  train total           2685.9 ms
+  evaluate                 0.0 ms
+  train unix 1797815689.766874 1797815692.452757
+Memory:
+  peak after training 119760256 KiB
+
+--- stderr
+

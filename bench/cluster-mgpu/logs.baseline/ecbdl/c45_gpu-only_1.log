@@ -1,0 +1,11 @@
+$ /home/bmircevski/dt/tree --gpu-only --c45 -d 10 --repeat 3 --repeat-warmup 2.0 --no-accuracy --dump /tmp/dt-mgpu-38.D7ECRH/ecbdl-c45_gpu-only_1.dump /dev/shm/dt-mgpu-38/ecbdl/train.f32
+# rc 1, wall 6.9 s
+--- stdout
+C4.5 on /dev/shm/dt-mgpu-38/ecbdl/train.f32 (backend gpu-only)
+  rows 31992921 train, 631 features, 2 classes
+  pruning off
+
+--- stderr
+Error (--repeat tree 1): Not enough GPU memory: need about 154628 MiB, 80629 MiB free. Use --parallel instead.
+Error: --repeat: tree 1 failed
+

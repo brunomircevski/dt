@@ -1,0 +1,39 @@
+$ /home/bmircevski/dt/tree --gpu-only --c45 -d 10 --repeat 3 --repeat-warmup 2.0 --no-accuracy --dump /tmp/dt-mgpu-37.mU5LkK/mnist8m-c45_gpu-only_1.dump /dev/shm/dt-mgpu-37/mnist8m/train.f32
+# rc 0, wall 17.9 s
+--- stdout
+C4.5 on /dev/shm/dt-mgpu-37/mnist8m/train.f32 (backend gpu-only)
+  rows 8100000 train, 784 features, 10 classes
+  pruning off
+  repeat 1/3: train 1843.3 ms, unix 1797790627.723165 1797790629.566453
+  repeat 2/3: train 1849.6 ms, unix 1797790633.436951 1797790635.286536
+  repeat 3/3: train 1869.5 ms, unix 1797790639.168184 1797790641.037701
+Tree:
+  nodes 1453, leaves 727, depth 10
+Timings:
+  load                   935.3 ms
+  gpu setup              544.7 ms
+  setup buffers           26.4 ms
+  setup allocate           5.9 ms
+  setup upload           494.5 ms
+  setup finish            18.0 ms
+  presort                  0.0 ms
+  build                 1323.0 ms
+  prune                    0.7 ms
+  other                    1.0 ms
+  train total           1869.5 ms
+  evaluate                 0.0 ms
+  train unix 1797790639.168184 1797790641.037701
+Timeline:
+  span staging buffers: 0.024 26.386 ms
+  span device memory: 26.387 32.238 ms
+  span upload: 32.239 526.743 ms
+  span x log x table: 526.745 527.522 ms
+  span x log x table copy: 527.523 544.071 ms
+  span presort finish: 544.073 544.764 ms
+  span presort (GPU): 40.577 527.824 ms
+  span build: 545.768 1868.814 ms
+Memory:
+  peak after training 25353024 KiB
+
+--- stderr
+

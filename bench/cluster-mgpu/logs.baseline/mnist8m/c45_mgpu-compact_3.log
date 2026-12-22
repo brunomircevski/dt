@@ -1,0 +1,30 @@
+$ /home/bmircevski/dt/tree --mgpu-compact 3 --c45 -d 10 --repeat 3 --repeat-warmup 2.0 --no-accuracy --dump /tmp/dt-mgpu-37.mU5LkK/mnist8m-c45_mgpu-compact_3.dump /dev/shm/dt-mgpu-37/mnist8m/train.f32
+# rc 0, wall 23.9 s
+--- stdout
+C4.5 on /dev/shm/dt-mgpu-37/mnist8m/train.f32 (backend mgpu-compact(3))
+  rows 8100000 train, 784 features, 10 classes
+  pruning off
+  repeat 1/3: train 3591.5 ms, unix 1797790850.916361 1797790854.507819
+  repeat 2/3: train 3615.7 ms, unix 1797790858.322823 1797790861.938539
+  repeat 3/3: train 3589.2 ms, unix 1797790865.755759 1797790869.344911
+Tree:
+  nodes 1453, leaves 727, depth 10
+Timings:
+  load                  1080.2 ms
+  gpu setup              327.9 ms
+  setup buffers           33.9 ms
+  setup allocate           5.7 ms
+  setup upload           288.2 ms
+  setup finish             0.0 ms
+  presort                  0.0 ms
+  build                 3258.5 ms
+  prune                    0.6 ms
+  other                    2.2 ms
+  train total           3589.2 ms
+  evaluate                 0.0 ms
+  train unix 1797790865.755759 1797790869.344911
+Memory:
+  peak after training 25948964 KiB
+
+--- stderr
+

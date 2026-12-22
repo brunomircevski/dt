@@ -1,0 +1,30 @@
+$ /home/bmircevski/dt/tree --mgpu-stream 3 --c45 -d 10 --repeat 3 --repeat-warmup 2.0 --no-accuracy --dump /tmp/dt-mgpu-39.MGZmgB/sorel-c45_mgpu-stream_3.dump /dev/shm/dt-mgpu-39/sorel/train.f32
+# rc 0, wall 41.0 s
+--- stdout
+C4.5 on /dev/shm/dt-mgpu-39/sorel/train.f32 (backend mgpu-stream(3))
+  rows 12699013 train, 2381 features, 2 classes
+  pruning off
+  repeat 1/3: train 7577.3 ms, unix 1797793351.340748 1797793358.918067
+  repeat 2/3: train 9093.9 ms, unix 1797793362.920038 1797793372.013976
+  repeat 3/3: train 7228.2 ms, unix 1797793376.241512 1797793383.469741
+Tree:
+  nodes 379, leaves 190, depth 10
+Timings:
+  load                  3923.2 ms
+  gpu setup             1727.5 ms
+  setup buffers           69.7 ms
+  setup allocate          16.1 ms
+  setup upload          1641.7 ms
+  setup finish             0.0 ms
+  presort                  0.0 ms
+  build                 5496.9 ms
+  prune                    0.1 ms
+  other                    3.6 ms
+  train total           7228.2 ms
+  evaluate                 0.0 ms
+  train unix 1797793376.241512 1797793383.469741
+Memory:
+  peak after training 149284600 KiB
+
+--- stderr
+

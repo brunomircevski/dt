@@ -1,0 +1,11 @@
+$ /home/bmircevski/dt/tree --mgpu 2 --cart -d 10 --repeat 3 --repeat-warmup 2.0 --no-accuracy --dump /tmp/dt-mgpu-39.MGZmgB/sorel-cart_mgpu_2.dump /dev/shm/dt-mgpu-39/sorel/train.f32
+# rc 1, wall 8.2 s
+--- stdout
+CART on /dev/shm/dt-mgpu-39/sorel/train.f32 (backend mgpu(2))
+  rows 12699013 train, 2381 features, 2 classes
+  pruning off
+
+--- stderr
+Error (--repeat tree 1): Not enough GPU memory on GPU 0: need about 115641 MiB, 80629 MiB free. Use --mgpu-stream, --mgpu-compact, or more GPUs.
+Error: --repeat: tree 1 failed
+

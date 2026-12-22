@@ -1,0 +1,30 @@
+$ /home/bmircevski/dt/tree --mgpu 4 --c45 -d 10 --repeat 3 --repeat-warmup 2.0 --no-accuracy --dump /tmp/dt-mgpu-59.QhhAev/ecbdl-c45_mgpu_4.dump /dev/shm/dt-mgpu-59/ecbdl/train.f32
+# rc 0, wall 21.4 s
+--- stdout
+C4.5 on /dev/shm/dt-mgpu-59/ecbdl/train.f32 (backend mgpu(4))
+  rows 31992921 train, 631 features, 2 classes
+  pruning off
+  repeat 1/3: train 1827.8 ms, unix 1797815139.253085 1797815141.080883
+  repeat 2/3: train 1700.4 ms, unix 1797815145.218443 1797815146.918795
+  repeat 3/3: train 1723.5 ms, unix 1797815151.075285 1797815152.798747
+Tree:
+  nodes 785, leaves 393, depth 10
+Timings:
+  load                  2623.7 ms
+  gpu setup              790.4 ms
+  setup buffers           72.8 ms
+  setup allocate          18.4 ms
+  setup upload           699.2 ms
+  setup finish             0.0 ms
+  presort                  0.0 ms
+  build                  930.4 ms
+  prune                    0.6 ms
+  other                    2.1 ms
+  train total           1723.5 ms
+  evaluate                 0.0 ms
+  train unix 1797815151.075285 1797815152.798747
+Memory:
+  peak after training 80398700 KiB
+
+--- stderr
+

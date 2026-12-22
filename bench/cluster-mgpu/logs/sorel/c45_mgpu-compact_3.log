@@ -1,0 +1,30 @@
+$ /home/bmircevski/dt/tree --mgpu-compact 3 --c45 -d 10 --repeat 3 --repeat-warmup 2.0 --no-accuracy --dump /tmp/dt-mgpu-60.hXedZE/sorel-c45_mgpu-compact_3.dump /dev/shm/dt-mgpu-60/sorel/train.f32
+# rc 0, wall 48.0 s
+--- stdout
+C4.5 on /dev/shm/dt-mgpu-60/sorel/train.f32 (backend mgpu-compact(3))
+  rows 12699013 train, 2381 features, 2 classes
+  pruning off
+  repeat 1/3: train 10090.3 ms, unix 1797816658.549558 1797816668.639883
+  repeat 2/3: train 10256.5 ms, unix 1797816672.822001 1797816683.078484
+  repeat 3/3: train 10174.1 ms, unix 1797816687.346600 1797816697.520736
+Tree:
+  nodes 379, leaves 190, depth 10
+Timings:
+  load                  3894.0 ms
+  gpu setup             1555.9 ms
+  setup buffers           82.5 ms
+  setup allocate          10.5 ms
+  setup upload          1462.9 ms
+  setup finish             0.0 ms
+  presort                  0.0 ms
+  build                 8612.4 ms
+  prune                    0.1 ms
+  other                    5.8 ms
+  train total          10174.1 ms
+  evaluate                 0.0 ms
+  train unix 1797816687.346600 1797816697.520736
+Memory:
+  peak after training 119534240 KiB
+
+--- stderr
+
