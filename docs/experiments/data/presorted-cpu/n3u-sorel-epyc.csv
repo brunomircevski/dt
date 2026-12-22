@@ -1,0 +1,7 @@
+case,label,round,run,train_ms,sha
+sorel-cart-u,ref,1,1,43148.2,1345e05c257d
+sorel-cart-u,n3,1,1,41384.3,1345e05c257d
+sorel-cart-u,n3big,1,1,41338.1,1345e05c257d
+sorel-cart-u,n3,2,1,41488.5,1345e05c257d
+sorel-cart-u,n3big,2,1,41666.7,1345e05c257d
+sorel-cart-u,ref,2,1,43064.2,1345e05c257d

@@ -1,0 +1,17 @@
+case,label,round,run,train_ms,sha
+sorel-cart,o15,1,1,9808.7,b414ee6d9a5e
+sorel-cart,o15,1,2,9738.8,b414ee6d9a5e
+sorel-cart,o14,1,1,9940.9,b414ee6d9a5e
+sorel-cart,o14,1,2,9759.3,b414ee6d9a5e
+sorel-cart,o16,1,1,9830.4,b414ee6d9a5e
+sorel-cart,o16,1,2,9697.9,b414ee6d9a5e
+sorel-cart,o17,1,1,9923.1,b414ee6d9a5e
+sorel-cart,o17,1,2,9661.7,b414ee6d9a5e
+sorel-cart,o14,2,1,9711.7,b414ee6d9a5e
+sorel-cart,o14,2,2,9824.9,b414ee6d9a5e
+sorel-cart,o16,2,1,10019.0,b414ee6d9a5e
+sorel-cart,o16,2,2,9787.7,b414ee6d9a5e
+sorel-cart,o17,2,1,9788.8,b414ee6d9a5e
+sorel-cart,o17,2,2,9681.2,b414ee6d9a5e
+sorel-cart,o15,2,1,9703.5,b414ee6d9a5e
+sorel-cart,o15,2,2,9650.0,b414ee6d9a5e
