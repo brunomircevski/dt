@@ -90,10 +90,10 @@ anything.
 | 0 | `segmentConstantKernel` | Segments whose values are all equal (first vs last entry). Every later kernel skips their tiles, they are not partitioned, and the feature is dropped for the node's whole subtree (see CPU.md). |
 | 1 | `tileHistogramKernel` | Class counts of each tile (one `__ballot_sync` per class per 32 entries), and C4.5's cut counts. Only at the root: below it, the parent level's partition (5) counts them while it writes the children. |
 | 2 | `segmentPrefixKernel` | Per segment, exclusive scan over its tiles: each tile learns the class counts *before* it. This and the other per-segment kernels (2b's `segmentMaxKernel`, 4) run a warp per segment on levels whose segments all have at most 32 tiles (below the first levels most have one), else a block per segment. |
-| 2b | `tileBoundKernel`, `segmentMaxKernel` | Two classes only: an upper bound of every tile's gains and the exact gain of one of its cuts. The gain is convex in the left class counts, and a tile's cuts lie in the box between the counts before and after it, so none beats the largest of the box's four corners. The sweep (3) skips a tile whose bound is more than `kTileBoundGap = 1e-8` below the best of those exact gains in its segment: most tiles of a big node. For CART that best is taken over the whole node (`nodeLowerKernel`, `segmentNodeLowerKernel`: an atomic max per node): `chooseCart` takes a feature only if it beats the others by `kTieEps`, so a feature whose every remaining cut lies 1e-8 below another feature's exact gain cannot win, whatever it reports. Not for C4.5, which averages the gains of all features. |
-| 3 | `tileExactKernel` | Score every cut of the tile that the boundary-point rule leaves with the exact **double-precision** gain (`dt::cutGain`, the CPU's function), and count C4.5's `tries` of single-tile segments. A tile of a multi-tile segment in which no position passes the rule (`tileTries` 0, counted by the histogram or the parent level's partition) returns at once: most of MNIST8M's tiles, whose pixels hold at most 255 cut positions in a long run of equal values. One sweep, on every GPU: the H100 and the A100 run double precision at half the single-precision rate, so a single-precision pre-filter does not pay (see [One exact pass](#one-exact-pass)). The tiles of nodes with at most 256 rows go to `tileExactSmallKernel`, one warp per tile (see Small nodes). |
+| 2b | `tileBoundKernel`, `segmentMaxKernel` | An upper bound of every tile's gains and a lower bound of the gain of one of its cuts. A tile's cuts have left class counts between the counts `a` before it and `z` after it. A child's weighted impurity `W` never falls when a class count grows, so for any number of classes every such cut's gain is at most `(P − W(a) − W(T − z)) / n` and at least `(P − W(z) − W(T − a)) / n` (`boxGain`, O(K)). With two classes the upper bound is tighter: the gain is convex in the left class counts, so none beats the largest of the box's four corners. The lower bound is the exact gain of the tile's first cut where the sweep scores that. The sweep (3) skips a tile whose upper bound is more than `kTileBoundGap = 1e-8` below the best lower bound in its segment: most tiles of a big node. A tile without an allowed cut is skipped too: C4.5 knows from its cut count, CART from the tile's first and last value (sorted, so if they are equal all are). For CART that best is taken over the whole node (`nodeLowerKernel`, `segmentNodeLowerKernel`: an atomic max per node): `chooseCart` takes a feature only if it beats the others by `kTieEps`, so a feature whose every remaining cut lies 1e-8 below another feature's known gain cannot win, whatever it reports. Not for C4.5, which averages the gains of all features. |
+| 3 | `tileExactKernel` | Score every cut of the tile that the boundary-point rule leaves with the exact **double-precision** gain (`dt::cutGain`, the CPU's function), and count C4.5's `tries` of single-tile segments. A tile that 2b ruled out or found to have no cut returns at once: most of MNIST8M's tiles, whose pixels hold at most 255 cut positions in a long run of equal values. One sweep, on every GPU: the H100 and the A100 run double precision at half the single-precision rate, so a single-precision pre-filter does not pay (see [One exact pass](#one-exact-pass)). The tiles of nodes with at most 256 rows go to `tileExactSmallKernel`, one warp per tile (see Small nodes). |
 | 4 | `segmentBestKernel` | Best cut per (node, feature), and the class counts left of it. **Host** (the level's only round trip): `SplitRules::choose` picks each node's split exactly like the CPU; the winning feature's left counts give both children's class counts, so children that are leaves (pure, too small, depth limit) are finished on the spot. |
-| 5 | `markGoesLeftKernel`, `partitionKernel` | Stable partition of every non-constant column of every split node into a free slot (skipped for nodes whose children are both leaves), in **one pass**: each tile learns how many left and right entries come before it by decoupled look-back on its predecessors' published counts, then writes its entries coalesced. While writing, it counts the class histograms (and C4.5 cut counts) of the next level's tiles, so step 1 is not needed below the root. On levels with nodes of at most 256 rows, a block takes up to 8 of their (one-tile) segments instead, one per warp (see Small nodes). |
+| 5 | `markGoesLeftKernel`, `partitionKernel` | Stable partition of every non-constant column of every split node into a free slot (skipped for nodes whose children are both leaves), in **one pass**: each tile learns how many left and right entries come before it by decoupled look-back on its predecessors' published counts, then writes its entries coalesced. While writing, it counts the class histograms (and C4.5 cut counts) of the next level's tiles, so step 1 is not needed below the root. The cut counts need the entry before each run, so C4.5's tiles also publish the last value of each side (`TileLast`); CART's partition skips all of that. On levels with nodes of at most 256 rows, a block takes up to 8 of their (one-tile) segments instead, one per warp (see Small nodes). |
 | 6 | `copyKernel` | Children with fewer than `--handoff-rows` rows are gathered into one block (in the buffer that was just read, now free) and copied to the host in **one** transfer; only the columns that can still split them. |
 
 Small children become `CpuTreeBuilder` tasks on the thread pool, which grow them
@@ -126,7 +126,9 @@ The goes-left flags of step 5 are a bitmap (one bit per row, set with
 for airline, which stays in L2, against 115 MB of bytes that did not. The
 H100's CART build on airline went from 1.73 to 1.09 s. A node with more left
 than right rows marks its right rows and the partition flips the bit
-(`NodeDesc::marksRight`), so at most half of a node's rows take an atomic. In
+(`NodeDesc::marksRight`), so at most half of a node's rows take an atomic. The
+kernel runs a block only for the tiles that hold such rows, which the host lists
+(a block for every tile of the level left almost all of them empty). In
 the split feature's own column the partition does not read the bitmap at
 all: the left rows are the first `leftCount` entries. On chess_1b (H100,
 CART depth 10, total 0.97 s) each alone saved 0.07 and 0.12 s.
@@ -195,7 +197,7 @@ the git history before that commit. Every GPU now runs the same kernels.
 
 ### Why the result is exact
 
-* Every cut that the boundary-point rule and the two-class tile bound leave
+* Every cut that the boundary-point rule and the tile bound leave
   is scored with the CPU's `cutGain` in double precision. For CART the bound
   may also drop the best cut of a feature that cannot win the node (it lies
   1e-8 below another feature's exact gain), which does not change the
@@ -385,7 +387,7 @@ Input: X ∈ R^{n×F}, labels y ∈ {0..K-1}^n, depth limit D, hand-off size m
  6      S ← {(v, f) : v ∈ L, f not constant at v}         ▷ segments, cut into tiles of T
  7      if L = {root}: TileHistogram(S)                   ▷ below the root, step 13 did it
  8      SegmentPrefix(S)                                  ▷ class counts before each tile
- 9      if K = 2: TileBound(S)                            ▷ Alg. 2b
+ 9      TileBound(S)                                      ▷ Alg. 2b
 10      SweepTiles(S); SegmentBest(S)                     ▷ Alg. 2
 11      copy the best cut of every (v, f) to the host     ▷ the level's only round trip
         host: choose each v's split (CART / C4.5 rule); children's counts from
@@ -419,18 +421,20 @@ for s ← 0..7:
 tileBest ← BlockReduce(best)                     ▷ fixed order; ties → lowest position
 ```
 
-### Algorithm 2b: tile bound for two classes
+### Algorithm 2b: tile bound
 
 (`tileBoundKernel`)
 
 ```
 for each tile t of segment (v, f):
     a ← class counts before t;  z ← class counts after t
-    U_t ← max over the corners c ∈ {a₀, z₀} × {a₁, z₁} of Gain(total, c)   ▷ convex gain
-    ℓ_t ← exact gain of one allowed cut of t                                ▷ a lower bound
+    if t has no allowed cut: U_t ← −∞, ℓ_t ← −∞; continue
+    U_t ← (P − W(a) − W(total − z)) / n                                     ▷ W only grows
+          K = 2: max over the corners c ∈ {a₀, z₀} × {a₁, z₁} of Gain(total, c)   ▷ convex gain
+    ℓ_t ← (P − W(z) − W(total − a)) / n, or the exact gain of t's first cut  ▷ a lower bound
 lower(v, f) ← max_t ℓ_t
 CART: lower(v, f) ← max_f' lower(v, f')                                   ▷ the node's best
-the sweep skips tile t if U_t < lower(v, f) − 1e-8
+the sweep skips tile t if U_t = −∞ or U_t < lower(v, f) − 1e-8
 ```
 
 ### Algorithm 3: single-pass stable partition with next-level counts
