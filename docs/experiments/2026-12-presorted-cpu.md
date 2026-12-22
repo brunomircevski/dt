@@ -1,5 +1,7 @@
 # Faster CPU path for presorted columns (December 2026)
 
+> N3 (3 below) was left out in the end: [joined report](2026-12-presorted-joined.md).
+
 Branch `perf/presorted-cpu`, base 17a41cbe. `./tree --parallel` on 48 threads,
 and `--optimized` on one.
 
