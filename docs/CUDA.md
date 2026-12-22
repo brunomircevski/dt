@@ -200,7 +200,7 @@ the git history before that commit. Every GPU now runs the same kernels.
 * Every cut that the boundary-point rule and the tile bound leave
   is scored with the CPU's `cutGain` in double precision. For CART the bound
   may also drop the best cut of a feature that cannot win the node (it lies
-  1e-8 below another feature's exact gain), which does not change the
+  1e-8 below a gain already known for the node), which does not change the
   chosen split.
 * Near-ties (gains within `kTieEps = 1e-12`) go to the earlier cut, then the
   lower feature, in a fixed reduction order; `c·log2 c` comes from the table
@@ -234,7 +234,8 @@ ones, and a GPU holds only so many blocks at once. Now:
   together and in order, so a tile still waits only for tiles that started
   before it. A kernel of its own: with the warp path in it, the ordinary
   partition was 17% slower even where no node is small;
-* no kernel reads a list of tiles: `tileExactKernel` with one took 69
+* the sweep and the partition do not read a list of tiles
+  (`markGoesLeftKernel` does): `tileExactKernel` with one took 69
   registers instead of 62 for two classes (3 blocks per SM instead of 4) and
   a partition with both kinds of blocks 64 instead of 48; whenever a level
   had a small node among large ones (SOREL at depth 3-9), its sweep and

@@ -1250,7 +1250,7 @@ __device__ __forceinline__ void partitionSmallTile(
 // (`nextTries`).
 // The launch bound keeps the block kernels at 40 registers, 6 blocks per SM:
 // without it C4.5's took 48 on the H100 and was 10% slower, and small changes
-// to the source took both to 56.
+// to the source took both to 56. (Turing's code takes 56 in any case.)
 template <bool UNITS, bool TRIES>
 __global__ void __launch_bounds__(kThreads, UNITS ? 1 : 6)
     partitionKernel(const Entry *src, Entry *dst, const Segment *segments,

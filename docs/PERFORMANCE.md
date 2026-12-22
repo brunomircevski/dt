@@ -201,7 +201,8 @@ Tried and dropped (same trees in every case):
   epyc1 +0.7% geomean (chess C4.5 d10 +14%), dell1 -1.4%; one thread epyc2
   +0.8% (HIGGS and SUSY +3-4%).
 * **G3, a tile bound for more than two classes** (`maxGainStep / n` per row
-  moved, launched on levels of 1M+ rows): MNIST8M d10 -2 to -4%, nothing
+  moved, launched on levels of 1M+ rows; a different, looser bound than the one
+  for any number of classes in use since December 2026): MNIST8M d10 -2 to -4%, nothing
   else; geomean -0.4% / -0.5% (hybrid A100 / H100), -0.4% / -0.1% (GPU-only).
 * **G4, per-thread left bitmaps for the hybrid's CPU subtrees**: -0.3% (A100)
   and +0.1% (H100) geomean, no case beyond noise.
