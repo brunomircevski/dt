@@ -10,7 +10,7 @@ We first verify correctness: all our implementations build identical trees (Sect
 % YaDT ECBDL/SOREL with 48 threads, 2026-11-26).
 % test_accuracy of each tool, unpruned trees only (pruned=False), depth 10 (depths 5, 15, 20 in report.csv).
 \begin{table}[tbp]
-\caption{Test accuracy (\%) of one unpruned tree at depth $\le 10$ (--: did not finish).}
+\caption{Test accuracy (\%) of one unpruned tree at depth $\le 10$ (--: failed or not run).}
 \label{tab:accuracy}
 \centering
 \footnotesize
@@ -19,7 +19,7 @@ We first verify correctness: all our implementations build identical trees (Sect
 \toprule
  & \multicolumn{5}{c@{\hspace{8pt}}}{CART} & \multicolumn{3}{c}{C4.5} \\
 \cmidrule(l{2pt}r{8pt}){2-6}\cmidrule(l{2pt}){7-9}
-Dataset & Ours & scikit-learn & rpart & cuML & XGBoost & Ours & J48 & YaDT \\
+Dataset & Ours & scikit-learn & rpart & cuML & XGBoost & Ours & Weka J48 & YaDT \\
 \midrule
 SUSY         & 79.01 & 79.01 & 79.01 & 79.09 & 79.07 & 78.65 & 78.64 & 78.76 \\
 HIGGS        & 70.52 & 70.52 & 70.52 & 70.48 & 70.53 & 63.73 & 63.75 & 70.09 \\
@@ -33,7 +33,7 @@ SOREL 4M     & 92.57 & 92.73 & --    & 92.63 & 92.75 & 78.30 & 78.30 & 78.66 \\
 \subsection{Training Time}
 \label{sec:time}
 
-Table~\ref{tab:time} compares training times across our implementations at depth $\le 10$, with CART and C4.5 within about 20\,\% of each other. Algorithmic improvements make \ImplSerialOpt{} 16--35$\times$ faster than \ImplSerialBase{} on one core. Using 48 cores in \ImplParallel{} adds another 17--41$\times$ (the most on SOREL-20M). On the real-world datasets, \ImplGpu{} on the H100 is 1.5--2.2$\times$ faster than \ImplParallel{} on \texttt{epyc}. Host--device upload and memory bandwidth limit this GPU speedup (Fig.~\ref{fig:chess}). A fixed setup cost of about 0.05\,s also limits the speedup on small inputs such as SUSY. We also ran all implementations on \texttt{dell} and \texttt{ampere}. Single-core \ImplSerialBase{} training time differs by at most 16\,\% between \texttt{dell} and \texttt{epyc}. On 48 threads, however, \ImplParallel{} takes up to 2.7$\times$ as long on \texttt{dell}, consistent with its lower memory bandwidth (Table~\ref{tab:hardware}). On the real-world GPU datasets, \ImplGpu{} runs up to 1.6$\times$ faster on the H100 than on the A100, with the smallest speedup on SUSY (3--6\,\%).
+Table~\ref{tab:time} compares training times across our implementations at depth $\le 10$, with CART and C4.5 within about 20\,\% of each other. Algorithmic improvements make \ImplSerialOpt{} 16--35$\times$ faster than \ImplSerialBase{} on one core. Using 48 cores in \ImplParallel{} adds another 17--41$\times$ (the most on SOREL-20M). On the real-world datasets, \ImplGpu{} on the H100 is 1.5--2.2$\times$ faster than \ImplParallel{} on \texttt{epyc}. Host--device upload and memory bandwidth limit this GPU speedup (Fig.~\ref{fig:chess}). A fixed setup cost of about 0.05\,s also limits the speedup on small inputs such as SUSY. We also ran all implementations on \texttt{dell} and \texttt{ampere}. Single-core \ImplSerialBase{} training time differs by at most 17\,\% between \texttt{dell} and \texttt{epyc}. On 48 threads, however, \ImplParallel{} takes up to 2.7$\times$ as long on \texttt{dell}, consistent with its lower memory bandwidth (Table~\ref{tab:hardware}). On the real-world GPU datasets, \ImplGpu{} runs up to 1.6$\times$ faster on the H100 than on the A100, with the smallest speedup on SUSY (3--6\,\%).
 
 % ECBDL'14 15M majority baseline and balanced accuracy: bench/cluster-accuracy-pruned/report.csv (CART, one-leaf pruned tree and unpruned depth 10).
 % H100/A100 ratios: GPU-Only means below vs bench/cluster-<data>/gpuonly-ampere-<data> (1.03 SUSY C4.5 to 1.63 ECBDL'14 15M CART).
@@ -48,7 +48,7 @@ Table~\ref{tab:time} compares training times across our implementations at depth
 % bench/cluster-cpu-scaling/cpu-epyc-<data>/scaling.csv so that Table 1 and Fig. scaling match.
 % Chess 1B: bench/cluster-chess/{simple,serial,cpu}-epyc-chess_1b, {gpuonly,cuda}-hopper-chess_1b.
 \begin{table}[tbp]
-\caption{Mean training time (s) over 10--30 runs for one unpruned tree at depth $\le 10$. Standard deviations are at most 8.4\,\% of the mean, or 15\,\% for runs under 1\,s. CPU runs use \texttt{epyc}, and GPU runs use \texttt{hopper} (H100).}
+\caption{Mean training time (s) over 10--30 runs for one unpruned tree at depth $\le 10$. Standard deviations are at most 8.5\,\% of the mean, or 15\,\% for runs under 1\,s. CPU runs use \texttt{epyc}, and GPU runs use \texttt{hopper} (H100). --: exceeds GPU memory.}
 \label{tab:time}
 \centering
 \footnotesize
@@ -105,7 +105,7 @@ Because cuML and XGBoost target ensembles that reuse data preparation, we also b
 \subsection{CPU--GPU Cooperation on Deep Trees}
 \label{sec:deep}
 
-Figure~\ref{fig:depth} shows that \ImplHybrid{} and \ImplGpu{} take similar times at depths 5 and 10. From depth 15 onward, \ImplHybrid{} is faster as CPU threads take over small subtrees. Without a maximum depth on HIGGS, \ImplHybrid{} takes 0.76\,s on both servers, whereas \ImplGpu{} takes 1.56\,s on the A100 and 1.17\,s on the H100.
+Figure~\ref{fig:depth} shows that \ImplHybrid{} and \ImplGpu{} take similar times at depths 5 and 10. From depth 15 onward, \ImplHybrid{} is faster as CPU threads take over small subtrees. Without a maximum depth on HIGGS (CART), \ImplHybrid{} takes 0.76\,s on both servers, whereas \ImplGpu{} takes 1.56\,s on the A100 and 1.17\,s on the H100.
 
 On HIGGS at depth 10, \ImplHybrid{} matches \ImplGpu{} (Fig.~\ref{fig:hybrid-breakdown}a). At depth 30, CPU threads build small subtrees while the GPU continues, making \ImplHybrid{} 1.62$\times$ faster (Fig.~\ref{fig:hybrid-breakdown}b). On MNIST8M without a maximum depth (CART, H100), both devices work concurrently for 62\,\% of training time. The speedup also depends on tree shape: balanced trees (as on HIGGS) yield many small subtrees, whereas unbalanced trees (as on SOREL 4M) keep most samples in a few large branches on the GPU.
 
@@ -166,7 +166,7 @@ On MNIST8M without a maximum depth (Fig.~\ref{fig:energy}b), \ImplHybrid{} keeps
 \begin{figure}[tbp]
 \centering
 \includegraphics[width=\textwidth]{results-energy.pdf}
-\caption{Training time, whole-server power (idle included), on-chip CPU and GPU power, and energy per C4.5 tree on ECBDL'14 15M and MNIST8M. CPU runs use \texttt{epyc}, and GPU runs use \texttt{hopper}; (b) also shows \ImplParallel{} on \texttt{hopper} for comparison.}
+\caption{Training time, whole-server power (idle included), on-chip CPU and GPU power, and energy per C4.5 tree on (a)~ECBDL'14 15M (depth $\le 10$) and (b)~MNIST8M (no maximum depth). CPU runs use \texttt{epyc}, and GPU runs use \texttt{hopper}; (b) also shows \ImplParallel{} on \texttt{hopper} for comparison.}
 \label{fig:energy}
 \end{figure}
 

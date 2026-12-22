@@ -226,8 +226,8 @@ def scaling_final():
     sets = [("higgs", "o", "HIGGS", CPU_C, True), ("mnist8m", "s", "MNIST8M", MNIST_C, False),
             ("sorel", "^", "SOREL-20M", SOREL_C, True)]
     fig, axes = plt.subplots(1, 2, figsize=(FULL, 1.42), sharey=True, gridspec_kw={"wspace": 0.06})
-    for ax, (node, title) in zip(axes, [("epyc", r"\textbf{epyc}: 2 $\times$ EPYC 9255"),
-                                        ("dell", r"\textbf{dell}: 2 $\times$ Xeon Gold 6542Y")]):
+    for ax, (node, title) in zip(axes, [("epyc", r"\texttt{epyc}: 2 $\times$ EPYC 9255"),
+                                        ("dell", r"\texttt{dell}: 2 $\times$ Xeon Gold 6542Y")]):
         ax.plot([1, 48], [1, 48], color=GRID, lw=0.8, zorder=0)
         ax.text(12, 15.5, "ideal", fontsize=FS_ANN, color=MUTED, rotation=30, ha="center")
         ax.axvline(24, color=MUTED, lw=0.7, ls=(0, (1.5, 1.5)), zorder=1)
@@ -404,7 +404,7 @@ def energy(algo="c45", cpu_nodes=("epyc",), gpu_nodes=("hopper",), mn_extra_cpu=
     ax_t.set_xlim(1, 1.2e5)
     ax_t.set_xticks([1, 100, 1e4], [r"1\,s", r"100\,s", r"10k\,s"])
     ax_t.xaxis.set_minor_formatter(NullFormatter())
-    ax_t.set_title("time per tree")
+    ax_t.set_title("training time")
 
     ax_p.set_xlim(0, 1450)
     ax_p.set_xticks([0, 500, 1000], [r"0", r"500", r"1k\,W"])
@@ -444,7 +444,7 @@ def energy(algo="c45", cpu_nodes=("epyc",), gpu_nodes=("hopper",), mn_extra_cpu=
 
     h = [plt.Rectangle((0, 0), 1, 1, fc=IDLE_C, ec=IDLE_E, lw=0.4, label="idle server"),
          plt.Rectangle((0, 0), 1, 1, fc=CPU_C, ec="white", lw=0, hatch=HATCH,
-                       label="CPU part of a GPU run")]
+                       label="CPU part (GPU-based)")]
     legend_below(fig, h, handlelength=2.4, handleheight=1.0, gap=0.03)
     save(fig, "results-energy", final=True, copy=POWER.parent / "paper-fig-energy")
 
@@ -881,7 +881,7 @@ def chess():
         ax.set_ylim(0, 100)
         ax.set_yticks([0, 25, 50, 75, 100])
         ax.tick_params(axis="x", length=0)
-    axes[0].set_ylabel(r"share of runtime (\%)")
+    axes[0].set_ylabel(r"share of training time (\%)")
 
     fig.canvas.draw()
     xmid = 0.5 * (axes[0].get_position().x0 + axes[1].get_position().x1)

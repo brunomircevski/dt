@@ -44,7 +44,7 @@ Working note for `short-paper/main.tex` (per `paper-writing` skill §2). Do not 
 | Runtime improvement | speedup | gain (reserved for information/split gain) |
 
 ## Scope & Narrative Framing
-- Scope: CART only (no C4.5), four implementations (`Serial Baseline`, `Serial Optimized`, `Parallel CPU`, `Parallel GPU` — no hybrid mode), no profiling breakdowns, no CHESS dataset, no energy measurements, servers `epyc` and `hopper` only (described in prose without a hardware table), external comparison with scikit-learn (accuracy on all five datasets; training time on all datasets; peak memory on MNIST8M) and the GPU libraries cuML and XGBoost (accuracy on all five datasets; training-time columns pending a rerun of the missing datasets).
+- Scope: CART only (no C4.5), four implementations (`Serial Baseline`, `Serial Optimized`, `Parallel CPU`, `Parallel GPU` — no hybrid mode), no profiling breakdowns, no CHESS dataset, no energy measurements, servers `epyc` and `hopper` only (described in prose without a hardware table), external comparison with scikit-learn (all five datasets; peak memory on MNIST8M), rpart (SUSY and HIGGS), and the GPU libraries cuML and XGBoost (all five GPU-fitting datasets; peak memory on MNIST8M).
 - Main message: fast multicore CPU and GPU implementations of classical top-down CART decision tree induction, using the GPU when data fits in GPU memory and the CPU otherwise.
 - Section 3 contains no measured numbers, dataset names, or unexplained tuning constants.
 - Target length: approximately 8 pages.
