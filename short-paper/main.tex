@@ -185,7 +185,7 @@ SOREL-20M & 12,527 & 598 & 14.4 & -- & 7,049 & -- & -- & -- \\
 \subsection{Limitations}
 \label{sec:limitations}
 
-Hardware memory capacity and bandwidth set the main practical limits of our approach. Presorting and spare buffers increase peak memory usage over in-place methods (Fig.~\ref{fig:perf}a). Memory traffic and host--device transfers also likely cap single-tree GPU speedups over a 48-core CPU. Our implementations support only single classification CART trees on numeric attributes without missing values. Our upper bounds for skipping whole blocks on the CPU and tiles on the GPU apply only to two-class problems, and MNIST8M is our only multiclass dataset. Finally, we evaluate single trees rather than ensembles, where data preparation is reused across trees and subsampling changes the per-tree workload.
+Hardware memory capacity and bandwidth set the main practical limits of our approach. Presorting and spare buffers increase peak memory usage over in-place methods (Fig.~\ref{fig:perf}a). Memory traffic and host--device transfers also likely cap single-tree GPU speedups over a 48-core CPU. Our implementations support only single classification CART trees on numeric attributes without missing values. On the CPU, our upper bounds for skipping whole blocks apply only to two-class problems, and MNIST8M is our only multiclass dataset. Finally, we evaluate single trees rather than ensembles, where data preparation is reused across trees and subsampling changes the per-tree workload.
 
 \section{Conclusion}
 \label{sec:conclusion}
