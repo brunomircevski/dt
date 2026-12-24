@@ -1,1 +1,1 @@
-Copied from cluster-cpu-vs-others/vs-epyc-mnist8m by bench/tools/cluster/have_results.py split: ./tree tree, 48 thread(s), measured for that folder in a job of its own (1094, ./tree 38f78b59; the libraries' runs there are older). Not a run of its own.
+Copied from cluster-cpu-vs-others/vs-epyc-mnist8m by bench/tools/cluster/have_results.py split: ./tree tree, 48 thread(s), measured for that folder (its BENCHMARK.md: which job, and whether with the libraries). Not a run of its own.

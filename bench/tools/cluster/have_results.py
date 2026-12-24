@@ -8,8 +8,8 @@ and copy runs that one job measured for two benchmarks.
       with <runs> ok runs (<long> if its first run trained for over LONG_SECONDS of
       <env>, default an hour; run.py --long-runs, --long-seconds), no failed run, and nothing out of date (benchlib.out_of_date).
   have_results.py split <vs folder> [<results root>]
-      copy ./tree's runs of cluster-cpu-vs-others/vs-epyc-<data> (./tree interleaved with
-      the libraries) into cluster-<data>/{simple,serial,cpu}-epyc-<data>, the folders the
+      copy ./tree's runs of cluster-cpu-vs-others/vs-epyc-<data> (which also holds
+      the libraries') into cluster-<data>/{simple,serial,cpu}-epyc-<data>, the folders the
       test-set charts and the paper read, so ./tree is measured once. A target is replaced
       only if it is missing, an earlier copy (FROM.txt) or out of date.
 """
@@ -123,8 +123,8 @@ def split(vs, root=RESULTS):
                                                         indent=1))
         (target / "FROM.txt").write_text(
             f"Copied from {vs.relative_to(root)} by bench/tools/cluster/have_results.py split: ./tree {impl}, "
-            f"{threads} thread(s), measured there interleaved with the libraries (one job, a new shuffled "
-            "order each repetition). Not a run of its own.\n")
+            f"{threads} thread(s), measured for that folder (its BENCHMARK.md: which job, and whether with the "
+            "libraries). Not a run of its own.\n")
         subprocess.run([sys.executable, str(ROOT / "bench" / "tools" / "report.py"), str(target), "--md",
                         str(target / "report.md"), "--csv", str(target / "summary.csv"),
                         "--runs-csv", str(target / "runs.csv")], check=True, stdout=subprocess.DEVNULL)

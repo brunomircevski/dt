@@ -134,7 +134,7 @@ cost or MinSplit), so the libraries run CART only.
 * **Depth:** against the GPU libraries the lead grows with depth (HIGGS:
   3.2–3.3× at depth 10, 4.2× and 28.1× at depth 30), because their build
   works per node. Against ./tree's own CPU backend it shrinks (HIGGS CART
-  against epyc: 4× at depth 10, 1.1× unlimited), and depth 10 underfits
+  against epyc: 2.4× at depth 10; about 1.1× without a limit, on the older code), and depth 10 underfits
   ([PERFORMANCE.md](PERFORMANCE.md#october-2026-what-the-benchmarks-showed-mordor3-cluster)).
   State the depth with every figure.
 * **Single tree:** cuML is designed for forests, XGBoost for boosting; the

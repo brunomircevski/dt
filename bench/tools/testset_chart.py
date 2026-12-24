@@ -293,7 +293,7 @@ def chart(dataset, runs, out, notes={}):
     axes[-1].xaxis.set_major_formatter(FuncFormatter(lambda v, _: seconds_tick(v)))
     axes[-1].xaxis.set_minor_formatter(NullFormatter())
     axes[0 if side else -1].set_xlabel(f"training time (log scale): mean of each bar's runs (1 to {reps}; every run a fresh process, "
-                        "no warm-up), whisker: fastest to slowest\nRAM, VRAM: peak while training, mean of the runs; ./tree "
+                        "its CPUs busy for 2 s before it, but for --baseline), whisker: fastest to slowest\nRAM, VRAM: peak while training, mean of the runs; ./tree "
                         + ", ".join(sorted({(r.get("commit") or runs[n]["machine"].get("versions", {}).get("tree_git")
                                              or "?")[:12] for n in names for c in runs[n]["cases"].values()
                                             for r in c if r.get("status") == "ok"}))

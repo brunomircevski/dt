@@ -115,7 +115,7 @@ The trees are CART 1,767 nodes (training accuracy 91.98%) and C4.5 379 nodes (81
 - **The best scaling of the three:** 43.4× (CART) and 41.9× (C4.5) on epyc, 90% and 87% efficiency; dell 31.2× and 30.6× (65% and 64%).
 - **The second socket helps on epyc:** 21.0× at 24 threads, 26.1× at 28 (CART), as its memory bandwidth joins.
 - **dell takes 1.7× epyc's time on one thread and 2.3–2.4× at 48 threads** (CART 32.4 against 13.8 s, C4.5 32.5 against 13.6 s).
-- **Spread:** at most 2% (min–max over the mean) on epyc, 5% on dell. The exception is one thread on epyc, CART: 5%, from one run of ten (623.5 s against 596–598 s, its presort 208 s against 184 s); it is kept.
+- **Spread:** at most 2.4% (min–max over the mean) on epyc, 5% on dell. The exception is one thread on epyc, CART: 5%, from one run of ten (623.5 s against 595–600 s, its presort 208 s against 184 s); it is kept.
 - **Memory:** 338 GiB serial (CART) to 346 GiB at 48 threads, C4.5 348–355 GiB: more than one NUMA node (251 GiB on epyc), so every run fills node 0 and spills to node 1.
 - **Parts:** epyc and dell twenty jobs each, one run and one protocol per job.
 

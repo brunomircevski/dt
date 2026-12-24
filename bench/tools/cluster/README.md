@@ -126,7 +126,7 @@ seconds of training). Three things were redone:
 are the same, so accuracies stand, but every time and energy of ./tree but
 `--baseline`'s was out of date (`benchlib.FINAL_SINCE`). `rerun.py` planned exactly
 those runs, each as it was run before, and submitted them one job per node at a time
-(89 jobs, 2026-12-22 21:55 to 2026-12-24 08:50; 21,120 rows in 174 run folders):
+(89 jobs, 2026-12-22 21:55 to 2026-12-24 08:50; 18,600 timed runs in 171 run folders, and the power jobs):
 
 ```bash
 bench/tools/cluster/rerun.py            # the plan: every job, its node and hours (plans/rerun-*.txt)

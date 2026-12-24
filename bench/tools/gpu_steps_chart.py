@@ -4,7 +4,7 @@ timeline with the same bars for every tool (set-up, upload, prepare, build;
 --hybrid also its CPU build; its hand-off buffers are part of its set-up), each a thin bar on its own lane from the
 moment it started to the moment it ended, so bars that ran at the same time
 (./tree's presort during its upload) overlap. ./tree --gpu-only and --hybrid, cuML,
-XGBoost; every run a fresh process with no warm-up, all uploading through
+XGBoost; every run a fresh process with no warm-up fit, all uploading through
 ./tree's staged upload. Reads cluster-final-2026-12/vs-<node>-<panel>/results.jsonl (the papers'
 runs; bench/tools/run.py, each row's "timeline"), writes chart.png and summary.csv into
 cluster-gpu-vs-others. A
@@ -43,7 +43,7 @@ INK, MUTED, GRID, WHITE = "#0b0b0b", "#52514e", "#e4e3df", "#ffffff"
 # palette's slots 1-4; CPU build a lighter step of build's
 CATEGORIES = {
     "set-up": ("#2a78d6", "Set-up: staging buffers, copy threads; ./tree also all its device memory at once, "
-                          "--hybrid its 256 MB page-locked hand-off buffers (the libraries allocate inside later bars)"),
+                          "also --hybrid's first hand-off buffer (the libraries allocate inside later bars)"),
     "upload": ("#eb6834", "Upload to the GPU: the same code for every tool"),
     "prepare": ("#1baf7a", "Prepare: ./tree's presort (during the upload) and x·log x table · cuML's input checks · "
                            "XGBoost's quantile binning"),
@@ -332,7 +332,7 @@ def main():
     fig.legend(handles=[plt.Rectangle((0, 0), 1, 1, color=c[0]) for c in CATEGORIES.values()],
                labels=[c[1] for c in CATEGORIES.values()], loc="upper left", bbox_to_anchor=(0.01, 1 - 0.36 / fig.get_figheight()),
                ncol=1, frameon=False, fontsize=8, handlelength=1.6, labelspacing=0.3, labelcolor=INK)
-    note = ("Every run a fresh process that trains one tree, no warm-up; the totals are the comparison. "
+    note = ("Every run a fresh process that trains one tree, with no warm-up fit; its CPUs are busy for 2 s before it. The totals are the comparison. "
             "The bars are each tool's own phases, with its own boundaries, from their start to their end (mean of "
             "the runs); they explain a total, they are not equal components: ./tree allocates its device memory "
             "in set-up, the libraries inside their later phases; cuML computes its bins inside its build (from a "
@@ -344,9 +344,10 @@ def main():
             "bin edges (XGBoost: squared error with λ = 0 on 0/1 or one-hot labels = Gini). The trees are "
             "comparable, not identical. ./tree --hybrid hands nodes under the hand-off size measured best "
             "for that dataset and depth limit to the CPUs (bench/tools/handoff/handoff_rows.json).")
-    fig.text(0.01, 0.005, textwrap.fill(note, 190), fontsize=7.5, color=MUTED, va="bottom")
+    note = textwrap.fill(note, 190)
+    fig.text(0.01, 0.005, note, fontsize=7.5, color=MUTED, va="bottom")
     top = 1 - 1.2 / fig.get_figheight()
-    fig.tight_layout(rect=(0, 0.75 / fig.get_figheight(), 1, top))
+    fig.tight_layout(rect=(0, (0.15 + 0.13 * len(note.splitlines())) / fig.get_figheight(), 1, top))
     fig.savefig(RESULTS / "chart.png", dpi=160)
     write_summary([(p, load(args.node, p, merged=False)) for p, _ in grid], RESULTS / "summary.csv")
     print(RESULTS / "chart.png")

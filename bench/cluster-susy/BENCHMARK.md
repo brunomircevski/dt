@@ -20,7 +20,7 @@ Every run of a case grew the same tree (the same `tree_sha256`). The tables give
 
 - **Speed:** GPU only on the H100 takes 79.9 ms (CART) and 95.3 ms (C4.5), 1.5–1.7× faster than epyc's `--parallel` (139 and 147 ms); hybrid 80.5 and 92.1 ms. The A100 takes 83.0 and 100 ms (hybrid 87.2 and 102 ms). At 4.5M rows the GPU's fixed setup is a large part of its time. dell (a 512 GB node) takes 202 and 233 ms, 1.5–1.6× epyc.
 - **Optimized and baseline:** `--optimized` takes 2.60 s (CART) and 2.46 s (C4.5) on epyc, 17–19× `--parallel`, and 3.94 s and 3.97 s on dell. `--baseline`, the reference, takes 70.3–79.7 s: 27–31× `--optimized` on epyc, 19–20× on dell.
-- **Accuracy:** CART reaches 79.0% on the test set, C4.5 78.7%.
+- **Accuracy:** CART reaches 79.0% on the test set, C4.5 78.6%.
 - **Memory:** VRAM 1.2 GB for GPU only, 1.6 GB for hybrid (its hand-off buffers); RAM at most 1.6 GB everywhere (`--parallel` 1.6 GB, `--optimized` 1.0 GB, GPU only and hybrid 0.7 GB, `--baseline` 0.5 GB).
 
 | Protocol | test acc | train acc | nodes | depth |

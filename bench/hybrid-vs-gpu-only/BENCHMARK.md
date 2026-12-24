@@ -50,8 +50,8 @@ The CUDA runs time ./tree's GPU setup (memory pool, staging
 buffers): only the bare CUDA context is untimed
 ([bench/tools/README.md](../tools/README.md#how-time-is-measured)). Since
 1f68e858 (proposal 5) the hybrid's hand-off buffers share GPU only's upload
-block, so the two setups are the same. hopper is shared with other users'
-jobs on its other GPUs, and its upload from host memory is bimodal (fast or
+block, so the two setups are the same. Every job had its
+node to itself (`--exclusive`). hopper: its upload from host memory is bimodal (fast or
 about 0.2–0.3 s slower on MNIST8M, run to run); its runs spread more than
 ampere's. The MNIST8M profile is from 2026-12-23 (jobs 661 and 662 on
 ampere, 702 and 706 on hopper, one per mode; 10 runs a case).
@@ -99,7 +99,7 @@ brackets (above 1: the hybrid is faster).
 
 - **Up to depth 10 the two modes are alike.** Both time their GPU setup,
   the same (ampere: HIGGS 0.10 s, MNIST8M 1.11–1.14 s, SOREL 4M 1.6–2.1 s in
-  both modes; hopper: 0.09, 0.62–0.68 and 0.98–1.47 s), and the builds are the
+  both modes; hopper: 0.09, 0.62–0.68 and 0.99–1.43 s), and the builds are the
   same: GPU only / hybrid 0.99–1.04×. Before 1f68e858 GPU only won these trees
   by the hybrid's longer setup (HIGGS 0.57–0.69×).
 - **Deeper, the hybrid leads**, from depth 15 on nearly everywhere: HIGGS

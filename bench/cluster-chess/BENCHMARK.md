@@ -79,7 +79,7 @@ Peak memory (the same for CART and C4.5 within 0.01 GiB):
 | VRAM, CUDA hybrid (hopper / ampere) | 0.53 / 0.49 GiB | 0.88 / 0.85 GiB | 3.44 / 3.41 GiB | 25.4 / 25.4 GiB |
 | VRAM, GPU only (hopper / ampere) | 0.53 / 0.49 GiB | 0.80 / 0.76 GiB | 3.00 / 2.97 GiB | 24.9 / 24.9 GiB |
 
-- **Up to 10M rows epyc's 48 threads are the fastest:** 20–23 ms at 1M, 2.0–2.5× faster than the fastest GPU run (46–51 ms on both GPUs), and 45–53 ms at 10M (1.1–1.3× faster than the A100, 1.2–1.5× than the H100). There a GPU run is mostly its timed setup (42–60 ms, against a build of 4–6 ms).
+- **Up to 10M rows epyc's 48 threads are the fastest:** 20–23 ms at 1M, 2.0–2.4× faster than the fastest GPU run (46–51 ms on both GPUs), and 45–53 ms at 10M (1.1–1.3× faster than the A100, 1.2–1.5× than the H100). There a GPU run is mostly its timed setup (42–60 ms, against a build of 4–6 ms).
   - From 100M rows on the H100 leads: hybrid is 1.9× (CART) to 2.1× (C4.5) faster than epyc at 100M (89–96 ms) and **2.5–2.6× at 1000M** (0.60–0.67 s); GPU only is within 1% of hybrid at 100M and 3% slower at 1000M (0.62–0.69 s).
   - The A100 is 1.6–1.7× faster than epyc at 100M (109–122 ms) and 1.5–1.7× at 1000M (0.95–1.08 s), hybrid and GPU only within 3% of each other.
 - **From 100M to 1000M** (10× the rows) the time grows 6.8–7.1× on the H100 (its fixed setup is a smaller share at 1000M), 8.6–8.9× on the A100, 8.7–8.8× on epyc and 11.5–11.8× on dell.
