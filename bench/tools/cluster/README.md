@@ -119,32 +119,86 @@ seconds of training). Three things were redone:
   already measured. Resubmitting by hand needs `TREE_GIT_DESCRIBE` set (hopper
   has no git); without it `job.sh` stops at once.
 
-### The rerun after 38f78b59 (prepared, not run yet)
+### The rerun on 38f78b59 (2026-12-22 to 24)
 
 38f78b59 (2026-12-22) made the split search and the presort faster
 ([docs/experiments/2026-12-presorted-joined.md](../../../docs/experiments/2026-12-presorted-joined.md)); the trees
 are the same, so accuracies stand, but every time and energy of ./tree but
-`--baseline`'s is out of date (`benchlib.FINAL_SINCE`: a chart redrawn before the
-rerun marks them). `rerun.py` plans exactly those runs, each as it was run:
+`--baseline`'s was out of date (`benchlib.FINAL_SINCE`). `rerun.py` planned exactly
+those runs, each as it was run before, and submitted them one job per node at a time
+(89 jobs, 2026-12-22 21:55 to 2026-12-24 08:50; 21,120 rows in 174 run folders):
 
 ```bash
 bench/tools/cluster/rerun.py            # the plan: every job, its node and hours (plans/rerun-*.txt)
 bench/tools/cluster/rerun.py --submit   # submit; again whenever jobs finish (one job per node at a time; --nodes a,b: only those)
 ```
 
-About 230 node-hours, at most 38 h on one node. cuML and XGBoost run again too: their
-runs interleave with ./tree's. Not rerun: `--baseline`, the CPU libraries, the
-accuracies, the `--handoff-rows` sweep (its values are used as they are).
-Results go to `bench/rerun-2026-12-22/`, the power jobs into new
-job folders. Then, from there:
-- `merge_parts.py` on every folder with `parts/`;
-- the tree hashes must equal the old rows' (`tree_sha256`), every status `ok`;
-- `cluster-cpu-vs-others/vs-epyc-*` holds ./tree's rows only: `merge_runs.py --replace`;
-  every other folder replaces the old one. `cluster-final-2026-12/serial-epyc-*` also
-  replaces `cluster-{ecbdl,sorel}/serial-epyc-*` (measured once);
-- power: list the replaced implementations in the old job folders'
-  `superseded.txt`, then `analyze.py`;
-- `charts.sh`, the tables of every `BENCHMARK.md`, both papers.
+Settings: 30 runs a case (10 where one tree takes minutes, and on SOREL-20M scaling), each a
+fresh process, the data in `/dev/shm` (full ECBDL'14 and SOREL-20M from NFS), a 2 s CPU
+warm-up before every run, `evict_cache.py` first in every CPU job. Not rerun: `--baseline`, the CPU
+libraries, the accuracies, the `--handoff-rows` sweep, the 10-tree library runs, cluster-mgpu
+(multi-GPU). Which job ran what (`cuda` = `--hybrid`; "scaling" = cluster-cpu-scaling, pN = part N):
+
+| Node | Job | Runs |
+|---|---|---|
+| hopper | 634 | cluster-final-2026-12 `vs-hopper-{higgs,mnist8m,ecbdl_15m,higgs-depth30}` |
+| hopper | 641 | `vs-hopper-{susy,sorel_4m}`; `cuda` and `gpuonly` on SUSY, HIGGS, MNIST8M |
+| hopper | 655 | `cuda` and `gpuonly` on ECBDL'14 15M, SOREL 4M, chess 1M–1000M |
+| hopper | 702, 706 | hybrid-vs-gpu-only, MNIST8M profile: `cuda`, `gpuonly` |
+| hopper | 709, 1074 | cluster-profiling, profiled and plain |
+| hopper | 1075, 1091 | cluster-power: ECBDL'14 15M, MNIST8M |
+| hopper | 1095, 1096 | hybrid-vs-gpu-only, both modes interleaved: HIGGS and MNIST8M, SOREL 4M (in place of 655, 666, 675, see below) |
+| ampere | 635 | `cuda` and `gpuonly` on every test set and chess; hybrid-vs-gpu-only `cuda` HIGGS |
+| ampere | 637, 647, 652 | hybrid-vs-gpu-only: `cuda` MNIST8M and SOREL 4M; `gpuonly` HIGGS and MNIST8M; `gpuonly` SOREL 4M |
+| ampere | 661, 662 | hybrid-vs-gpu-only, MNIST8M profile: `cuda`, `gpuonly` |
+| epyc1 | 630 | scaling MNIST8M p1 (CART) |
+| epyc1 | 640, 644, 649, 654, 659, 665, 670, 674, 701, 712, 1063 | scaling SOREL-20M p1, p2, p4, p6, p8, p10, p12, p14, p16, p18, p20 |
+| epyc1 | 1063 | also `--parallel` and `--optimized` on SUSY, `--optimized` on HIGGS |
+| epyc1 | 1069, 1081 | `--optimized` on SOREL-20M (p1, p2); 1081 also `--parallel` on chess, `--optimized` on chess 10M and 100M |
+| epyc1 | 1087 | cluster-profiling, plain |
+| epyc1 | 1090, 1093 | cluster-power: ECBDL'14 15M, MNIST8M |
+| epyc2 | 629 | cluster-final-2026-12 `serial-epyc-{ecbdl,ecbdl_15m}` |
+| epyc2 | 642 | `serial-epyc-sorel_4m`; scaling HIGGS |
+| epyc2 | 648 | scaling MNIST8M p2 (C4.5) |
+| epyc2 | 657, 663, 669, 673, 700, 718, 1065, 1068, 1071 | scaling SOREL-20M p3, p5, p7, p9, p11, p13, p15, p17, p19 |
+| epyc2 | 1080, 1086 | `--parallel` on ECBDL'14 and its 15M; on SOREL-20M and its 4M |
+| epyc2 | 1094 | `--optimized` on chess 1M and 1000M; ./tree in cluster-cpu-vs-others `vs-epyc-{higgs,mnist8m}`; cluster-profiling, profiled |
+| dell2 | 631 | scaling HIGGS |
+| dell2 | 636; 643, 650, 656, 664, 671, 697, 715 | scaling MNIST8M p3; SOREL-20M p2, p5, p8, p11, p14, p17, p20 |
+| dell2 | 715 | also `--parallel` and `--optimized` on SUSY and HIGGS |
+| dell2 | 1067, 1073, 1083 | `--optimized` on ECBDL'14 (p2), SOREL-20M (p2, p4) |
+| dell2 | 1089 | cluster-profiling, plain: HIGGS, ECBDL'14 15M |
+| dell3 | 632, 638; 646, 653, 660, 668, 687, 705 | scaling MNIST8M p1, p4; SOREL-20M p4, p7, p10, p13, p16, p19 |
+| dell3 | 1064, 1072 | `--parallel` on ECBDL'14 and its 15M; `--optimized` on its 15M |
+| dell3 | 1082, 1085 | `--optimized` on SOREL-20M (p1, p3) |
+| dell3 | 1092 | `--optimized` on chess 1M and 1000M; cluster-profiling, profiled, and plain on chess |
+| dell4 | 633; 639, 645, 651, 658, 667, 672, 699 | scaling MNIST8M p2; SOREL-20M p1, p3, p6, p9, p12, p15, p18 |
+| dell4 | 716 | `--parallel` and `--optimized` on MNIST8M |
+| dell4 | 1066, 1070 | `--optimized` on ECBDL'14 (p1); `--parallel` on SOREL-20M and its 4M |
+| dell4 | 1088 | `--optimized` on SOREL 4M, chess 10M and 100M; `--parallel` on chess |
+
+**Checks** (every new row against the one it replaced): every status `ok`, every row
+38f78b59, the same number of runs, one tree hash per dataset and protocol, equal to the old
+one, the same nodes and depth; every power process finished.
+
+**What went wrong or was repeated:**
+- The first 7 jobs (615–621) stopped within minutes: `evict_cache.py` needs numpy, which the
+  CPU nodes' python3 lacks. It now runs with the venv's Python (11028a41). No row of theirs is kept.
+- hybrid-vs-gpu-only on hopper ran first with one job per mode (655, 666, 675). The GPU-only
+  jobs met hopper's slow memory state (staging buffers 25 instead of 17 ms, slower uploads), so
+  the hybrid looked 8–16% faster at depths 5 and 10, where both do the same work. All three datasets ran
+  again with both modes interleaved in one `run.py` (1095, 1096); that was decided from the
+  protocol, before the new times were seen. The December runs of MNIST8M and SOREL 4M had been
+  separate as well.
+- Slow single runs are kept: cuML on SUSY 0.368 s (others 0.225–0.245 s); `--optimized` on
+  SOREL-20M, CART, 623.5 s (others 595–600 s, a slower presort on epyc2).
+
+**How the results got into bench** (for the next time): `merge_parts.py` on every folder with
+`parts/`; `cluster-cpu-vs-others/vs-epyc-*` took ./tree's rows only (`merge_runs.py --replace`), and
+`have_results.py split` copied them to the test-set folders; every other folder replaced the
+old one; `cluster-final-2026-12/serial-epyc-*` also replaced `cluster-{ecbdl,sorel}/serial-epyc-*`
+(measured once); the replaced implementations of the old power jobs went into their
+`superseded.txt`, then `analyze.py`; then `charts.sh`. The old results are in git at 11028a41.
 
 ### The 2026-12-16/17 rerun (76aaaabc, 30 runs a case)
 
@@ -403,10 +457,9 @@ the mean of the other runs (none now).
 
 ### Which build ran
 
-Since 2026-12-16 most ./tree runs in bench are 76aaaabc (above); the long
-one-thread `--optimized` runs are 82745fb5/81bf6e6c/9c57bbd1 (2026-11-17/20),
-`--baseline` f1fe270e on epyc and ce907ddf on dell (2026-11-10/12), full
-SOREL's on 32cf657 (2026-11-02). Each run's `machine.json` and every row of
+Since 2026-12-24 every ./tree run in bench is 38f78b59 (above) but `--baseline`: f1fe270e on
+epyc and ce907ddf on dell (2026-11-10/12), 81bf6e6c on full SOREL-20M and in the top-up of
+full ECBDL'14 (2026-11-19/26), 8fe0c73d on SUSY and HIGGS (2026-11-17). Each run's `machine.json` and every row of
 `results.jsonl` name its commit. History: the 2026-11-15/16 runs were
 f53347a9, and after them (commit after 3e9c767a) `--hybrid`'s default `--handoff-rows`
 changed from rows / 8192 or / 4096 (1,024–4,096) to 10 × features

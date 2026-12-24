@@ -5,7 +5,7 @@ timed on each side and where the comparison is still not even. Results,
 settings and the scripts are in
 [bench/cluster-gpu-vs-others](../bench/cluster-gpu-vs-others/BENCHMARK.md)
 (one CART tree per fresh process, depth ≤ 10, no pruning, hopper's H100;
-2026-12-19, job 507, 30 runs a case, all five GPU datasets and HIGGS at
+2026-12-22, jobs 634 and 641, 30 runs a case, all five GPU datasets and HIGGS at
 depth ≤ 30, the runs in
 [cluster-final-2026-12](../bench/cluster-final-2026-12/BENCHMARK.md)).
 
@@ -13,7 +13,7 @@ depth ≤ 30, the runs in
 
 In a fresh process, `./tree --gpu-only` trains an **exact** CART tree (every
 distinct value tested, byte-identical to the CPU backends) of depth ≤ 10 on
-one H100 **1.9–3.2× faster than cuML 26.10** and **1.9–3.7× faster than
+one H100 **2.2–3.6× faster than cuML 26.10** and **2.2–4.4× faster than
 XGBoost 3.4.1** on SUSY, HIGGS, MNIST8M, ECBDL'14 15M and SOREL 4M, from the
 same host data through the same upload code. cuML and XGBoost split only at 128 and 256 histogram bins: their
 trees are comparable, not identical, and their test accuracy is within 0.18
@@ -21,8 +21,8 @@ points. The totals are the comparison; each tool's phases have its own
 boundaries and only explain where its time goes.
 
 On a deep tree the gap widens: HIGGS at depth ≤ 30 (2.2M nodes) takes
-`./tree --hybrid` 0.61 s and `--gpu-only` 0.88 s, cuML 3.8 s (4.3× `--gpu-only`) and
-XGBoost 24.0 s (27.2×). There the libraries' trees are 8–21% larger and test
+`./tree --hybrid` 0.60 s and `--gpu-only` 0.85 s, cuML 3.6 s (4.2× `--gpu-only`) and
+XGBoost 24.0 s (28.1×). There the libraries' trees are 8–21% larger and test
 0.58 points lower.
 
 ## Why the design is faster
@@ -104,7 +104,7 @@ preprocessing (presort against binning) and allocations inside the timer.
 1. **Bins:** 128 (cuML) and 256 (XGBoost) candidate splits per feature against
    every distinct value. Their trees differ from the exact tree in a few nodes
    on HIGGS (2,039 and 2,031 against 2,029) and are the same size on MNIST8M.
-2. **VRAM:** cuML needs half of ./tree's memory (25 against 49 GiB on
+2. **VRAM:** cuML needs half of ./tree's memory (25 against 48 GiB on
    MNIST8M). XGBoost needs more (73 GiB with its default histogram cache).
 
 **What changed on 2026-11-18:** until then each library uploaded its input its
@@ -128,11 +128,11 @@ cost or MinSplit), so the libraries run CART only.
   4096) go to the CPU.
   At depth 10 on these datasets it takes the same time as `--gpu-only`
   (within 5%; its hand-off buffers share the upload block since 1f68e858);
-  at depth 30 on HIGGS its build is 0.28 s shorter, 1.46× faster in all.
+  at depth 30 on HIGGS its build is 0.25 s shorter, 1.42× faster in all.
 * **Memory cost of exactness:** ./tree keeps presorted 8-byte entries for every
   value: more VRAM than cuML on every dataset, less than XGBoost on MNIST8M.
 * **Depth:** against the GPU libraries the lead grows with depth (HIGGS:
-  3.0–3.2× at depth 10, 4.3× and 27.2× at depth 30), because their build
+  3.2–3.3× at depth 10, 4.2× and 28.1× at depth 30), because their build
   works per node. Against ./tree's own CPU backend it shrinks (HIGGS CART
   against epyc: 4× at depth 10, 1.1× unlimited), and depth 10 underfits
   ([PERFORMANCE.md](PERFORMANCE.md#october-2026-what-the-benchmarks-showed-mordor3-cluster)).

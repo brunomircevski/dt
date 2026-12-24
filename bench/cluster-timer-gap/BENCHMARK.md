@@ -2,6 +2,8 @@
 
 Until 2026-12-19 ./tree's `train total` was the sum of its phases (GPU setup, presort, build, prune). Since then it is one interval: from `trainTree()`'s start, with the input in memory and validated, to the finished tree, C4.5's pruning included; the process start, the CUDA context, loading, evaluation and freeing the tree's working memory stay outside ([src/app/trainer.h](../../src/app/trainer.h)). The phases are still reported; what lies between them is printed as `other` (the grower's construction and allocations, the split rules' tables, the steps between phases), and the phases plus `other` make the total (checked by `tests/check.sh`). The unix window that `--repeat` prints for the energy measurement is the same interval.
 
+**History since 2026-12-24:** every ./tree result but `--baseline`'s was measured again on 38f78b59 with the continuous timer ([bench/README.md](../README.md)), so the papers' numbers no longer rest on the bound below or on converted timelines (`--baseline` keeps the sum of its phases; its runs take over a minute).
+
 This folder measures `other` on the CPU, to decide which CPU results the change affects. ./tree 78835ff2, the papers' CPU protocol (fresh process per run, data in `/dev/shm`, 2 s CPU warm-up, interleaved, `--hash-trees`), 30 runs each, CART and C4.5 at depth ≤ 10:
 
 | Folder | Node, job | Threads | `other`, CART | `other`, C4.5 | share of the training time, CART / C4.5 |

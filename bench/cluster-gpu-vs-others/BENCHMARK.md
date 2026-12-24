@@ -2,12 +2,12 @@
 
 Training time of one depth-limited CART tree (depth ≤ 10, and on HIGGS also depth ≤ 30; no pruning, every training row and feature) per fresh process, on hopper's H100 PCIe 80 GB (GPU 2) with every CPU of the node: ./tree `--gpu-only` and `--hybrid` (exact: every distinct value is a candidate split), cuML (128 quantile bins) and XGBoost (256 bins). The trees are comparable, not identical. The four tools run in one `bench/tools/run.py` per dataset, their runs interleaved in a new shuffled order each repetition; every run is a fresh process that trains exactly one tree (no warm-up fit; the data staged in `/dev/shm` and a 2 s CPU warm-up before every process), so this is cold, one-tree latency, not the time per tree of repeated training. Every tool uploads its data through the same code (./tree's staging, pinned to the GPU's NUMA node). Every run records a timeline: when each phase of its timed training started and ended.
 
-**Data (2026-12-19, hopper job 507, 30 runs a case, ./tree built at 700de5b7, rows `78835ff2`):** [cluster-final-2026-12](../cluster-final-2026-12/BENCHMARK.md)`/vs-hopper-<data>`, all five GPU datasets (CART and, for ./tree, C4.5) and HIGGS at depth ≤ 30 (`vs-hopper-higgs-depth30`); the papers' GPU numbers. This folder holds the chart, its `summary.csv`, the 10-tree runs (`identical-forest/`, job 508) and this description. What changed on 2026-12-19: ./tree's training time is one continuous interval (before: the sum of its phases, 0.4–2 ms less on the GPU; [cluster-timer-gap](../cluster-timer-gap/BENCHMARK.md)); the libraries' uploader allocates its staging as ./tree does (18–26 ms of set-up on the five datasets, ./tree's 17–18 ms, instead of 52–58 ms); XGBoost runs with its default histogram cache on MNIST8M; VRAM is the peak within each tool's training window. **`--hybrid`** at the hand-off size measured best for hopper, dataset and depth limit (`bench/tools/handoff/handoff_rows.json`, run.py's default): 512 rows on HIGGS at depth ≤ 10 and ≤ 30, 2,048 on MNIST8M. Since 1f68e858 (proposal 5) its hand-off buffers share the upload block, so its set-up is `--gpu-only`'s. Earlier runs: jobs 420–421 (2026-12-18) and `one-tree/` (job 341, 2026-12-16) at 9ca7d60d; 2026-11-30 (jobs 240 and 248) at bc69f7ed; job 789 of 2026-11-23 at dcae0de6; jobs 397 and 410 of 2026-11-18 at 2c9ff876. The earlier protocol (each library uploading in its own way, a warm variant, forests of 10, the A100 node) is in git history up to 8ba60fae.
+**Data (2026-12-22, hopper jobs 634 and 641, 30 runs a case, ./tree 38f78b59):** [cluster-final-2026-12](../cluster-final-2026-12/BENCHMARK.md)`/vs-hopper-<data>`, all five GPU datasets (CART and, for ./tree, C4.5) and HIGGS at depth ≤ 30 (`vs-hopper-higgs-depth30`); the papers' GPU numbers ([which job ran what](../tools/cluster/README.md#the-rerun-on-38f78b59-2026-12-22-to-24)). This folder holds the chart, its `summary.csv`, the 10-tree runs (`identical-forest/`, job 508 of 2026-12-19, not rerun: it has no ./tree runs) and this description. 38f78b59 has a faster presort and split search on the GPU, with the same trees. What changed on 2026-12-19: ./tree's training time is one continuous interval (before: the sum of its phases, 0.4–2 ms less on the GPU; [cluster-timer-gap](../cluster-timer-gap/BENCHMARK.md)); the libraries' uploader allocates its staging as ./tree does (18–26 ms of set-up on the five datasets, ./tree's 17–18 ms, instead of 52–58 ms); XGBoost runs with its default histogram cache on MNIST8M; VRAM is the peak within each tool's training window. **`--hybrid`** at the hand-off size measured best for hopper, dataset and depth limit (`bench/tools/handoff/handoff_rows.json`, run.py's default): 512 rows on HIGGS at depth ≤ 10 and ≤ 30, 2,048 on MNIST8M. Since 1f68e858 (proposal 5) its hand-off buffers share the upload block, so its set-up is `--gpu-only`'s. Earlier runs: job 507 (2026-12-19, ./tree 78835ff2) at 11028a41; jobs 420–421 (2026-12-18) and `one-tree/` (job 341, 2026-12-16) at 9ca7d60d; 2026-11-30 (jobs 240 and 248) at bc69f7ed; job 789 of 2026-11-23 at dcae0de6; jobs 397 and 410 of 2026-11-18 at 2c9ff876. The earlier protocol (each library uploading in its own way, a warm variant, forests of 10, the A100 node) is in git history up to 8ba60fae.
 
 ![One CART tree per fresh process on the H100: each tool's phases, ./tree, cuML and XGBoost, HIGGS and MNIST8M at depth ≤ 10, HIGGS at depth ≤ 30](chart.png)
 
 ```bash
-bench/tools/cluster/final.sh -k gpulibs   # queues the runs on hopper (needs ~/gpu-dt-bench/venv and bench/tools/.tools/libuploader.so)
+bench/tools/cluster/rerun.py --submit      # queues these runs with all the others (needs ~/gpu-dt-bench/venv and bench/tools/.tools/libuploader.so)
 bench/tools/cluster/charts.sh             # among them gpu_steps_chart.py: chart.png, summary.csv
 ```
 
@@ -17,116 +17,116 @@ bench/tools/cluster/charts.sh             # among them gpu_steps_chart.py: chart
 
 | | ./tree --gpu-only (exact) | ./tree --hybrid (exact) | cuML 26.10 (128 bins) | XGBoost 3.4.1 (256 bins) |
 |---|--:|--:|--:|--:|
-| HIGGS | **0.141** ± 0.010 | 0.141 ± 0.010 | 0.456 ± 0.011 (3.2×) | 0.424 ± 0.014 (3.0×) |
-| MNIST8M | **1.893** ± 0.095 | 1.919 ± 0.105 | 5.375 ± 0.081 (2.8×) | 6.572 ± 0.119 (3.5×) |
-| test accuracy, nodes, VRAM, RAM: HIGGS | 70.52%, 2,029, 2.8 GiB, 1.5 GiB | 70.52%, 2,029, 3.3 GiB, 1.5 GiB | 70.48%, 2,039, 1.9 GiB, 2.2 GiB | 70.53%, 2,031, 2.7 GiB, 2.0 GiB |
-| MNIST8M | 84.51%, 2,047, 49 GiB, 24.1 GiB | 84.51%, 2,047, 49 GiB, 24.0 GiB | 84.55%, 2,047, 25 GiB, 24.7 GiB | 84.51%, 2,047, 73 GiB, 25.4 GiB |
+| HIGGS | 0.132 ± 0.009 | **0.131** ± 0.009 | 0.439 ± 0.013 (3.3×) | 0.422 ± 0.013 (3.2×) |
+| MNIST8M | **1.487** ± 0.106 | 1.517 ± 0.119 | 5.316 ± 0.076 (3.6×) | 6.584 ± 0.108 (4.4×) |
+| test accuracy, nodes, VRAM, RAM: HIGGS | 70.52%, 2,029, 2.8 GiB, 1.5 GiB | 70.52%, 2,029, 3.3 GiB, 1.5 GiB | 70.48%, 2,039, 2.0 GiB, 2.3 GiB | 70.53%, 2,031, 2.7 GiB, 2.1 GiB |
+| MNIST8M | 84.51%, 2,047, 48 GiB, 24.1 GiB | 84.51%, 2,047, 49 GiB, 24.0 GiB | 84.55%, 2,047, 25 GiB, 24.8 GiB | 84.51%, 2,047, 73 GiB, 25.4 GiB |
 
 **The phases explain the totals; they are not equal components.** Each tool's phases have its own boundaries: ./tree allocates all its device memory in its set-up and presorts in its prepare phase, the libraries allocate theirs inside their later phases, and cuML computes its bins inside its build. Each recorded section from its start to its end, in milliseconds since the timer started (means of 30 runs); sections that overlap ran at the same time (`summary.csv` has every section):
 
 | HIGGS | ./tree --gpu-only | ./tree --hybrid | cuML | XGBoost |
 |---|--:|--:|--:|--:|
-| staging buffers, copy threads | 0–18 | 0–18 | 0–18 | 0–19 |
-| device memory | 18–23 | 18–24 | | |
-| upload | 23–52 | 24–53 | 18–48 | 19–46 |
-| presort (GPU kernels) | 28–53 | 29–53 | | |
-| x·log x table, its copy | 52–53, 53–79 | 53–54, 54–80 | | |
-| input checks / quantile binning | | | 48–164 | 46–181 |
-| build | 80–141 | 80–141 | 164–456 | 182–424 |
-| CPU build (subtrees) | | 126–140 | | |
+| staging buffers, copy threads | 0–17 | 0–17 | 0–19 | 0–19 |
+| device memory | 17–23 | 17–23 | | |
+| upload | 23–55 | 23–54 | 19–48 | 19–48 |
+| presort (GPU kernels) | 30–55 | 30–55 | | |
+| x·log x table, its copy | 55–56, 56–82 | 54–56, 56–81 | | |
+| input checks / quantile binning | | | 48–148 | 48–182 |
+| build | 82–132 | 81–131 | 148–438 | 182–422 |
+| CPU build (subtrees) | | 117–129 | | |
 
 | MNIST8M | ./tree --gpu-only | ./tree --hybrid | cuML | XGBoost |
 |---|--:|--:|--:|--:|
-| staging buffers, copy threads | 0–17 | 0–17 | 0–21 | 0–19 |
+| staging buffers, copy threads | 0–17 | 0–17 | 0–22 | 0–20 |
 | device memory | 17–23 | 17–24 | | |
-| upload | 23–542 | 24–567 | 21–588 | 19–537 |
-| presort (GPU kernels) | 26–543 | 27–568 | | |
-| x·log x table, its copy | 542–543, 543–559 | 568–568, 568–587 | | |
-| input checks / quantile binning | | | 588–802 | 537–2,864 |
-| build | 560–1,893 | 588–1,919 | 802–5,366 | 2,864–6,569 |
-| CPU build (subtrees) | | 1,504–1,872 | | |
+| upload | 23–562 | 24–591 | 22–567 | 20–524 |
+| presort (GPU kernels) | 28–562 | 28–592 | | |
+| x·log x table, its copy | 562–562, 562–580 | 592–592, 592–612 | | |
+| input checks / quantile binning | | | 567–747 | 524–2,856 |
+| build | 580–1,487 | 612–1,518 | 747–5,306 | 2,856–6,580 |
+| CPU build (subtrees) | | 1,231–1,499 | | |
 
 **The chart** draws the same phase names for every tool, each with that tool's boundaries: set-up, upload, prepare, build; `--hybrid` also its CPU build. ./tree's sections are merged into them: set-up = staging buffers + device memory; prepare = the presort + the x·log x table and its copy (and the presort's finish). A phase in pieces that do not touch would be drawn in pieces, labelled with their sum. The depth ≤ 30 panel's axis skips the stretches where nothing ends (// on the axis, ··· in the bars that cross them).
 
-- **Totals:** `./tree --gpu-only` trains its exact tree 2.8–3.2× faster than cuML and 3.0–3.5× faster than XGBoost on HIGGS and MNIST8M, from the same host data through the same upload (on all five datasets: 1.9–3.7×, [below](#all-five-datasets)).
-- **Where the time goes:** most of the libraries' time is in their build (cuML 291 ms and 4.56 s, XGBoost 242 ms and 3.70 s, against ./tree's 61 ms and 1.33 s) and in XGBoost's binning (135 ms and 2.32 s). These phases are not like for like: cuML's build also allocates its working memory, and ./tree's build starts from columns already presorted.
-- **The same set-up for every tool:** 17–21 ms of staging buffers and copy threads (one 128 MiB huge-page block registered with CUDA, the same code), then ./tree's 6 ms of device memory. Until 2026-12-19 the libraries' uploader took 52–58 ms for its 4 `cudaMallocHost` buffers.
-- **The presort hides inside the upload:** its first kernel starts 3–5 ms after the upload starts (the first attribute has to arrive), and its last one ends within 1 ms of the upload's end. On MNIST8M the upload takes 0.52–0.57 s for every tool (25.4 GB; hopper's upload is bimodal from run to run, 0.47–0.51 s or about 1.5 s). Without the overlap the presort would come after the upload.
-- **The x·log x table's copy costs 16–26 ms** (18% of HIGGS `--gpu-only`), computing it about 1 ms: a 512 KB `cudaMemcpyAsync` from pageable memory, which the host waits for. Small enough to leave as it is.
-- **--hybrid against --gpu-only:** the same set-up and upload, and at depth 10 the same total within 5% on every dataset. Its CPU build runs during the last levels (HIGGS for 14 ms, MNIST8M for 368 ms) and ends before the GPU build does: at depth 10 it gains nothing on these datasets.
-- **cuML's prepare (117–214 ms)** is its input checks: the NaN/inf scan, the classes and the lazy loading of the kernels it uses. Its binning is inside its build: `nsys` shows that cuML computes its 128 quantiles from a row sample in about 0.2 ms of GPU time, and 98% of its build's GPU time is `buildHistogramsKernel`.
-- **XGBoost's prepare is its quantile binning** (`QuantileDMatrix`, then freeing the raw device copy): 135 ms on HIGGS, 2.33 s on MNIST8M (784 attributes).
+- **Totals:** `./tree --gpu-only` trains its exact tree 3.3–3.6× faster than cuML and 3.2–4.4× faster than XGBoost on HIGGS and MNIST8M, from the same host data through the same upload (on all five datasets: 2.2–4.4×, [below](#all-five-datasets)).
+- **Where the time goes:** most of the libraries' time is in their build (cuML 290 ms and 4.56 s, XGBoost 240 ms and 3.72 s, against ./tree's 50 ms and 0.91 s) and in XGBoost's binning (134 ms and 2.33 s). These phases are not like for like: cuML's build also allocates its working memory, and ./tree's build starts from columns already presorted.
+- **The same set-up for every tool:** 17–22 ms of staging buffers and copy threads (one 128 MiB huge-page block registered with CUDA, the same code), then ./tree's 6 ms of device memory. Until 2026-12-19 the libraries' uploader took 52–58 ms for its 4 `cudaMallocHost` buffers.
+- **The presort hides inside the upload:** its first kernel starts 4–7 ms after the upload starts (the first attribute has to arrive), and its last one ends within 1 ms of the upload's end. On MNIST8M the upload takes 0.50–0.57 s for every tool (25.4 GB; hopper's upload is bimodal from run to run, about 0.47 or 0.69 s). Without the overlap the presort would come after the upload.
+- **The x·log x table's copy costs 17–26 ms** (19% of HIGGS `--gpu-only`), computing it about 1 ms: a 512 KB `cudaMemcpyAsync` from pageable memory, which the host waits for. Small enough to leave as it is.
+- **--hybrid against --gpu-only:** the same set-up and upload, and at depth 10 the same total within 5% on every dataset. Its CPU build runs during the last levels (HIGGS for 12 ms, MNIST8M for 268 ms) and ends before the GPU build does: at depth 10 it gains nothing on these datasets.
+- **cuML's prepare (100–180 ms)** is its input checks: the NaN/inf scan, the classes and the lazy loading of the kernels it uses. Its binning is inside its build: `nsys` shows that cuML computes its 128 quantiles from a row sample in about 0.2 ms of GPU time, and 98% of its build's GPU time is `buildHistogramsKernel`.
+- **XGBoost's prepare is its quantile binning** (`QuantileDMatrix`, then freeing the raw device copy): 134 ms on HIGGS, 2.33 s on MNIST8M (784 attributes).
 - **Similar trees, not identical:** XGBoost's tree on MNIST8M is ./tree's tree (2,047 nodes, the same test accuracy); cuML's has the same size. On HIGGS the libraries' trees differ in a few nodes because of their bins (2,039 and 2,031 against 2,029). Test accuracy is within 0.05 points.
-- **VRAM (peak within the training window):** ./tree keeps presorted 8-byte entries for every value (49 GiB on MNIST8M). cuML keeps its bins and needs half as much. XGBoost needs the most (73 GiB) for its multi-output histograms (10 classes × 784 attributes × 256 bins per node) and its default histogram cache; limiting the cache to 128 nodes (until 2026-12-19) saved 6 GiB and cost it 0.8 s of build.
-- **RAM:** every tool holds the training data once, float32 column-major (MNIST8M 25.4 GB, 23.7 GiB): there ./tree needs 24.0–24.1 GiB, cuML 24.7 GiB and XGBoost 25.4 GiB; on HIGGS ./tree 1.5 GiB, the libraries 2.0–2.2 GiB. Until 6febb630 the libraries' numbers counted the data twice (47.4 GiB on MNIST8M).
+- **VRAM (peak within the training window):** ./tree keeps presorted 8-byte entries for every value (48 GiB on MNIST8M). cuML keeps its bins and needs half as much. XGBoost needs the most (73 GiB) for its multi-output histograms (10 classes × 784 attributes × 256 bins per node) and its default histogram cache; limiting the cache to 128 nodes (until 2026-12-19) saved 6 GiB and cost it 0.8 s of build.
+- **RAM:** every tool holds the training data once, float32 column-major (MNIST8M 25.4 GB, 23.7 GiB): there ./tree needs 24.0–24.1 GiB, cuML 24.8 GiB and XGBoost 25.4 GiB; on HIGGS ./tree 1.5 GiB, the libraries 2.1–2.3 GiB. Until 6febb630 the libraries' numbers counted the data twice (47.4 GiB on MNIST8M).
 
 ## All five datasets
 
-The papers' GPU numbers: [cluster-final-2026-12](../cluster-final-2026-12/BENCHMARK.md), job 507 (2026-12-19), 30 runs a case. Mean ± standard deviation in seconds (× slower than `./tree --gpu-only`; VRAM: the peak within the training window):
+The papers' GPU numbers: [cluster-final-2026-12](../cluster-final-2026-12/BENCHMARK.md), jobs 634 and 641 (2026-12-22), 30 runs a case. Mean ± standard deviation in seconds (× slower than `./tree --gpu-only`; VRAM: the peak within the training window):
 
 | CART, depth ≤ 10 | ./tree --gpu-only | ./tree --hybrid | cuML | XGBoost | VRAM (GiB): ./tree, cuML, XGBoost | test accuracy: ./tree, cuML, XGBoost |
 |---|--:|--:|--:|--:|--:|--:|
-| SUSY | **0.082** ± 0.012 | 0.083 ± 0.011 | 0.242 ± 0.005 (3.0×) | 0.305 ± 0.008 (3.7×) | 1.1, 0.9, 1.9 | 79.01, 79.09, 79.07 |
-| HIGGS | **0.141** ± 0.010 | 0.141 ± 0.010 | 0.456 ± 0.011 (3.2×) | 0.424 ± 0.014 (3.0×) | 2.8, 1.9, 2.7 | 70.52, 70.48, 70.53 |
-| MNIST8M | **1.89** ± 0.095 | 1.92 ± 0.105 | 5.38 ± 0.081 (2.8×) | 6.57 ± 0.119 (3.5×) | 48.6, 24.8, 73.4 | 84.51, 84.55, 84.51 |
-| ECBDL'14 15M | **2.38** ± 0.121 | 2.40 ± 0.134 | 4.52 ± 0.100 (1.9×) | 4.57 ± 0.066 (1.9×) | 72.1, 36.3, 53.7 | 98.31, 98.23, 98.30 |
-| SOREL 4M | 2.49 ± 0.199 | **2.44** ± 0.206 | 4.90 ± 0.082 (2.0×) | 5.62 ± 0.077 (2.3×) | 72.5, 36.2, 53.8 | 92.57, 92.63, 92.75 |
+| SUSY | **0.082** ± 0.011 | 0.084 ± 0.011 | 0.234 ± 0.026 (2.8×) | 0.300 ± 0.009 (3.6×) | 1.1, 0.9, 1.9 | 79.01, 79.09, 79.07 |
+| HIGGS | 0.132 ± 0.009 | **0.131** ± 0.009 | 0.439 ± 0.013 (3.3×) | 0.422 ± 0.013 (3.2×) | 2.8, 2.0, 2.7 | 70.52, 70.48, 70.53 |
+| MNIST8M | **1.49** ± 0.106 | 1.52 ± 0.119 | 5.32 ± 0.076 (3.6×) | 6.58 ± 0.108 (4.4×) | 48.4, 24.8, 73.4 | 84.51, 84.55, 84.51 |
+| ECBDL'14 15M | **2.05** ± 0.122 | 2.07 ± 0.143 | 4.48 ± 0.098 (2.2×) | 4.54 ± 0.075 (2.2×) | 71.6, 36.2, 53.7 | 98.31, 98.23, 98.30 |
+| SOREL 4M | 2.22 ± 0.191 | **2.14** ± 0.203 | 4.96 ± 0.101 (2.2×) | 5.70 ± 0.060 (2.6×) | 72.1, 36.3, 53.8 | 92.57, 92.63, 92.75 |
 
 | C4.5, depth ≤ 10 | ./tree --gpu-only | ./tree --hybrid |
 |---|--:|--:|
-| SUSY | 0.097 ± 0.013 | 0.093 ± 0.012 |
-| HIGGS | 0.163 ± 0.012 | 0.162 ± 0.009 |
-| MNIST8M | 1.93 ± 0.115 | 1.97 ± 0.115 |
-| ECBDL'14 15M | 2.40 ± 0.132 | 2.46 ± 0.140 |
-| SOREL 4M | 2.86 ± 0.191 | 2.84 ± 0.167 |
+| SUSY | 0.102 ± 0.010 | 0.100 ± 0.009 |
+| HIGGS | 0.163 ± 0.011 | 0.162 ± 0.010 |
+| MNIST8M | 1.83 ± 0.129 | 1.82 ± 0.119 |
+| ECBDL'14 15M | 2.32 ± 0.109 | 2.43 ± 0.148 |
+| SOREL 4M | 2.78 ± 0.166 | 2.78 ± 0.175 |
 
-- **./tree `--gpu-only` is 1.9–3.7× faster than cuML and XGBoost** on every dataset: 3.0–3.7× on SUSY and HIGGS, 2.8–3.5× on MNIST8M, 1.9–2.3× on ECBDL'14 15M and SOREL 4M (35 GiB of data each). `--hybrid` is within 5% of `--gpu-only` at depth 10.
-- **Against the runs of 2026-12-18** (jobs 420–421, the libraries' old staging): the libraries are 26–56 ms faster on SUSY and HIGGS (7–13%), 2–4% on ECBDL'14 15M and SOREL 4M; MNIST8M cuML within noise, XGBoost 0.78 s faster with its default histogram cache. ./tree's means moved by −1.2% to +6.9% (the continuous timer adds 0.6–1.5 ms; the rest is run-to-run spread, largest on SUSY), every tree the same (`--hash-trees`).
-- **The runs spread** up to 15% (standard deviation over mean) on SUSY and HIGGS, whose runs take 0.06–0.18 s, and up to 8.4% on the others; the libraries 1.4–3.4%. hopper's upload from host memory is bimodal (fast or slow from run to run), the likely cause of most of ./tree's spread.
+- **./tree `--gpu-only` is 2.2–4.4× faster than cuML and XGBoost** on every dataset: 2.8–3.6× on SUSY and HIGGS, 3.6–4.4× on MNIST8M, 2.2–2.6× on ECBDL'14 15M and SOREL 4M (35 GiB of data each). `--hybrid` is within 5% of `--gpu-only` at depth 10.
+- **Against the runs of 2026-12-19** (job 507, ./tree 78835ff2; the same protocol): ./tree's CART is 6% (HIGGS) to 21% (MNIST8M) faster, on SUSY the same; C4.5 up to 8% faster (SUSY 5–8% slower, 5–8 ms). The libraries, unchanged, are within 4% (cuML −4 to +1%, XGBoost −2 to +1%), every tree the same (`--hash-trees`).
+- **The runs spread** up to 14% (standard deviation over mean) on SUSY and HIGGS, whose runs take 0.06–0.17 s, and up to 9.5% on the others; the libraries 1.1–3.1%, but for cuML on SUSY, 11%: its first run took 0.368 s against 0.225–0.25 s (kept; it adds 2% to the mean). hopper's upload from host memory is bimodal (fast or slow from run to run), the likely cause of most of ./tree's spread.
 - **VRAM:** ./tree needs about twice cuML's on ECBDL'14 15M and SOREL 4M (72 against 36 GiB) and more than XGBoost (54 GiB); on MNIST8M XGBoost needs the most (73 GiB). Within the training window and over the whole process the peaks are the same for every tool (evaluation needs no more GPU memory).
 
 ## A deep tree: HIGGS, depth ≤ 30
 
-Where `--hybrid`'s CPU subtrees pay off: the tree has 2.2M nodes, most of them small. `cluster-final-2026-12/vs-hopper-higgs-depth30` (job 507), mean of 30 runs, in seconds (× slower than `./tree --gpu-only`; ± standard deviation):
+Where `--hybrid`'s CPU subtrees pay off: the tree has 2.2M nodes, most of them small. `cluster-final-2026-12/vs-hopper-higgs-depth30` (job 634), mean of 30 runs, in seconds (× slower than `./tree --gpu-only`; ± standard deviation):
 
 | HIGGS, depth ≤ 30 | ./tree --gpu-only (exact) | ./tree --hybrid (exact) | cuML 26.10 (128 bins) | XGBoost 3.4.1 (256 bins) |
 |---|--:|--:|--:|--:|
-| total | 0.883 ± 0.013 | **0.605** ± 0.023 (0.69×) | 3.75 ± 0.41 (4.3×) | 24.01 ± 0.08 (27.2×) |
-| test accuracy, nodes, VRAM | 68.77%, 2,158,499, 3.7 GiB | 68.77%, 2,158,499, 3.3 GiB | 68.19%, 2,609,289, 1.9 GiB | 68.19%, 2,340,295, 2.9 GiB |
+| total | 0.855 ± 0.020 | **0.602** ± 0.023 (0.70×) | 3.61 ± 0.31 (4.2×) | 24.02 ± 0.07 (28.1×) |
+| test accuracy, nodes, VRAM | 68.77%, 2,158,499, 3.6 GiB | 68.77%, 2,158,499, 3.3 GiB | 68.19%, 2,609,289, 1.9 GiB | 68.19%, 2,340,295, 2.9 GiB |
 
 | HIGGS, depth ≤ 30 (ms) | ./tree --gpu-only | ./tree --hybrid | cuML | XGBoost |
 |---|--:|--:|--:|--:|
-| staging buffers, copy threads | 0–18 | 0–18 | 0–20 | 0–21 |
+| staging buffers, copy threads | 0–18 | 0–18 | 0–20 | 0–22 |
 | device memory | 18–24 | 18–24 | | |
-| upload | 24–51 | 24–51 | 20–50 | 21–50 |
-| presort (GPU kernels) | 28–52 | 29–52 | | |
-| x·log x table, its copy | 51–52, 52–75 | 52–53, 53–74 | | |
-| input checks / quantile binning | | | 50–171 | 50–186 |
-| build | 76–883 | 74–605 | 171–3,753 | 186–24,008 |
-| CPU build (subtrees) | | 120–589 | | |
+| upload | 24–53 | 24–54 | 20–50 | 22–52 |
+| presort (GPU kernels) | 30–53 | 30–55 | | |
+| x·log x table, its copy | 53–54, 54–76 | 54–56, 56–79 | | |
+| input checks / quantile binning | | | 50–154 | 52–188 |
+| build | 77–855 | 79–602 | 154–3,606 | 188–24,019 |
+| CPU build (subtrees) | | 115–585 | | |
 
-- **--hybrid is 1.46× faster than --gpu-only:** its build takes 531 ms against 807 ms, because its CPUs build the small subtrees from 45 ms into the build to 17 ms before its end while the GPU goes on with the large nodes. (hybrid-vs-gpu-only measures 1.34× at this depth on hopper, 30 runs, with the same hand-off size.)
-- **The libraries fall far behind on a deep tree:** cuML 4.3× and XGBoost 27.2× slower than `--gpu-only`, against 2.8–3.5× at depth 10. Their build works per node (histograms of every node's rows over every attribute's bins), and this tree has a thousand times more nodes; ./tree's level costs grow with rows, not nodes. XGBoost's 23.8 s build is almost all of its time. cuML's runs spread by 11% here (3.4–4.5 s).
+- **--hybrid is 1.42× faster than --gpu-only:** its build takes 523 ms against 778 ms, because its CPUs build the small subtrees from 36 ms into the build to 18 ms before its end while the GPU goes on with the large nodes. (hybrid-vs-gpu-only measures 1.31× at this depth on hopper, 30 runs, with the same hand-off size.)
+- **The libraries fall far behind on a deep tree:** cuML 4.2× and XGBoost 28.1× slower than `--gpu-only`, against 3.2–4.4× at depth 10. Their build works per node (histograms of every node's rows over every attribute's bins), and this tree has a thousand times more nodes; ./tree's level costs grow with rows, not nodes. XGBoost's 23.8 s build is almost all of its time. cuML's runs spread by 8% here (3.4–4.4 s).
 - **Their trees differ more:** with only 128 or 256 candidate splits per attribute, cuML builds 21% and XGBoost 8% more nodes than the exact tree, and both test 0.58 points lower (68.19% against 68.77%).
 
 ## Best case for the libraries: 10 identical trees
 
 Both libraries are built for ensembles, where their set-up (input checks, binning, allocation, loading kernels) is paid once for many trees and cuML builds several trees at the same time. To measure what one more tree costs them, each library builds 1 tree and, in the same call, 10 identical trees (no bootstrap, all rows, all features): cuML `n_estimators=10, bootstrap=False, max_samples=1.0, max_features=1.0` with its default `n_streams=4` (1 for the one tree, as above); XGBoost `num_parallel_tree=10` in ONE boosting round. Everything else is as in the one-tree runs (bins 128/256, the depth limit, MNIST8M's multi-output tree with XGBoost's default histogram cache), with the same protocol: a fresh process per run, no warm-up, the CUDA context before the timer, the same staged upload. T1 and T10 are `train_seconds` from the same job, interleaved in a new shuffled order each repetition. Every forest was checked after its fit (not timed): all 10 trees give the same output on every test row (`identical_trees`, by treelite's per-tree prediction), and its test predictions are those of the one tree (equal `test_pred_sha1`).
 
-**Data (2026-12-19, job 508 on hopper, GPU 2, after job 507 on the same node, gpubench.py as job 507, 10 runs a case; every case fit in 80 GB):** `identical-forest/{higgs,mnist8m}/`. HIGGS at depth ≤ 30 (`identical-forest/higgs-depth30/`) is from job 735 (2026-12-01, the libraries' old staging, 35–40 ms more set-up: under 1% of its 4–235 s). Means in seconds; T10/10 is the time per tree of the forest, the marginal cost of a tree (T10 − T1)/9; ./tree `--gpu-only`'s total and its "build" section from `cluster-final-2026-12/vs-hopper-<data>` (job 507):
+**Data (2026-12-19, job 508 on hopper, GPU 2, after job 507 on the same node, gpubench.py as job 507, 10 runs a case; every case fit in 80 GB):** `identical-forest/{higgs,mnist8m}/`. HIGGS at depth ≤ 30 (`identical-forest/higgs-depth30/`) is from job 735 (2026-12-01, the libraries' old staging, 35–40 ms more set-up: under 1% of its 4–235 s). Means in seconds; T10/10 is the time per tree of the forest, the marginal cost of a tree (T10 − T1)/9; ./tree `--gpu-only`'s total and its "build" section from `cluster-final-2026-12/vs-hopper-<data>` (jobs 634 and 641):
 
 | Case | Library | T1 | T10 | T10/10 | per extra tree | ./tree --gpu-only total | its build | GPU-Only total ÷ T10/10 |
 |---|---|--:|--:|--:|--:|--:|--:|--:|
-| HIGGS, depth ≤ 10 | cuML | 0.473 | 2.725 | 0.272 | 0.250 | 0.141 | 0.061 | 0.52 |
-| | XGBoost | 0.439 | 0.749 | 0.075 | **0.034** | 0.141 | 0.061 | **1.88** |
-| MNIST8M, depth ≤ 10 | cuML | 5.283 | 45.66 | 4.566 | 4.486 | 1.893 | 1.333 | 0.41 |
-| | XGBoost | 6.584 | 34.13 | 3.413 | 3.061 | 1.893 | 1.333 | 0.55 |
-| HIGGS, depth ≤ 30 (job 735) | cuML | 4.316 | 30.47 | 3.047 | 2.906 | 0.883 | 0.807 | 0.29 |
-| | XGBoost | 24.09 | 235.2 | 23.52 | 23.46 | 0.883 | 0.807 | 0.04 |
+| HIGGS, depth ≤ 10 | cuML | 0.473 | 2.725 | 0.272 | 0.250 | 0.132 | 0.050 | 0.49 |
+| | XGBoost | 0.439 | 0.749 | 0.075 | **0.034** | 0.132 | 0.050 | **1.77** |
+| MNIST8M, depth ≤ 10 | cuML | 5.283 | 45.66 | 4.566 | 4.486 | 1.487 | 0.907 | 0.33 |
+| | XGBoost | 6.584 | 34.13 | 3.413 | 3.061 | 1.487 | 0.907 | 0.44 |
+| HIGGS, depth ≤ 30 (job 735) | cuML | 4.316 | 30.47 | 3.047 | 2.906 | 0.855 | 0.778 | 0.28 |
+| | XGBoost | 24.09 | 235.2 | 23.52 | 23.46 | 0.855 | 0.778 | 0.04 |
 
-- **Per tree of a 10-tree forest against ./tree's whole one-tree run:** ./tree `--gpu-only` is 1.8–2.4× faster than cuML on both datasets and than XGBoost on MNIST8M; on HIGGS at depth ≤ 10 XGBoost's tree costs 75 ms, 1.9× less than ./tree's 141 ms (the papers' comparison).
-- **cuML:** an extra tree costs 3.4–4.1× ./tree's tree building, even with 4 streams; its 10 trees take 5.8–8.6× its one tree, so the streams overlap little.
-- **XGBoost:** on HIGGS at depth ≤ 10 its extra tree (34 ms) is cheaper than ./tree's build (61 ms): most of its one-tree time is set-up, and 10 trees on 256 one-byte bins of 28 attributes are cheap. On MNIST8M (784 attributes, multi-output histograms) an extra tree costs 2.3× ./tree's build (3.06 s; 3.83 s with the 128-node cache of job 735), on the deep HIGGS tree 29×: its per-node histograms grow with the 2.3M nodes.
+- **Per tree of a 10-tree forest against ./tree's whole one-tree run:** ./tree `--gpu-only` is 2.1–3.1× faster than cuML on both datasets and 2.3× than XGBoost on MNIST8M; on HIGGS at depth ≤ 10 XGBoost's tree costs 75 ms, 1.8× less than ./tree's 132 ms (the papers' comparison).
+- **cuML:** an extra tree costs 3.7–5.0× ./tree's tree building, even with 4 streams; its 10 trees take 5.8–8.6× its one tree, so the streams overlap little.
+- **XGBoost:** on HIGGS at depth ≤ 10 its extra tree (34 ms) is cheaper than ./tree's build (50 ms): most of its one-tree time is set-up, and 10 trees on 256 one-byte bins of 28 attributes are cheap. On MNIST8M (784 attributes, multi-output histograms) an extra tree costs 3.4× ./tree's build (3.06 s; 3.83 s with the 128-node cache of job 735), on the deep HIGGS tree 30×: its per-node histograms grow with the 2.3M nodes.
 - VRAM with 10 trees: cuML 2.6 GiB (HIGGS), 26.3 GiB (MNIST8M), 2.6 GiB (HIGGS depth ≤ 30); XGBoost unchanged from one tree (2.7, 73.4, 3.3 GiB).
 
 Rerun it (after `bench/tools/cluster/build.sh` has built `bench/tools/.tools/libuploader.so` and `rusage`; protocols `cart_depth<d>_trees10` in `bench/tools/benchlib.py`), a plan for `bench/tools/cluster/batch.sh`, submitted with `sbatch -p hopper -w hopper --exclusive -t 4:00:00 -o <log> bench/tools/cluster/batch.sh <plan>` (job 508 took 47 min for HIGGS and MNIST8M; job 735 with depth ≤ 30 2 h):

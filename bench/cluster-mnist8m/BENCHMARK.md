@@ -8,7 +8,7 @@
 - **Protocols:** depth ≤ 10, CART (gini) and C4.5 (gain ratio), both without pruning.
 - **Runs:** CUDA `--hybrid` and `--gpu-only` on hopper (H100) and ampere (A100 80 GB), with every CPU of the node; on epyc (2× EPYC 9255) and dell (2× Xeon Gold 6542Y): `--parallel` on both sockets (48 threads), `--optimized` and `--baseline` (one thread). Each run is a fresh process; the cases run in a shuffled, interleaved order. 30 runs a case, 10 for the one-thread runs that take minutes to hours. Since 2026-12-16 each run reads its dataset from RAM (`/dev/shm`) and its CPUs are kept busy for 2 s right before it, untimed ([bench/tools/README.md](../tools/README.md#how-time-is-measured)).
 - **The papers' epyc and hopper numbers** come from [cluster-final-2026-12](../cluster-final-2026-12/BENCHMARK.md) where it has the case (hopper's GPU runs measured together with cuML and XGBoost; epyc's one- and 48-thread times from [cluster-cpu-scaling](../cluster-cpu-scaling/BENCHMARK.md)), else from here.
-- **Builds:** ./tree 76aaaabc for the 30-run cases (2026-12-16/17: CUDA on hopper, job 341, and ampere, job 344; `--parallel` on epyc2 (measured in [cluster-cpu-vs-others](../cluster-cpu-vs-others/BENCHMARK.md), copied here, `FROM.txt`) and dell4, job 348). `--optimized` is from 2026-11-17 (82745fb5, epyc2 job 295 and dell2 job 296, 10 runs, the data from NFS, no per-run warm-up); the CPU code changed since (December proposals 7 and 14), so the papers take epyc's one-thread time from [cluster-cpu-scaling](../cluster-cpu-scaling/BENCHMARK.md) (76aaaabc: 111 s against 115 s here). `--baseline` is from 2026-11-10/11 (f1fe270e on epyc, ce907ddf on dell): its code has not changed since 2026-11-02, so it stands. The 10-run results the December runs replace are in git at bc69f7ed. GPU runs time ./tree's GPU setup (kernel loading, memory pool, page-locked staging buffers, copy threads, and for `--hybrid` its hand-off buffers); only the bare CUDA context is untimed, as for every GPU tool.
+- **Builds:** ./tree 38f78b59 for every case but `--baseline` (2026-12-22 to 24: CUDA on hopper, job 641, and ampere, job 635; `--parallel` and `--optimized` on epyc2, job 1094 (measured in [cluster-cpu-vs-others](../cluster-cpu-vs-others/BENCHMARK.md), copied here, `FROM.txt`), and dell4, job 716; [which job ran what](../tools/cluster/README.md#the-rerun-on-38f78b59-2026-12-22-to-24)). `--baseline` is from 2026-11-10/11 (f1fe270e on epyc, ce907ddf on dell): its code has not changed since 2026-11-02, so it stands. The results the December runs replace are in git at 11028a41. GPU runs time ./tree's GPU setup (kernel loading, memory pool, page-locked staging buffers, copy threads, and for `--hybrid` its hand-off buffers); only the bare CUDA context is untimed, as for every GPU tool.
 - **Measured:** ./tree's training time (presort, build; not reading the CSV), peak RAM while training, peak VRAM; the tree's test and training accuracy, nodes, depth and SHA-256.
 - **Chart:** `chart.png`, `bench/tools/testset_chart.py` (log scale).
 
@@ -18,10 +18,10 @@ Every run of a case grew the same tree (the same `tree_sha256`), the same as in 
 
 ![chart](chart.png)
 
-- **Speed:** GPU only on the H100 takes 2.05 s (CART) and 2.08 s (C4.5), 1.45–1.50× faster than epyc's `--parallel` (2.97 and 3.10 s); hybrid 1.93 and 1.95 s. The A100 takes 2.88–2.92 s, as fast as epyc. dell's `--parallel` on a 512 GB node takes 6.65 and 7.54 s, 2.2–2.4× epyc. 784 features keep the CPU close to the GPUs.
-- **Optimized and baseline:** `--optimized` takes 115 s (CART) and 114 s (C4.5) on epyc, 37–39× `--parallel`, and 205 s and 207 s on dell. `--baseline` takes 1,896–2,166 s: 16–17× `--optimized` on epyc, 10× on dell.
+- **Speed:** GPU only on the H100 takes 1.62 s (CART) and 1.95 s (C4.5), 1.4–1.8× faster than epyc's `--parallel` (2.86 and 2.77 s); hybrid 1.51 and 1.81 s. The A100 takes 2.32 s (CART, 1.2× faster than epyc) and 2.76–2.77 s (C4.5, as fast as epyc). dell's `--parallel` on a 512 GB node takes 6.49 and 6.27 s, 2.3× epyc. 784 features keep the CPU close to the GPUs.
+- **Optimized and baseline:** `--optimized` takes 112 s (CART) and 108 s (C4.5) on epyc, 39× `--parallel`, and 202 s and 199 s on dell. `--baseline` takes 1,896–2,166 s: 17–18× `--optimized` on epyc, 11× on dell.
 - **Accuracy:** CART 84.5% on the test set, C4.5 74.7%. Test accuracy is above training accuracy: the training digits are distorted copies, harder than the original test digits.
-- **Memory:** VRAM 48.5–48.9 GB. GPU only and hybrid need 24 GB of RAM, `--parallel` 74 GB, `--optimized` 71 GB, `--baseline` 24 GB.
+- **Memory:** VRAM 48.5–48.8 GB. GPU only and hybrid need 24 GB of RAM, `--parallel` 74 GB, `--optimized` 71 GB, `--baseline` 24 GB.
 
 | Protocol | test acc | train acc | nodes | depth |
 |---|---|---|---|---|
@@ -32,11 +32,11 @@ Every run of a case grew the same tree (the same `tree_sha256`), the same as in 
 |---|---|---|---|---|---|
 | epyc, --baseline, one thread | 10 | 1,896 s | 1,980 s | 23.8 | – |
 | dell, --baseline, one thread | 10 | 2,130 s | 2,166 s | 23.8 | – |
-| epyc, --optimized, one thread | 10 | 115 s | 114 s | 71.1 | – |
-| dell, --optimized, one thread | 10 | 205 s | 207 s | 71.1 | – |
-| epyc, parallel, both sockets | 30 | 2.97 s | 3.1 s | 74.0 | – |
-| dell, parallel, both sockets | 30 | 6.65 s | 7.54 s | 74.0 | – |
-| hopper, CUDA hybrid | 30 | 1.93 s | 1.95 s | 24.0 | 48.7 |
-| ampere, CUDA hybrid | 30 | 2.91 s | 2.88 s | 24.1 | 48.9 |
-| hopper, CUDA, GPU only | 30 | 2.05 s | 2.08 s | 24.1 | 48.6 |
-| ampere, CUDA, GPU only | 30 | 2.92 s | 2.91 s | 24.1 | 48.5 |
+| epyc, --optimized, one thread | 10 | 112 s | 108 s | 71.1 | – |
+| dell, --optimized, one thread | 10 | 202 s | 199 s | 71.1 | – |
+| epyc, parallel, both sockets | 30 | 2.86 s | 2.77 s | 74.0 | – |
+| dell, parallel, both sockets | 30 | 6.49 s | 6.27 s | 74.0 | – |
+| hopper, CUDA hybrid | 30 | 1.51 s | 1.81 s | 24.0 | 48.7 |
+| ampere, CUDA hybrid | 30 | 2.32 s | 2.76 s | 24.1 | 48.8 |
+| hopper, CUDA, GPU only | 30 | 1.62 s | 1.95 s | 24.1 | 48.5 |
+| ampere, CUDA, GPU only | 30 | 2.32 s | 2.77 s | 24.1 | 48.5 |

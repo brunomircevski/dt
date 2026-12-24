@@ -8,7 +8,7 @@
 - **Protocols:** depth ≤ 10, CART (gini) and C4.5 (gain ratio), both without pruning.
 - **Runs:** CUDA `--hybrid` and `--gpu-only` on hopper (H100) and ampere (A100 80 GB), with every CPU of the node; on epyc (2× EPYC 9255) and dell (2× Xeon Gold 6542Y): `--parallel` on both sockets (48 threads), `--optimized` and `--baseline` (one thread). Each run is a fresh process; the cases run in a shuffled, interleaved order. 30 runs a case, 10 for the one-thread runs that take minutes to hours. Since 2026-12-16 each run reads its dataset from RAM (`/dev/shm`) and its CPUs are kept busy for 2 s right before it, untimed ([bench/tools/README.md](../tools/README.md#how-time-is-measured)).
 - **The papers' epyc and hopper numbers** come from [cluster-final-2026-12](../cluster-final-2026-12/BENCHMARK.md) where it has the case (hopper's GPU runs measured together with cuML and XGBoost; epyc's one- and 48-thread CART and C4.5 from [cluster-cpu-scaling](../cluster-cpu-scaling/BENCHMARK.md), so the table and the scaling figure match), else from here.
-- **Builds:** ./tree 76aaaabc for the 30-run cases (2026-12-16/17: CUDA on hopper, job 341, and ampere, job 344; `--parallel` on epyc2 (measured in [cluster-cpu-vs-others](../cluster-cpu-vs-others/BENCHMARK.md), copied here, `FROM.txt`) and dell4, job 348; `--optimized` on epyc2, job 347, and dell2, job 350). `--baseline` is from 2026-11-17 (8fe0c73d): its code has not changed since 2026-11-02, so it stands. The 10-run results the December runs replace are in git at bc69f7ed. GPU runs time ./tree's GPU setup (kernel loading, memory pool, page-locked staging buffers, copy threads, and for `--hybrid` its hand-off buffers); only the bare CUDA context is untimed, as for every GPU tool.
+- **Builds:** ./tree 38f78b59 for every case but `--baseline` (2026-12-22 to 24: CUDA on hopper, job 641, and ampere, job 635; `--parallel` on epyc2, job 1094 (measured in [cluster-cpu-vs-others](../cluster-cpu-vs-others/BENCHMARK.md), copied here, `FROM.txt`), and dell2, job 715; `--optimized` on epyc1, job 1063, and dell2, job 715; [which job ran what](../tools/cluster/README.md#the-rerun-on-38f78b59-2026-12-22-to-24)). `--baseline` is from 2026-11-17 (8fe0c73d): its code has not changed since 2026-11-02, so it stands. The results the December runs replace are in git at 11028a41. GPU runs time ./tree's GPU setup (kernel loading, memory pool, page-locked staging buffers, copy threads, and for `--hybrid` its hand-off buffers); only the bare CUDA context is untimed, as for every GPU tool.
 - **Measured:** ./tree's training time (presort, build; not reading the CSV), peak RAM while training, peak VRAM; the tree's test and training accuracy, nodes, depth and SHA-256.
 - **Chart:** `chart.png`, `bench/tools/testset_chart.py` (log scale).
 
@@ -18,8 +18,8 @@ Every run of a case grew the same tree (the same `tree_sha256`). The tables give
 
 ![chart](chart.png)
 
-- **Speed:** GPU only on the H100 takes 136 ms (CART) and 158 ms (C4.5), 2.2× faster than epyc's `--parallel` (305 and 341 ms); hybrid 139 and 163 ms, as fast at depth 10. The A100 takes 180 and 204 ms (hybrid 182 and 206 ms). dell (a 512 GB node) takes 540 and 665 ms, 1.8–2.0× epyc.
-- **Optimized and baseline:** `--optimized` takes 7.89 s (CART) and 7.43 s (C4.5) on epyc, 22–26× `--parallel`, and 12.8 s and 12.6 s on dell. `--baseline` takes 237–259 s on both: 30–35× `--optimized` on epyc, 19–20× on dell.
+- **Speed:** GPU only on the H100 takes 130 ms (CART) and 157 ms (C4.5), 2.1–2.4× faster than epyc's `--parallel` (304 and 335 ms); hybrid 129 and 160 ms, as fast at depth 10. The A100 takes 165 and 204 ms (hybrid 166 and 204 ms). dell (a 512 GB node) takes 537 and 640 ms, 1.8–1.9× epyc.
+- **Optimized and baseline:** `--optimized` takes 7.82 s (CART) and 7.34 s (C4.5) on epyc, 22–26× `--parallel`, and 12.9 s and 12.5 s on dell. `--baseline` takes 237–259 s on both: 30–35× `--optimized` on epyc, 19–21× on dell.
 - **Accuracy:** CART reaches 70.5% on the test set, C4.5 63.7%.
 - **Memory:** VRAM 2.8 GB for GPU only, 3.2–3.3 GB for hybrid (its hand-off buffers). GPU only and hybrid need 1.5 GB of RAM, `--parallel` 5.7 GB, `--optimized` 3.5 GB, `--baseline` 1.4 GB.
 
@@ -32,11 +32,11 @@ Every run of a case grew the same tree (the same `tree_sha256`). The tables give
 |---|---|---|---|---|---|
 | epyc, --baseline, one thread | 10 | 237 s | 259 s | 1.4 | – |
 | dell, --baseline, one thread | 10 | 241 s | 258 s | 1.4 | – |
-| epyc, --optimized, one thread | 30 | 7.89 s | 7.43 s | 3.5 | – |
-| dell, --optimized, one thread | 30 | 12.8 s | 12.6 s | 3.5 | – |
-| epyc, parallel, both sockets | 30 | 305 ms | 341 ms | 5.7 | – |
-| dell, parallel, both sockets | 30 | 540 ms | 665 ms | 5.7 | – |
-| hopper, CUDA hybrid | 30 | 139 ms | 163 ms | 1.5 | 3.3 |
-| ampere, CUDA hybrid | 30 | 182 ms | 206 ms | 1.4 | 3.2 |
-| hopper, CUDA, GPU only | 30 | 136 ms | 158 ms | 1.5 | 2.8 |
-| ampere, CUDA, GPU only | 30 | 180 ms | 204 ms | 1.5 | 2.8 |
+| epyc, --optimized, one thread | 30 | 7.82 s | 7.34 s | 3.5 | – |
+| dell, --optimized, one thread | 30 | 12.9 s | 12.5 s | 3.5 | – |
+| epyc, parallel, both sockets | 30 | 304 ms | 335 ms | 5.7 | – |
+| dell, parallel, both sockets | 30 | 537 ms | 640 ms | 5.7 | – |
+| hopper, CUDA hybrid | 30 | 129 ms | 160 ms | 1.5 | 3.3 |
+| ampere, CUDA hybrid | 30 | 166 ms | 204 ms | 1.5 | 3.2 |
+| hopper, CUDA, GPU only | 30 | 130 ms | 157 ms | 1.5 | 2.8 |
+| ampere, CUDA, GPU only | 30 | 165 ms | 204 ms | 1.5 | 2.8 |
