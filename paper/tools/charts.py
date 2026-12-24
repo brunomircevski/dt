@@ -8,7 +8,6 @@ from the benchmark results in bench/.
 
 import csv
 import json
-import re
 import shutil
 import statistics
 import sys
@@ -101,7 +100,7 @@ def summary(path):
     if not f.exists():
         return rows
     table = list(csv.DictReader(open(f)))
-    USED.append(B.rows_out_of_date([{"impl": i} for i in {r["impl"] for r in table}] or [{}],
+    USED.append(B.rows_out_of_date(B.summary_rows(path) or [{"impl": i} for i in {r["impl"] for r in table}] or [{}],
                                    json.load(open(path / "machine.json"))))  # impl: --simple's own rule
     for r in table:
         if r["status"] != "ok":
@@ -292,10 +291,8 @@ def power_rows(folder=POWER):
                     v[k] = x
             key = dict(P_IMPLS)[r["impl"]]
             out[(key, r["node"], r["algo"])] = v
-        for host, _ in P_NODES:  # each node's power job: its machine.txt's commit
-            machine = folder / host / "machine.txt"
-            commit = re.search(r"^commit (\S+)", machine.read_text(), re.M) if machine.exists() else None
-            USED.append(B.out_of_date(commit and commit.group(1), host))
+        for host, _ in P_NODES:  # each node's power jobs, the ones whose runs are used
+            USED.extend(bool(B.power_job_out_of_date(job)) for job in folder.glob(f"{host}*") if (job / "machine.txt").exists())
     return out
 
 
