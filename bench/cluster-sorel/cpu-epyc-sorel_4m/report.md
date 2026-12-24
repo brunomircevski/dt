@@ -1,6 +1,6 @@
 ## cpu-epyc-sorel_4m
 
-**cpu-epyc-sorel_4m**: AMD EPYC 9255 24-Core Processor, 48 logical CPUs (P-cores None, E-cores None), 503 GiB, Linux 7.0.0-44-generic #44~24.04.1-Ubuntu SMP PREEMPT_DYNAMIC Tue Nov 10 20:33:11 UTC 2 x86_64, governor performance, turbo on, ./tree 76aaaabcfe23, CPUs in order of use 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47, 30 run(s) per case, every run a fresh process, no warm-up
+**cpu-epyc-sorel_4m**: AMD EPYC 9255 24-Core Processor, 48 logical CPUs (P-cores None, E-cores None), 503 GiB, Linux 7.0.0-56-generic #56~24.04.1-Ubuntu SMP PREEMPT_DYNAMIC Thu Dec 10 13:49:54 UTC 2 x86_64, governor performance, turbo on, ./tree 38f78b59, CPUs in order of use 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47, 30 run(s) per case, every run a fresh process, no warm-up
 
 Runtime footprint (peak RSS on the 200-row _baseline dataset): ./tree 6 MiB
 
@@ -10,12 +10,12 @@ Runtime footprint (peak RSS on the 200-row _baseline dataset): ./tree 6 MiB
 
 | Implementation | Train time (median) | min–max | × ./tree | Peak RSS | RSS − footprint | Nodes | Leaves | Depth | Train acc. | Test acc. |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| ./tree | 4.54 s | 4.49 s–4.66 s | 1.00× | 108.40 GiB | 108.39 GiB | 1,619 | 810 | 10 | 91.92% | 92.57% |
+| ./tree | 4.35 s | 4.3 s–4.45 s | 1.00× | 108.42 GiB | 108.41 GiB | 1,619 | 810 | 10 | 91.92% | 92.57% |
 
 **C4.5, grown to depth 10, unpruned (only C4.5's collapse of useless splits)** (`c45_depth10_unpruned`), 48 threads
 
 | Implementation | Train time (median) | min–max | × ./tree | Peak RSS | RSS − footprint | Nodes | Leaves | Depth | Train acc. | Test acc. |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| ./tree | 4.6 s | 4.53 s–4.71 s | 1.00× | 112.22 GiB | 112.21 GiB | 299 | 150 | 10 | 81.92% | 78.30% |
+| ./tree | 4.17 s | 4.12 s–4.3 s | 1.00× | 112.24 GiB | 112.23 GiB | 299 | 150 | 10 | 81.92% | 78.30% |
 
 Test accuracy is measured on 4,195,042 rows: its 95% interval is ±0.04 percentage points at most.

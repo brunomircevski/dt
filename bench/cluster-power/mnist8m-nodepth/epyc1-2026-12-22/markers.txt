@@ -1,0 +1,50 @@
+1798074784.545143 job_start
+1798074784.547957 start warmup-parallel-cart impl=parallel algo=cart repeat=2
+1798074812.683162 end warmup-parallel-cart rc=0
+1798074812.701193 start warmup-parallel-c45 impl=parallel algo=c45 repeat=2
+1798074846.266247 end warmup-parallel-c45 rc=0
+1798074866.284467 idle_start
+1798075166.288735 idle_end
+1798075166.291819 cal_start n=1
+1798075226.297136 cal_end n=1
+1798075226.299183 cal_start n=2
+1798075286.303883 cal_end n=2
+1798075286.306267 cal_start n=4
+1798075346.311891 cal_end n=4
+1798075346.314230 cal_start n=8
+1798075406.320290 cal_end n=8
+1798075406.323323 cal_start n=16
+1798075466.330326 cal_end n=16
+1798075466.333037 cal_start n=32
+1798075526.344162 cal_end n=32
+1798075526.347273 cal_start n=48
+1798075586.362174 cal_end n=48
+1798075586.364496 step_end
+1798075886.368310 step_idle_end
+1798075906.374238 start rep1-parallel-cart impl=parallel algo=cart repeat=10
+1798076045.485636 end rep1-parallel-cart rc=0
+1798076065.491542 start rep1-parallel-c45 impl=parallel algo=c45 repeat=9
+1798076213.720129 end rep1-parallel-c45 rc=0
+1798076233.724382 start rep2-parallel-cart impl=parallel algo=cart repeat=10
+1798076372.696200 end rep2-parallel-cart rc=0
+1798076392.700670 start rep2-parallel-c45 impl=parallel algo=c45 repeat=9
+1798076541.073220 end rep2-parallel-c45 rc=0
+1798076561.077257 start rep3-parallel-cart impl=parallel algo=cart repeat=10
+1798076700.188196 end rep3-parallel-cart rc=0
+1798076720.192817 start rep3-parallel-c45 impl=parallel algo=c45 repeat=9
+1798076868.010024 end rep3-parallel-c45 rc=0
+1798076888.014376 start rep4-parallel-cart impl=parallel algo=cart repeat=10
+1798077026.195966 end rep4-parallel-cart rc=0
+1798077046.199718 start rep4-parallel-c45 impl=parallel algo=c45 repeat=9
+1798077194.287358 end rep4-parallel-c45 rc=0
+1798077214.291735 start rep5-parallel-cart impl=parallel algo=cart repeat=10
+1798077353.255536 end rep5-parallel-cart rc=0
+1798077373.259320 start rep5-parallel-c45 impl=parallel algo=c45 repeat=9
+1798077521.118281 end rep5-parallel-c45 rc=0
+1798077541.122727 start rep6-parallel-cart impl=parallel algo=cart repeat=10
+1798077680.097462 end rep6-parallel-cart rc=0
+1798077700.101934 start rep6-parallel-c45 impl=parallel algo=c45 repeat=9
+1798077848.143041 end rep6-parallel-c45 rc=0
+1798077868.147775 idle2_start
+1798078168.152767 idle2_end
+1798078168.156136 job_end

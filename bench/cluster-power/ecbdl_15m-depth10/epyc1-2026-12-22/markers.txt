@@ -1,0 +1,78 @@
+1798067189.089923 job_start
+1798067189.091954 start warmup-parallel-cart impl=parallel algo=cart repeat=2
+1798067239.333127 end warmup-parallel-cart rc=0
+1798067239.347902 start warmup-parallel-c45 impl=parallel algo=c45 repeat=2
+1798067277.787198 end warmup-parallel-c45 rc=0
+1798067297.804170 idle_start
+1798067597.808577 idle_end
+1798067597.811894 cal_start n=1
+1798067657.816946 cal_end n=1
+1798067657.819482 cal_start n=2
+1798067717.823704 cal_end n=2
+1798067717.827147 cal_start n=4
+1798067777.833077 cal_end n=4
+1798067777.835938 cal_start n=8
+1798067837.842312 cal_end n=8
+1798067837.844967 cal_start n=16
+1798067897.853287 cal_end n=16
+1798067897.856266 cal_start n=32
+1798067957.866486 cal_end n=32
+1798067957.869098 cal_start n=48
+1798068017.883509 cal_end n=48
+1798068017.885416 step_end
+1798068317.889502 step_idle_end
+1798068337.896149 start rep1-serial-cart impl=serial algo=cart repeat=1
+1798068539.843449 end rep1-serial-cart rc=0
+1798068559.847438 start rep1-parallel-cart impl=parallel algo=cart repeat=33
+1798068754.415557 end rep1-parallel-cart rc=0
+1798068774.419939 start rep1-serial-c45 impl=serial algo=c45 repeat=1
+1798068985.398692 end rep1-serial-c45 rc=0
+1798069005.402816 start rep1-parallel-c45 impl=parallel algo=c45 repeat=33
+1798069206.517380 end rep1-parallel-c45 rc=0
+1798069226.522396 start rep2-serial-cart impl=serial algo=cart repeat=1
+1798069460.311750 end rep2-serial-cart rc=0
+1798069480.316561 start rep2-parallel-cart impl=parallel algo=cart repeat=33
+1798069675.098069 end rep2-parallel-cart rc=0
+1798069695.103818 start rep2-serial-c45 impl=serial algo=c45 repeat=1
+1798069896.073087 end rep2-serial-c45 rc=0
+1798069916.078577 start rep2-parallel-c45 impl=parallel algo=c45 repeat=33
+1798070106.376974 end rep2-parallel-c45 rc=0
+1798070126.381296 start rep3-serial-cart impl=serial algo=cart repeat=1
+1798070338.309684 end rep3-serial-cart rc=0
+1798070358.314113 start rep3-parallel-cart impl=parallel algo=cart repeat=33
+1798070535.704019 end rep3-parallel-cart rc=0
+1798070555.708392 start rep3-serial-c45 impl=serial algo=c45 repeat=1
+1798070772.161748 end rep3-serial-c45 rc=0
+1798070792.166304 start rep3-parallel-c45 impl=parallel algo=c45 repeat=33
+1798070982.513584 end rep3-parallel-c45 rc=0
+1798071002.519386 start rep4-serial-cart impl=serial algo=cart repeat=1
+1798071211.963696 end rep4-serial-cart rc=0
+1798071231.968559 start rep4-serial-c45 impl=serial algo=c45 repeat=1
+1798071443.249329 end rep4-serial-c45 rc=0
+1798071463.254338 start rep5-serial-cart impl=serial algo=cart repeat=1
+1798071677.065359 end rep5-serial-cart rc=0
+1798071697.069646 start rep5-serial-c45 impl=serial algo=c45 repeat=1
+1798071896.579329 end rep5-serial-c45 rc=0
+1798071916.583895 start rep6-serial-cart impl=serial algo=cart repeat=1
+1798072130.327934 end rep6-serial-cart rc=0
+1798072150.333139 start rep6-serial-c45 impl=serial algo=c45 repeat=1
+1798072361.387847 end rep6-serial-c45 rc=0
+1798072381.392862 start rep7-serial-cart impl=serial algo=cart repeat=1
+1798072595.557118 end rep7-serial-cart rc=0
+1798072615.562248 start rep7-serial-c45 impl=serial algo=c45 repeat=1
+1798072813.378336 end rep7-serial-c45 rc=0
+1798072833.384196 start rep8-serial-cart impl=serial algo=cart repeat=1
+1798073047.503768 end rep8-serial-cart rc=0
+1798073067.509530 start rep8-serial-c45 impl=serial algo=c45 repeat=1
+1798073278.462160 end rep8-serial-c45 rc=0
+1798073298.466640 start rep9-serial-cart impl=serial algo=cart repeat=1
+1798073512.368995 end rep9-serial-cart rc=0
+1798073532.374131 start rep9-serial-c45 impl=serial algo=c45 repeat=1
+1798073729.835378 end rep9-serial-c45 rc=0
+1798073749.840168 start rep10-serial-cart impl=serial algo=cart repeat=1
+1798073962.688344 end rep10-serial-cart rc=0
+1798073982.693812 start rep10-serial-c45 impl=serial algo=c45 repeat=1
+1798074194.058835 end rep10-serial-c45 rc=0
+1798074214.064078 idle2_start
+1798074514.072072 idle2_end
+1798074514.075409 job_end

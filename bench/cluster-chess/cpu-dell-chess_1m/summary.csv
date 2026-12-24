@@ -1,3 +1,3 @@
 run,dataset,protocol,impl,threads,status,consistent,time_median,time_min,time_max,time_mean,time_stdev,time_reps,ratio_to_tree,wall_median,peak_rss,peak_rss_min,peak_rss_max,peak_rss_above_baseline,nodes,leaves,depth,train_accuracy,test_accuracy,test_accuracy_ci95,gpu_peak,prune_median
-cpu-dell-chess_1m,chess_1m,cart_depth10,tree,48,ok,True,0.04795,0.0415,0.0838,0.04942333333333333,0.0078771027114312,30,1.0,0.08340990042779595,50632704.0,49790976,51175424,44120064.0,17,9,4,1.0,,,,0.0
-cpu-dell-chess_1m,chess_1m,c45_depth10_unpruned,tree,48,ok,True,0.0582,0.0503,0.0852,0.059133333333333336,0.00662770222487471,30,1.0,0.09109465254005045,51384320.0,50372608,52637696,44871680.0,17,9,4,1.0,,,,0.0001
+cpu-dell-chess_1m,chess_1m,cart_depth10,tree,48,ok,True,0.0503,0.0456,0.0579,0.05053,0.002697271929574207,30,1.0,0.0848321465018671,51214336.0,50200576,52232192,44701696.0,17,9,4,1.0,,,,0.0
+cpu-dell-chess_1m,chess_1m,c45_depth10_unpruned,tree,48,ok,True,0.0596,0.051,0.0684,0.058956666666666664,0.00346436871229271,30,1.0,0.090972870006226,51892224.0,50925568,52764672,45379584.0,17,9,4,1.0,,,,0.0001

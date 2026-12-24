@@ -191,6 +191,9 @@
     "xgboost": {
      "depth": 10
     },
+    "xgb_cpu": {
+     "depth": 10
+    },
     "tree_cuda": [
      "--cart",
      "-d",
@@ -378,6 +381,12 @@
      "-d",
      "5"
     ],
+    "cuml": {
+     "depth": 5
+    },
+    "xgboost": {
+     "depth": 5
+    },
     "tree_cuda": [
      "--cart",
      "-d",
@@ -428,6 +437,12 @@
      "-d",
      "15"
     ],
+    "cuml": {
+     "depth": 15
+    },
+    "xgboost": {
+     "depth": 15
+    },
     "tree_cuda": [
      "--cart",
      "-d",
@@ -478,6 +493,12 @@
      "-d",
      "20"
     ],
+    "cuml": {
+     "depth": 20
+    },
+    "xgboost": {
+     "depth": 20
+    },
     "tree_cuda": [
      "--cart",
      "-d",
@@ -528,6 +549,12 @@
      "-d",
      "25"
     ],
+    "cuml": {
+     "depth": 25
+    },
+    "xgboost": {
+     "depth": 25
+    },
     "tree_cuda": [
      "--cart",
      "-d",
@@ -578,6 +605,12 @@
      "-d",
      "30"
     ],
+    "cuml": {
+     "depth": 30
+    },
+    "xgboost": {
+     "depth": 30
+    },
     "tree_cuda": [
      "--cart",
      "-d",
@@ -618,6 +651,32 @@
      "-d",
      "30"
     ]
+   }
+  },
+  "cart_depth10_trees10": {
+   "title": "CART, 10 identical trees in one fit, grown to depth 10, no pruning",
+   "impls": {
+    "cuml": {
+     "depth": 10,
+     "trees": 10
+    },
+    "xgboost": {
+     "depth": 10,
+     "trees": 10
+    }
+   }
+  },
+  "cart_depth30_trees10": {
+   "title": "CART, 10 identical trees in one fit, grown to depth 30, no pruning",
+   "impls": {
+    "cuml": {
+     "depth": 30,
+     "trees": 10
+    },
+    "xgboost": {
+     "depth": 30,
+     "trees": 10
+    }
    }
   }
  },
@@ -660,6 +719,10 @@
   },
   "xgboost": {
    "label": "XGBoost",
+   "threads": "all"
+  },
+  "xgb_cpu": {
+   "label": "XGBoost CPU",
    "threads": "all"
   }
  },

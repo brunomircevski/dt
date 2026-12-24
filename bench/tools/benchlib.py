@@ -991,3 +991,27 @@ def rows_out_of_date(rows, machine=None):
         return out_of_date(commit, host, gpu_index=gpu)
     return any(out_of_date(r.get("commit") or commit, r.get("host") or host, r.get("impl"),
                            r.get("gpu_index", gpu)) for r in rows)
+
+
+def summary_rows(folder):
+    """The run rows behind a run folder's summary.csv, for rows_out_of_date: a folder where some
+    cases were measured again (merge_runs.py --replace) holds several builds, and its
+    machine.json names only the first."""
+    f = Path(folder) / "results.jsonl"
+    return [r for r in map(json.loads, open(f)) if r.get("kind") == "run"] if f.exists() else []
+
+
+def power_job_out_of_date(folder):
+    """Whether a power job's results in use are out of date (its machine.txt's commit and host);
+    None if none is used: every backend is in the folder's superseded.txt."""
+    folder = Path(folder)
+    gone = folder / "superseded.txt"
+    used = ({f.name.split("-")[1] for f in (folder / "out").glob("rep*-*-*.txt")}
+            - set(gone.read_text().split() if gone.exists() else ()))
+    if not used:
+        return None
+    machine = (folder / "machine.txt").read_text()
+    commit = re.search(r"^commit (\S+)", machine, re.M)
+    host = re.search(r"^job \S+ on ([^\s,]+)", machine, re.M)
+    impls = {"simple": "tree_simple", "gpuonly": "gpuonly", "cuda": "cuda"}
+    return any(out_of_date(commit and commit.group(1), host and host.group(1), impls.get(i)) for i in used)

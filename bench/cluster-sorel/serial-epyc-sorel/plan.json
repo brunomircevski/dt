@@ -191,6 +191,9 @@
     "xgboost": {
      "depth": 10
     },
+    "xgb_cpu": {
+     "depth": 10
+    },
     "tree_cuda": [
      "--cart",
      "-d",
@@ -649,6 +652,32 @@
      "30"
     ]
    }
+  },
+  "cart_depth10_trees10": {
+   "title": "CART, 10 identical trees in one fit, grown to depth 10, no pruning",
+   "impls": {
+    "cuml": {
+     "depth": 10,
+     "trees": 10
+    },
+    "xgboost": {
+     "depth": 10,
+     "trees": 10
+    }
+   }
+  },
+  "cart_depth30_trees10": {
+   "title": "CART, 10 identical trees in one fit, grown to depth 30, no pruning",
+   "impls": {
+    "cuml": {
+     "depth": 30,
+     "trees": 10
+    },
+    "xgboost": {
+     "depth": 30,
+     "trees": 10
+    }
+   }
   }
  },
  "impls": {
@@ -690,6 +719,10 @@
   },
   "xgboost": {
    "label": "XGBoost",
+   "threads": "all"
+  },
+  "xgb_cpu": {
+   "label": "XGBoost CPU",
    "threads": "all"
   }
  },

@@ -1,6 +1,6 @@
 ## cuda-ampere-chess_1m
 
-**cuda-ampere-chess_1m**: AMD EPYC 7402 24-Core Processor, 48 logical CPUs (P-cores None, E-cores None), 1008 GiB, Linux 7.0.0-44-generic #44~24.04.1-Ubuntu SMP PREEMPT_DYNAMIC Tue Nov 10 20:33:11 UTC 2 x86_64, governor ondemand, turbo on, ./tree 76aaaabcfe23, CPUs in order of use 0-23,24-47, 30 run(s) per case, every run a fresh process, no warm-up
+**cuda-ampere-chess_1m**: AMD EPYC 7402 24-Core Processor, 48 logical CPUs (P-cores None, E-cores None), 1008 GiB, Linux 7.0.0-44-generic #44~24.04.1-Ubuntu SMP PREEMPT_DYNAMIC Tue Nov 10 20:33:11 UTC 2 x86_64, governor ondemand, turbo on, ./tree 38f78b59, CPUs in order of use 0-23,24-47, 30 run(s) per case, every run a fresh process, no warm-up
 
 Runtime footprint (peak RSS on the 200-row _baseline dataset): ./tree Hybrid 377 MiB
 
@@ -10,10 +10,10 @@ Runtime footprint (peak RSS on the 200-row _baseline dataset): ./tree Hybrid 377
 
 | Implementation | Train time (median) | min–max | × ./tree | Peak RSS | RSS − footprint | Nodes | Leaves | Depth | Train acc. | Test acc. |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| ./tree Hybrid | 43 ms | 40 ms–49 ms |  | 381 MiB (+ GPU 501 MiB) | 4 MiB | 17 | 9 | 4 | 100.00% |  |
+| ./tree Hybrid | 47 ms | 42 ms–54 ms |  | 387 MiB (+ GPU 469 MiB) | 10 MiB | 17 | 9 | 4 | 100.00% |  |
 
 **C4.5, grown to depth 10, unpruned (only C4.5's collapse of useless splits)** (`c45_depth10_unpruned`), 48 threads
 
 | Implementation | Train time (median) | min–max | × ./tree | Peak RSS | RSS − footprint | Nodes | Leaves | Depth | Train acc. | Test acc. |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| ./tree Hybrid | 45 ms | 40 ms–50 ms |  | 382 MiB (+ GPU 469 MiB) | 4 MiB | 17 | 9 | 4 | 100.00% |  |
+| ./tree Hybrid | 49 ms | 41 ms–57 ms |  | 393 MiB (+ GPU 485 MiB) | 16 MiB | 17 | 9 | 4 | 100.00% |  |

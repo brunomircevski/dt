@@ -128,10 +128,10 @@ def runs_note(data):
                 counts[p["runs"]] += 1
                 per_dataset[NAMES.get(dataset, dataset)].add(p["runs"])
     common = max(counts, key=counts.get)
-    what = f"mean of {common} fresh-process runs per point, no warm-up" if common > 1 else "one run per point"
+    what = f"mean of {common} fresh-process runs per point" if common > 1 else "one run per point"
     rest = [f"{name} {min(n)}" + (f"–{max(n)}" if len(n) > 1 else "") + " runs"
             for name, n in sorted(per_dataset.items()) if n != {common}]
-    return what + (f" ({'; '.join(rest)}: the 2026-11-15 rerun, not yet redone)" if rest else "")
+    return what + (f" ({'; '.join(rest)})" if rest else "")
 
 
 def secs(t):

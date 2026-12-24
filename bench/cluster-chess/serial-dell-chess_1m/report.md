@@ -1,6 +1,6 @@
 ## serial-dell-chess_1m
 
-**serial-dell-chess_1m**: INTEL(R) XEON(R) GOLD 6542Y, 48 logical CPUs (P-cores None, E-cores None), 503 GiB, Linux 7.0.0-42-generic #42~24.04.1-Ubuntu SMP PREEMPT_DYNAMIC Mon Oct 19 14:43:01 UTC 2 x86_64, governor powersave, turbo on, ./tree 9c57bbd186ab, CPUs in order of use 0-47, 10 run(s) per case, every run a fresh process, no warm-up
+**serial-dell-chess_1m**: INTEL(R) XEON(R) GOLD 6542Y, 48 logical CPUs (P-cores None, E-cores None), 503 GiB, Linux 7.0.0-56-generic #56~24.04.1-Ubuntu SMP PREEMPT_DYNAMIC Thu Dec 10 13:49:54 UTC 2 x86_64, governor powersave, turbo on, ./tree 38f78b59, CPUs in order of use 0,4,8,12,16,20,24,28,32,36,40,46,2,6,10,14,18,22,26,30,34,38,42,44,1,5,9,13,17,21,25,29,33,37,41,45,3,7,11,15,19,23,27,31,35,39,43,47, 10 run(s) per case, every run a fresh process, no warm-up
 
 Runtime footprint (peak RSS on the 200-row _baseline dataset): ./tree 6 MiB
 
@@ -10,10 +10,10 @@ Runtime footprint (peak RSS on the 200-row _baseline dataset): ./tree 6 MiB
 
 | Implementation | Train time (median) | min–max | × ./tree | Peak RSS | RSS − footprint | Nodes | Leaves | Depth | Train acc. | Test acc. |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| ./tree | 36 ms | 35 ms–36 ms | 1.00× | 47 MiB | 41 MiB | 17 | 9 | 4 | 100.00% |  |
+| ./tree | 36 ms | 36 ms–37 ms | 1.00× | 47 MiB | 41 MiB | 17 | 9 | 4 | 100.00% |  |
 
 **C4.5, grown to depth 10, unpruned (only C4.5's collapse of useless splits)** (`c45_depth10_unpruned`), 1 thread
 
 | Implementation | Train time (median) | min–max | × ./tree | Peak RSS | RSS − footprint | Nodes | Leaves | Depth | Train acc. | Test acc. |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| ./tree | 45 ms | 44 ms–45 ms | 1.00× | 48 MiB | 42 MiB | 17 | 9 | 4 | 100.00% |  |
+| ./tree | 46 ms | 45 ms–46 ms | 1.00× | 48 MiB | 42 MiB | 17 | 9 | 4 | 100.00% |  |

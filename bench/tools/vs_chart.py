@@ -54,12 +54,15 @@ def summary(run, protocol, impl=None, threads=None):
         if r["protocol"] == protocol and r["status"] == "ok":
             num = lambda k: float(r[k]) if r.get(k) not in (None, "") else None  # noqa: E731
             machine = json.load(open(run / "machine.json"))
+            rows = [x for x in B.summary_rows(run) if x["impl"] == r["impl"] and x["threads"] == int(r["threads"])]
+            days = sorted({x["time"][:10] for x in rows if x.get("time")}) or [machine.get("started", "")[:10]]
+            commit = next((x["commit"] for x in rows if x.get("commit")), machine.get("versions", {}).get("tree_git"))
             return {"mean": num("time_mean"), "sd": num("time_stdev") or 0.0, "n": int(r["time_reps"]),
                     "min": num("time_min"), "max": num("time_max"), "ram": num("peak_rss"),
                     "vram": num("gpu_peak"), "acc": num("test_accuracy"), "nodes": num("nodes"),
-                    "host": machine.get("host"), "commit": machine.get("versions", {}).get("tree_git"),
-                    "stale": B.rows_out_of_date([{"impl": r["impl"]}], machine),  # impl: --baseline's own rule
-                    "date": machine.get("started", "")[:10]}
+                    "host": machine.get("host"), "commit": commit if r["impl"].startswith("tree") else None,
+                    "stale": B.rows_out_of_date(rows or [{"impl": r["impl"]}], machine),  # impl: --baseline's own rule
+                    "dates": days}
     return None
 
 
@@ -159,25 +162,25 @@ def cpu_bars(res, dataset, algo):
 
 
 def few_runs(grid, algos=ALGOS):
-    """The bars with fewer runs than the most, named: with 3 runs, a run takes over an hour."""
+    """The bars with fewer runs than the most, named."""
     bars = [(d, a, name, b) for d, row in zip(DATASETS, grid) for a, bs in zip(algos, row)
             for name, _, b in bs if isinstance(b, dict)]
     most = max((b["n"] for *_, b in bars), default=0)
     few = list(dict.fromkeys(  # one entry per tool and case, not per node
         f"{name.split(' — ')[0].split(',')[0]} {ALGOS[a][0].split(' ')[0]} on {TITLES[d].split(':')[0]}"
         f" ({b['n']})" for d, a, name, b in bars if b["n"] < most))
-    runs = "fresh-process runs, no warm-up"
+    runs = "fresh-process runs"
     if not few:
         return f"Every bar: the mean of {most} {runs}."
-    return (f"Every bar: the mean of {most} {runs}; fewer runs (3: one run takes over "
-            f"an hour; 5: the 2026-11-15 rerun, not yet redone): {'; '.join(few)}.")
+    return (f"Every bar: the mean of {most} {runs}; fewer runs (slow or older cases): "
+            f"{'; '.join(few)}.")
 
 
 def provenance(grid):
     bars = [b for row in grid for bs in row for _, _, b in bs if isinstance(b, dict)]
     commits = sorted({b["commit"] for b in bars if b.get("commit")})
     hosts = sorted({b["host"] for b in bars if b.get("host")})
-    dates = sorted({b["date"] for b in bars if b.get("date")})
+    dates = sorted({d for b in bars for d in b.get("dates", [])})
     versions = sorted({b["version"] for b in bars if b.get("version")})
     when = f"{dates[0]} to {dates[-1]}" if len(dates) > 1 else (dates[0] if dates else "?")
     return (f"./tree {', '.join(commits) or '?'}" + (f"; libraries {', '.join(versions)}" if versions else "")

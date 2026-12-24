@@ -1,8 +1,8 @@
 ## gpuonly-hopper-chess_50m
 
-**gpuonly-hopper-chess_50m**: Intel(R) Xeon(R) Gold 6444Y, 32 logical CPUs (P-cores None, E-cores None), 1008 GiB, Linux 7.0.0-44-generic #44~24.04.1-Ubuntu SMP PREEMPT_DYNAMIC Tue Nov 10 20:33:11 UTC 2 x86_64, governor schedutil, turbo on, ./tree 76aaaabcfe23, CPUs in order of use 16-31,0-15, 30 run(s) per case, every run a fresh process, no warm-up
+**gpuonly-hopper-chess_50m**: Intel(R) Xeon(R) Gold 6444Y, 32 logical CPUs (P-cores None, E-cores None), 1008 GiB, Linux 7.0.0-44-generic #44~24.04.1-Ubuntu SMP PREEMPT_DYNAMIC Tue Nov 10 20:33:11 UTC 2 x86_64, governor schedutil, turbo on, ./tree 38f78b59, CPUs in order of use 16-31,0-15, 30 run(s) per case, every run a fresh process, no warm-up
 
-Runtime footprint (peak RSS on the 200-row _baseline dataset): ./tree GPU 383 MiB
+Runtime footprint (peak RSS on the 200-row _baseline dataset): ./tree GPU 384 MiB
 
 ### chess_50m (50,000,000 train / 0 test rows, 2 features, 2 classes)
 
@@ -10,10 +10,10 @@ Runtime footprint (peak RSS on the 200-row _baseline dataset): ./tree GPU 383 Mi
 
 | Implementation | Train time (median) | min–max | × ./tree | Peak RSS | RSS − footprint | Nodes | Leaves | Depth | Train acc. | Test acc. |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| ./tree GPU | 80 ms | 59 ms–97 ms |  | 862 MiB (+ GPU 1.72 GiB) | 479 MiB | 17 | 9 | 4 | 100.00% |  |
+| ./tree GPU | 82 ms | 55 ms–99 ms |  | 869 MiB (+ GPU 1.72 GiB) | 485 MiB | 17 | 9 | 4 | 100.00% |  |
 
 **C4.5, grown to depth 10, unpruned (only C4.5's collapse of useless splits)** (`c45_depth10_unpruned`), 32 threads
 
 | Implementation | Train time (median) | min–max | × ./tree | Peak RSS | RSS − footprint | Nodes | Leaves | Depth | Train acc. | Test acc. |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| ./tree GPU | 84 ms | 61 ms–103 ms |  | 863 MiB (+ GPU 1.75 GiB) | 480 MiB | 17 | 9 | 4 | 100.00% |  |
+| ./tree GPU | 86 ms | 62 ms–104 ms |  | 875 MiB (+ GPU 1.75 GiB) | 491 MiB | 17 | 9 | 4 | 100.00% |  |

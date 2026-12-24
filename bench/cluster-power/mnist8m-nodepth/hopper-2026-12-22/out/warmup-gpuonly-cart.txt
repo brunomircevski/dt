@@ -1,0 +1,33 @@
+CART on /dev/shm/power-bench-1091/train.f32 (backend gpu-only)
+  rows 8100000 train, 784 features, 10 classes
+  pruning off
+  repeat 1/2: train 10348.3 ms, unix 1798068512.301206 1798068522.649477
+  repeat 2/2: train 10408.7 ms, unix 1798068525.709589 1798068536.118283
+Tree:
+  nodes 301939, leaves 150970, depth 115
+  train accuracy 100.0000%
+Timings:
+  load                   955.6 ms
+  gpu setup              551.6 ms
+  setup buffers           40.3 ms
+  setup allocate           7.2 ms
+  setup upload           472.4 ms
+  setup finish            31.7 ms
+  presort                  0.0 ms
+  build                 9856.8 ms
+  prune                    0.0 ms
+  other                    0.3 ms
+  train total          10408.7 ms
+  evaluate               417.8 ms
+  train unix 1798068525.709589 1798068536.118283
+Timeline:
+  span staging buffers: 0.023 40.359 ms
+  span device memory: 40.360 47.556 ms
+  span upload: 47.557 519.927 ms
+  span x log x table: 519.928 520.436 ms
+  span x log x table copy: 520.436 551.586 ms
+  span presort finish: 551.587 551.605 ms
+  span presort (GPU): 55.834 520.820 ms
+  span build: 551.917 10408.692 ms
+Memory:
+  peak after training 26704660 KiB

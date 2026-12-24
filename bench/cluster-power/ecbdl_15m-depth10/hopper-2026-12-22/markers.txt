@@ -1,0 +1,108 @@
+1798051459.856141 job_start
+1798051459.860741 start warmup-parallel-cart impl=parallel algo=cart repeat=2
+1798051641.048630 end warmup-parallel-cart rc=0
+1798051641.077813 start warmup-gpuonly-cart impl=gpuonly algo=cart repeat=2
+1798051796.672132 end warmup-gpuonly-cart rc=0
+1798051796.695556 start warmup-cuda-cart impl=cuda algo=cart repeat=2
+1798051894.033779 end warmup-cuda-cart rc=0
+1798051894.059282 start warmup-parallel-c45 impl=parallel algo=c45 repeat=2
+1798052027.630132 end warmup-parallel-c45 rc=0
+1798052027.656502 start warmup-gpuonly-c45 impl=gpuonly algo=c45 repeat=2
+1798052133.255019 end warmup-gpuonly-c45 rc=0
+1798052133.275991 start warmup-cuda-c45 impl=cuda algo=c45 repeat=2
+1798052193.349611 end warmup-cuda-c45 rc=0
+1798052213.374104 idle_start
+1798052513.381587 idle_end
+1798052513.387893 cal_start n=1
+1798052573.398529 cal_end n=1
+1798052573.403009 cal_start n=2
+1798052633.413518 cal_end n=2
+1798052633.418078 cal_start n=4
+1798052693.427841 cal_end n=4
+1798052693.431037 cal_start n=8
+1798052753.444855 cal_end n=8
+1798052753.447496 cal_start n=16
+1798052813.460912 cal_end n=16
+1798052813.465504 cal_start n=32
+1798052873.482960 cal_end n=32
+1798052873.485203 step_end
+1798053173.490754 step_idle_end
+1798053193.502931 start rep1-serial-cart impl=serial algo=cart repeat=1
+1798053613.270051 end rep1-serial-cart rc=0
+1798053633.277549 start rep1-parallel-cart impl=parallel algo=cart repeat=16
+1798053914.007326 end rep1-parallel-cart rc=0
+1798053934.016713 start rep1-gpuonly-cart impl=gpuonly algo=cart repeat=54
+1798054303.493688 end rep1-gpuonly-cart rc=0
+1798054323.501522 start rep1-cuda-cart impl=cuda algo=cart repeat=55
+1798054701.596162 end rep1-cuda-cart rc=0
+1798054721.605909 start rep1-serial-c45 impl=serial algo=c45 repeat=1
+1798055145.381043 end rep1-serial-c45 rc=0
+1798055165.388425 start rep1-parallel-c45 impl=parallel algo=c45 repeat=16
+1798055398.163362 end rep1-parallel-c45 rc=0
+1798055418.170263 start rep1-gpuonly-c45 impl=gpuonly algo=c45 repeat=50
+1798055805.417572 end rep1-gpuonly-c45 rc=0
+1798055825.425902 start rep1-cuda-c45 impl=cuda algo=c45 repeat=49
+1798056242.314094 end rep1-cuda-c45 rc=0
+1798056262.322257 start rep2-serial-cart impl=serial algo=cart repeat=1
+1798056687.505570 end rep2-serial-cart rc=0
+1798056707.510645 start rep2-parallel-cart impl=parallel algo=cart repeat=16
+1798056981.747694 end rep2-parallel-cart rc=0
+1798057001.755701 start rep2-gpuonly-cart impl=gpuonly algo=cart repeat=54
+1798057379.811458 end rep2-gpuonly-cart rc=0
+1798057399.820622 start rep2-cuda-cart impl=cuda algo=cart repeat=55
+1798057770.234209 end rep2-cuda-cart rc=0
+1798057790.240522 start rep2-serial-c45 impl=serial algo=c45 repeat=1
+1798058290.882066 end rep2-serial-c45 rc=0
+1798058310.891873 start rep2-parallel-c45 impl=parallel algo=c45 repeat=16
+1798058546.882299 end rep2-parallel-c45 rc=0
+1798058566.888717 start rep2-gpuonly-c45 impl=gpuonly algo=c45 repeat=50
+1798058945.730154 end rep2-gpuonly-c45 rc=0
+1798058965.739762 start rep2-cuda-c45 impl=cuda algo=c45 repeat=49
+1798059358.645215 end rep2-cuda-c45 rc=0
+1798059378.654457 start rep3-serial-cart impl=serial algo=cart repeat=1
+1798059838.908544 end rep3-serial-cart rc=0
+1798059858.916895 start rep3-parallel-cart impl=parallel algo=cart repeat=16
+1798060148.778511 end rep3-parallel-cart rc=0
+1798060168.786529 start rep3-gpuonly-cart impl=gpuonly algo=cart repeat=54
+1798060560.763952 end rep3-gpuonly-cart rc=0
+1798060580.770875 start rep3-cuda-cart impl=cuda algo=cart repeat=55
+1798060981.724461 end rep3-cuda-cart rc=0
+1798061001.731526 start rep3-serial-c45 impl=serial algo=c45 repeat=1
+1798061460.106267 end rep3-serial-c45 rc=0
+1798061480.113933 start rep3-parallel-c45 impl=parallel algo=c45 repeat=16
+1798061709.127207 end rep3-parallel-c45 rc=0
+1798061729.135560 start rep3-gpuonly-c45 impl=gpuonly algo=c45 repeat=50
+1798062155.765118 end rep3-gpuonly-c45 rc=0
+1798062175.773226 start rep3-cuda-c45 impl=cuda algo=c45 repeat=49
+1798062532.787642 end rep3-cuda-c45 rc=0
+1798062552.795871 start rep4-serial-cart impl=serial algo=cart repeat=1
+1798063069.074585 end rep4-serial-cart rc=0
+1798063089.081662 start rep4-serial-c45 impl=serial algo=c45 repeat=1
+1798063480.327126 end rep4-serial-c45 rc=0
+1798063500.335624 start rep5-serial-cart impl=serial algo=cart repeat=1
+1798063903.704416 end rep5-serial-cart rc=0
+1798063923.713112 start rep5-serial-c45 impl=serial algo=c45 repeat=1
+1798064284.873641 end rep5-serial-c45 rc=0
+1798064304.882585 start rep6-serial-cart impl=serial algo=cart repeat=1
+1798064655.659177 end rep6-serial-cart rc=0
+1798064675.667752 start rep6-serial-c45 impl=serial algo=c45 repeat=1
+1798065000.824042 end rep6-serial-c45 rc=0
+1798065020.832305 start rep7-serial-cart impl=serial algo=cart repeat=1
+1798065346.233603 end rep7-serial-cart rc=0
+1798065366.241097 start rep7-serial-c45 impl=serial algo=c45 repeat=1
+1798065741.770896 end rep7-serial-c45 rc=0
+1798065761.777327 start rep8-serial-cart impl=serial algo=cart repeat=1
+1798066088.462124 end rep8-serial-cart rc=0
+1798066108.468886 start rep8-serial-c45 impl=serial algo=c45 repeat=1
+1798066431.079696 end rep8-serial-c45 rc=0
+1798066451.087598 start rep9-serial-cart impl=serial algo=cart repeat=1
+1798066777.676315 end rep9-serial-cart rc=0
+1798066797.684023 start rep9-serial-c45 impl=serial algo=c45 repeat=1
+1798067137.046461 end rep9-serial-c45 rc=0
+1798067157.053904 start rep10-serial-cart impl=serial algo=cart repeat=1
+1798067501.587540 end rep10-serial-cart rc=0
+1798067521.595759 start rep10-serial-c45 impl=serial algo=c45 repeat=1
+1798067847.374990 end rep10-serial-c45 rc=0
+1798067867.382348 idle2_start
+1798068167.392688 idle2_end
+1798068167.398752 job_end

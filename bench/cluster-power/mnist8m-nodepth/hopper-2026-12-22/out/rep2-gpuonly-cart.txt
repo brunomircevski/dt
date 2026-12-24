@@ -1,0 +1,44 @@
+CART on /dev/shm/power-bench-1091/train.f32 (backend gpu-only)
+  rows 8100000 train, 784 features, 10 classes
+  pruning off
+  repeat 1/13: train 10404.9 ms, unix 1798071047.545367 1798071057.950267
+  repeat 2/13: train 10144.5 ms, unix 1798071061.047796 1798071071.192249
+  repeat 3/13: train 10439.9 ms, unix 1798071074.192879 1798071084.632801
+  repeat 4/13: train 10541.0 ms, unix 1798071087.744117 1798071098.285106
+  repeat 5/13: train 10565.7 ms, unix 1798071101.355722 1798071111.921381
+  repeat 6/13: train 10631.5 ms, unix 1798071115.001340 1798071125.632887
+  repeat 7/13: train 10288.9 ms, unix 1798071128.654737 1798071138.943607
+  repeat 8/13: train 10567.4 ms, unix 1798071141.892828 1798071152.460234
+  repeat 9/13: train 10439.9 ms, unix 1798071155.493125 1798071165.933012
+  repeat 10/13: train 10380.0 ms, unix 1798071168.949538 1798071179.329489
+  repeat 11/13: train 10638.9 ms, unix 1798071182.400419 1798071193.039323
+  repeat 12/13: train 10326.2 ms, unix 1798071196.054679 1798071206.380857
+  repeat 13/13: train 10405.5 ms, unix 1798071209.402370 1798071219.807847
+Tree:
+  nodes 301939, leaves 150970, depth 115
+  train accuracy 100.0000%
+Timings:
+  load                   905.4 ms
+  gpu setup              549.5 ms
+  setup buffers           30.8 ms
+  setup allocate          18.2 ms
+  setup upload           470.8 ms
+  setup finish            29.8 ms
+  presort                  0.0 ms
+  build                 9855.6 ms
+  prune                    0.0 ms
+  other                    0.3 ms
+  train total          10405.5 ms
+  evaluate               406.3 ms
+  train unix 1798071209.402370 1798071219.807847
+Timeline:
+  span staging buffers: 0.040 30.808 ms
+  span device memory: 30.809 49.026 ms
+  span upload: 49.027 519.806 ms
+  span x log x table: 519.808 520.295 ms
+  span x log x table copy: 520.295 549.561 ms
+  span presort finish: 549.562 549.581 ms
+  span presort (GPU): 56.798 520.705 ms
+  span build: 549.879 10405.473 ms
+Memory:
+  peak after training 26705004 KiB

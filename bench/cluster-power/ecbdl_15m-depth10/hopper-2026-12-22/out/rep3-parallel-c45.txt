@@ -1,0 +1,33 @@
+C4.5 on bench/tools/data/ecbdl/train.f32 (first 15000000 rows) (backend parallel)
+  rows 15000000 train, 631 features, 2 classes
+  pruning off
+  repeat 1/16: train 8321.3 ms, unix 1798061575.085830 1798061583.407109
+  repeat 2/16: train 8120.8 ms, unix 1798061583.648984 1798061591.769819
+  repeat 3/16: train 8140.3 ms, unix 1798061592.033452 1798061600.173749
+  repeat 4/16: train 8094.4 ms, unix 1798061600.414783 1798061608.509173
+  repeat 5/16: train 8128.0 ms, unix 1798061608.769984 1798061616.898016
+  repeat 6/16: train 8082.5 ms, unix 1798061617.132778 1798061625.215313
+  repeat 7/16: train 7997.2 ms, unix 1798061625.450702 1798061633.447916
+  repeat 8/16: train 8080.5 ms, unix 1798061633.710078 1798061641.790588
+  repeat 9/16: train 8131.5 ms, unix 1798061642.046658 1798061650.178171
+  repeat 10/16: train 8000.9 ms, unix 1798061650.434159 1798061658.435052
+  repeat 11/16: train 8026.1 ms, unix 1798061658.667423 1798061666.693501
+  repeat 12/16: train 8132.8 ms, unix 1798061666.948280 1798061675.081104
+  repeat 13/16: train 8066.1 ms, unix 1798061675.320926 1798061683.387071
+  repeat 14/16: train 8036.0 ms, unix 1798061683.652460 1798061691.688507
+  repeat 15/16: train 8132.4 ms, unix 1798061691.937458 1798061700.069873
+  repeat 16/16: train 8041.2 ms, unix 1798061700.299468 1798061708.340623
+Tree:
+  nodes 725, leaves 363, depth 10
+  train accuracy 97.9154%
+Timings:
+  load                 94910.2 ms
+  presort               1553.8 ms
+  build                 6485.8 ms
+  prune                    0.3 ms
+  other                    1.3 ms
+  train total           8041.2 ms
+  evaluate               443.2 ms
+  train unix 1798061700.299468 1798061708.340623
+Memory:
+  peak after training 114910048 KiB

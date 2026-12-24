@@ -191,6 +191,9 @@
     "xgboost": {
      "depth": 10
     },
+    "xgb_cpu": {
+     "depth": 10
+    },
     "tree_cuda": [
      "--cart",
      "-d",
@@ -378,6 +381,12 @@
      "-d",
      "5"
     ],
+    "cuml": {
+     "depth": 5
+    },
+    "xgboost": {
+     "depth": 5
+    },
     "tree_cuda": [
      "--cart",
      "-d",
@@ -428,6 +437,12 @@
      "-d",
      "15"
     ],
+    "cuml": {
+     "depth": 15
+    },
+    "xgboost": {
+     "depth": 15
+    },
     "tree_cuda": [
      "--cart",
      "-d",
@@ -478,6 +493,12 @@
      "-d",
      "20"
     ],
+    "cuml": {
+     "depth": 20
+    },
+    "xgboost": {
+     "depth": 20
+    },
     "tree_cuda": [
      "--cart",
      "-d",
@@ -528,6 +549,12 @@
      "-d",
      "25"
     ],
+    "cuml": {
+     "depth": 25
+    },
+    "xgboost": {
+     "depth": 25
+    },
     "tree_cuda": [
      "--cart",
      "-d",
@@ -578,6 +605,12 @@
      "-d",
      "30"
     ],
+    "cuml": {
+     "depth": 30
+    },
+    "xgboost": {
+     "depth": 30
+    },
     "tree_cuda": [
      "--cart",
      "-d",
@@ -621,48 +654,9 @@
    }
   }
  },
- "impls": {
-  "tree": {
-   "label": "./tree",
-   "threads": "multi"
-  },
-  "tree_cuda": {
-   "label": "./tree Hybrid",
-   "threads": "all"
-  },
-  "tree_gpu_only": {
-   "label": "./tree GPU",
-   "threads": "all"
-  },
-  "tree_simple": {
-   "label": "./tree simple",
-   "threads": "single"
-  },
-  "sklearn": {
-   "label": "scikit-learn",
-   "threads": "single"
-  },
-  "rpart": {
-   "label": "rpart",
-   "threads": "single"
-  },
-  "j48": {
-   "label": "Weka J48",
-   "threads": "single"
-  },
-  "yadt": {
-   "label": "YaDT",
-   "threads": "multi"
-  },
-  "cuml": {
-   "label": "cuML",
-   "threads": "all"
-  },
-  "xgboost": {
-   "label": "XGBoost",
-   "threads": "all"
-  }
- },
+ "impls": [
+  "tree"
+ ],
  "datasets": {
   "_baseline": {
    "name": "_baseline",

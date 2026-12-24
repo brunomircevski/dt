@@ -1,0 +1,18 @@
+C4.5 on bench/tools/data/ecbdl/train.f32 (first 15000000 rows) (backend optimized)
+  rows 15000000 train, 631 features, 2 classes
+  pruning off
+  repeat 1/1: train 251059.7 ms, unix 1798064739.228940 1798064990.288613
+Tree:
+  nodes 725, leaves 363, depth 10
+  train accuracy 97.9154%
+Timings:
+  load                 63551.9 ms
+  presort              63028.4 ms
+  build               188029.8 ms
+  prune                    0.1 ms
+  other                    1.4 ms
+  train total         251059.7 ms
+  evaluate             10244.1 ms
+  train unix 1798064739.228940 1798064990.288613
+Memory:
+  peak after training 111213232 KiB

@@ -1,6 +1,6 @@
 ## cuda-ampere-sorel_4m
 
-**cuda-ampere-sorel_4m**: AMD EPYC 7402 24-Core Processor, 48 logical CPUs (P-cores None, E-cores None), 1008 GiB, Linux 7.0.0-44-generic #44~24.04.1-Ubuntu SMP PREEMPT_DYNAMIC Tue Nov 10 20:33:11 UTC 2 x86_64, governor ondemand, turbo on, ./tree 76aaaabcfe23, CPUs in order of use 0-23,24-47, 30 run(s) per case, every run a fresh process, no warm-up
+**cuda-ampere-sorel_4m**: AMD EPYC 7402 24-Core Processor, 48 logical CPUs (P-cores None, E-cores None), 1008 GiB, Linux 7.0.0-44-generic #44~24.04.1-Ubuntu SMP PREEMPT_DYNAMIC Tue Nov 10 20:33:11 UTC 2 x86_64, governor ondemand, turbo on, ./tree 38f78b59, CPUs in order of use 0-23,24-47, 30 run(s) per case, every run a fresh process, no warm-up
 
 Runtime footprint (peak RSS on the 200-row _baseline dataset): ./tree Hybrid 377 MiB
 
@@ -10,12 +10,12 @@ Runtime footprint (peak RSS on the 200-row _baseline dataset): ./tree Hybrid 377
 
 | Implementation | Train time (median) | min–max | × ./tree | Peak RSS | RSS − footprint | Nodes | Leaves | Depth | Train acc. | Test acc. |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| ./tree Hybrid | 3.8 s | 3.76 s–4.03 s |  | 35.87 GiB (+ GPU 72.49 GiB) | 35.50 GiB | 1,619 | 810 | 10 | 91.92% | 92.57% |
+| ./tree Hybrid | 3.28 s | 3.25 s–3.46 s |  | 35.87 GiB (+ GPU 72.33 GiB) | 35.50 GiB | 1,619 | 810 | 10 | 91.92% | 92.57% |
 
 **C4.5, grown to depth 10, unpruned (only C4.5's collapse of useless splits)** (`c45_depth10_unpruned`), 48 threads
 
 | Implementation | Train time (median) | min–max | × ./tree | Peak RSS | RSS − footprint | Nodes | Leaves | Depth | Train acc. | Test acc. |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| ./tree Hybrid | 4.12 s | 4.1 s–4.36 s |  | 35.87 GiB (+ GPU 72.46 GiB) | 35.50 GiB | 299 | 150 | 10 | 81.92% | 78.30% |
+| ./tree Hybrid | 4.06 s | 4.04 s–4.26 s |  | 35.87 GiB (+ GPU 72.46 GiB) | 35.50 GiB | 299 | 150 | 10 | 81.92% | 78.30% |
 
 Test accuracy is measured on 4,195,042 rows: its 95% interval is ±0.04 percentage points at most.

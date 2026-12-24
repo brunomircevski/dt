@@ -85,7 +85,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # bench/tools/
 import benchlib as B  # noqa: E402
 from chart import out_of_date_banner  # noqa: E402
 
-# Jobs measured before the final protocol (benchlib.out_of_date: each job's machine.txt commit),
+# Jobs measured before the final protocol (benchlib.power_job_out_of_date: the jobs whose runs are used),
 # all jobs; main() sets it, save() puts a banner on every chart while any is out of date.
 STALE = [0, 0]
 
@@ -1449,8 +1449,8 @@ def main():
     for folder, jobs in jobs_by_folder.items():
         if jobs:
             read_case(next(iter(jobs.values())).machine)
-        commits = {name: re.search(r"^commit (\S+)", job.machine, re.M) for name, job in jobs.items()}
-        STALE[:] = [sum(B.out_of_date(m and m.group(1), jobs[name].host) for name, m in commits.items()), len(jobs)]
+        stale = [s for s in (B.power_job_out_of_date(job.folder) for job in jobs.values()) if s is not None]
+        STALE[:] = [sum(stale), len(stale)]
         rows = []
         for name, job in jobs.items():
             if job.has_psu:
